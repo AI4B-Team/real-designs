@@ -7079,8 +7079,11 @@
 }
 @media (max-width: 760px) {
   .sp-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
@@ -7088,7 +7091,8 @@
     display: none;
   }
   .sp-tab {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    white-space: nowrap;
   }
   .sp-drop .btn {
     width: 100%;
@@ -10853,15 +10857,20 @@
     -webkit-overflow-scrolling: touch;
   }
   .sp-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
     min-width: 0;
     max-width: 100%;
-    overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    flex-wrap: nowrap;
     padding-bottom: 4px;
   }
   .sp-tabs > * {
     flex-shrink: 0;
+  }
+  .sp-tab {
+    flex: 0 1 auto;
+    white-space: nowrap;
   }
 }
 
