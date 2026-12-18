@@ -782,7 +782,7 @@ export function initSite(): () => void {
       <i data-lucide="image-up"></i>
       <b>Drag A Photo Or Browse</b>
       <span>JPG, PNG, HEIC &middot; A phone shot works fine</span>
-      <input type="file" id="uFile" accept="image/*" hidden>
+      <input type="file" id="uFile" accept=".jpg,.jpeg,.png,.webp,.heic,.heif" hidden>
     </label>
     <div class="umodal-prev" id="uPrev"><div class="umodal-thumb" id="uThumb"></div><div><b id="uName">photo.jpg</b><span class="mono">Ready to redesign</span></div></div>
     <p id="uError" role="alert" hidden></p>
