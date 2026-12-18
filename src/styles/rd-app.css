@@ -10820,6 +10820,43 @@
   }
 }
 
+/* Keep narrow-screen overflow inside tables and source-tab rails. */
+@media (max-width: 640px) {
+  .rd-app .content,
+  .rd-app #v-dash,
+  .rd-app #v-dash .card {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .rd-app #v-dash .card-h {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rd-app #v-products .card {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .rd-app #v-products table {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sp-tabs {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+  }
+  .sp-tabs > * {
+    flex-shrink: 0;
+  }
+}
+
 /* ---------- source picker: Cloud panel ---------- */
 .sp-cloud .sp-cloud-warn {
   display: flex;
