@@ -40,16 +40,30 @@ export const EXPECTED_MS: Record<JobKind, number> = {
 /** A job is "stuck" once it runs past twice its expected duration. */
 export const STUCK_FACTOR = 2;
 
-export function stuckDeadline(kind: JobKind, startedAt: number): number {
-  return startedAt + EXPECTED_MS[kind] * STUCK_FACTOR;
+const JOB_KINDS: JobKind[] = ["design", "scope", "plan_3d", "video"];
+
+/** Stored kinds are dotted ("design.render"); map them onto the base kind. */
+export function normalizeJobKind(kind: string): JobKind {
+  const base = String(kind ?? "").split(".")[0] ?? "";
+  return (JOB_KINDS as string[]).includes(base) ? (base as JobKind) : "design";
+}
+
+export function expectedMsFor(kind: string): number {
+  return EXPECTED_MS[normalizeJobKind(kind)];
+}
+
+export function stuckDeadline(kind: string, startedAt: number, expectedMs?: number): number {
+  const expected =
+    typeof expectedMs === "number" && expectedMs > 0 ? expectedMs : expectedMsFor(kind);
+  return startedAt + expected * STUCK_FACTOR;
 }
 
 export function isStuck(
-  job: { kind: JobKind; state: JobState; startedAt: number },
+  job: { kind: string; state: JobState; startedAt: number; expectedMs?: number },
   now = Date.now(),
 ): boolean {
   if (isTerminal(job.state)) return false;
-  return now > stuckDeadline(job.kind, job.startedAt);
+  return now > stuckDeadline(job.kind, job.startedAt, job.expectedMs);
 }
 
 /** Rough progress wording, no fake percentages. */

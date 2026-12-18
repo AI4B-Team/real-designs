@@ -3,12 +3,12 @@
  */
 
 import { redactText } from "./redact";
-import { EXPECTED_MS, canTransition, isStuck, type JobKind, type JobState } from "./jobs";
+import { canTransition, expectedMsFor, isStuck, type JobState } from "./jobs";
 
 export interface JobRow {
   id: string;
   workspace_id: string;
-  kind: JobKind;
+  kind: string;
   state: JobState;
   correlation_id: string;
   started_at: string;
@@ -19,7 +19,7 @@ export interface JobRow {
 
 export async function startJob(input: {
   workspaceId: string;
-  kind: JobKind;
+  kind: string;
   correlationId: string;
   provider?: string;
   idempotencyKey?: string;
@@ -32,7 +32,7 @@ export async function startJob(input: {
       kind: input.kind,
       state: "queued",
       correlation_id: input.correlationId,
-      expected_ms: EXPECTED_MS[input.kind],
+      expected_ms: expectedMsFor(input.kind),
       provider: input.provider ?? null,
       idempotency_key: input.idempotencyKey ?? null,
     })
@@ -69,8 +69,13 @@ export async function setJobState(
 }
 
 /**
- * Mark jobs that ran past twice their expected duration as timed out. Safe to
- * run repeatedly: transitions are guarded and refunds are keyed by job.
+ * Settle jobs that ran past twice their expected duration. Safe to run
+ * repeatedly: transitions are guarded, and a refund is only issued by the
+ * sweep that wins the transition, against a record still marked "charged".
+ *
+ *  - Work that actually finished (idempotency record "done") is reconciled to
+ *    "completed" and never refunded.
+ *  - Anything else is timed out, refunded and its key released for a retry.
  */
 export async function sweepStuckJobs(now = Date.now()): Promise<JobRow[]> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -83,10 +88,73 @@ export async function sweepStuckJobs(now = Date.now()): Promise<JobRow[]> {
     .limit(200);
   const rows = (data ?? []) as unknown as JobRow[];
   const stuck = rows.filter((r) =>
-    isStuck({ kind: r.kind, state: r.state, startedAt: new Date(r.started_at).getTime() }, now),
+    isStuck(
+      {
+        kind: r.kind,
+        state: r.state,
+        startedAt: new Date(r.started_at).getTime(),
+        expectedMs: r.expected_ms,
+      },
+      now,
+    ),
   );
   for (const row of stuck) {
-    await setJobState(row.id, "timed_out", { code: "timeout" });
+    const { data: idemData } = await supabaseAdmin
+      .from("ops_idempotency")
+      .select("key, state, credit_state, charged, user_id")
+      .eq("job_id", row.id)
+      .maybeSingle();
+    const idem = idemData as {
+      key: string;
+      state: string;
+      credit_state: string | null;
+      charged: number | null;
+      user_id: string | null;
+    } | null;
+
+    if (idem?.state === "done") {
+      /* The work finished but the job row never caught up. "queued" cannot go
+         straight to "completed", so step through "running" first. */
+      if (row.state === "queued") await setJobState(row.id, "running");
+      await setJobState(row.id, "completed", { note: "Reconciled completed job" });
+      continue;
+    }
+
+    const timedOut = await setJobState(row.id, "timed_out", {
+      code: "timeout",
+      note: "Timed out by stuck-job sweeper",
+    });
+    /* Another sweep (or the job itself) settled it first: nothing to refund. */
+    if (!timedOut || !idem) continue;
+
+    const userId = idem.user_id || row.workspace_id;
+    if (idem.credit_state === "charged" && userId) {
+      const charged = idem.charged ?? 0;
+      let creditState = charged > 0 ? "refunded" : "released";
+      try {
+        const { refund } = await import("@/lib/credits.server");
+        await refund(userId, charged, `${row.kind} timed out [${row.id}]`);
+      } catch (refundErr) {
+        creditState = "disputed";
+        const { reportError } = await import("@/lib/errors/report");
+        reportError(refundErr, {
+          operation: "jobs.sweepRefund",
+          category: "credits",
+          severity: "critical",
+          code: "credit_refund_failed",
+          context: { jobId: row.id, key: idem.key, userId, charged },
+        });
+      }
+      await supabaseAdmin
+        .from("ops_idempotency")
+        .update({ state: "failed", credit_state: creditState })
+        .eq("key", idem.key);
+      /* A disputed refund keeps its record so a human can find and settle it. */
+      if (creditState !== "disputed") {
+        const { release } = await import("./idempotency.server");
+        await release(idem.key);
+      }
+    }
   }
   return stuck;
 }

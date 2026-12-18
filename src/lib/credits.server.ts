@@ -76,18 +76,20 @@ export async function charge(
 export async function refund(userId: string, amount: number, note?: string): Promise<void> {
   if (amount < 0) return;
   if (amount === 0) {
-    await supabaseAdmin.rpc("restore_free_design", {
+    const { error } = await supabaseAdmin.rpc("restore_free_design", {
       _user_id: userId,
       ...(note ? { _note: note } : {}),
     });
+    if (error) throw new Error(error.message);
     return;
   }
-  await supabaseAdmin.rpc("grant_credits", {
+  const { error } = await supabaseAdmin.rpc("grant_credits", {
     _user_id: userId,
     _amount: amount,
     _action: "refund",
     ...(note ? { _note: note } : {}),
   });
+  if (error) throw new Error(error.message);
 }
 
 

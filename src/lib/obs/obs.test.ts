@@ -3,7 +3,14 @@ import { describe, expect, it } from "vitest";
 import { redactText, redactUrl, redactValue, containsSensitive } from "./redact";
 import { correlationIdFrom, isCorrelationId, newCorrelationId } from "./correlation";
 import { classifyProbe, overallState, type ProviderStatus } from "./providers";
-import { canTransition, isStuck, isTerminal, jobStatusMessage } from "./jobs";
+import {
+  canTransition,
+  expectedMsFor,
+  isStuck,
+  isTerminal,
+  jobStatusMessage,
+  normalizeJobKind,
+} from "./jobs";
 import { backoffMs, isRetryable, isTransient, retrySafe } from "./retry";
 import { ALERT_RULES, evaluateAlert, evaluateAll } from "./alerts";
 import { userFailure } from "./messages";
@@ -93,6 +100,27 @@ describe("job lifecycle", () => {
     expect(isStuck({ kind: "design", state: "running", startedAt }, 60_000)).toBe(false);
     expect(isStuck({ kind: "design", state: "running", startedAt }, 400_000)).toBe(true);
     expect(isStuck({ kind: "design", state: "completed", startedAt }, 400_000)).toBe(false);
+  });
+
+  it("detects stuck jobs stored with dotted kinds", () => {
+    expect(normalizeJobKind("design.render")).toBe("design");
+    expect(normalizeJobKind("video.reel")).toBe("video");
+    expect(normalizeJobKind("something.else")).toBe("design");
+    expect(expectedMsFor("design.render")).toBe(90_000);
+    const job = { kind: "design.render", state: "running" as const, startedAt: 0 };
+    expect(isStuck(job, 60_000)).toBe(false);
+    expect(isStuck(job, 180_001)).toBe(true);
+    expect(isStuck({ ...job, state: "completed" }, 400_000)).toBe(false);
+  });
+
+  it("prefers an explicit expected duration when one is recorded", () => {
+    const job = { kind: "design.render", state: "running" as const, startedAt: 0 };
+    expect(isStuck({ ...job, expectedMs: 300_000 }, 400_000)).toBe(false);
+    expect(isStuck({ ...job, expectedMs: 300_000 }, 600_001)).toBe(true);
+    expect(isStuck({ ...job, expectedMs: 10_000 }, 20_001)).toBe(true);
+    /* A missing or zero value falls back to the kind's default. */
+    expect(isStuck({ ...job, expectedMs: 0 }, 180_001)).toBe(true);
+    expect(isStuck({ ...job, expectedMs: 0 }, 60_000)).toBe(false);
   });
 
   it("explains a timeout in plain language", () => {

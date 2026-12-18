@@ -125,6 +125,10 @@ export interface HealthReport {
 let cache: { at: number; report: HealthReport } | null = null;
 const CACHE_MS = 15_000;
 
+/** Stuck-job sweep rides along with health checks, at most once a minute. */
+let lastSweepAt = 0;
+const SWEEP_INTERVAL_MS = 60_000;
+
 export async function healthReport(force = false): Promise<HealthReport> {
   if (!force && cache && Date.now() - cache.at < CACHE_MS) return cache.report;
 
@@ -142,6 +146,16 @@ export async function healthReport(force = false): Promise<HealthReport> {
       byKey.get(def.key) ?? { key: def.key, configured: false, ok: false, latencyMs: 0 },
     ),
   );
+
+  if (Date.now() - lastSweepAt >= SWEEP_INTERVAL_MS) {
+    lastSweepAt = Date.now();
+    try {
+      const { sweepStuckJobs } = await import("./jobs.server");
+      await sweepStuckJobs();
+    } catch {
+      /* A failed sweep must never break the health report. */
+    }
+  }
 
   let jobs: HealthReport["jobs"] = null;
   try {

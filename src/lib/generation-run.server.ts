@@ -20,6 +20,7 @@
 import { claim, fingerprint, idempotencyKey, release } from "@/lib/obs/idempotency.server";
 import type { CreditAction } from "@/lib/credits.server";
 import { reportError } from "@/lib/errors/report";
+import type { JobState } from "@/lib/obs/jobs";
 
 /* ------------------------------------------------------------------ states */
 
@@ -141,16 +142,16 @@ async function defaultDeps(): Promise<RunDeps> {
 
   /* ops_jobs keeps its own coarse state machine; the fine-grained stage is
      recorded on the note so no existing consumer changes shape. */
-  const JOB_STATE: Record<JobStage, string> = {
+  const JOB_STATE: Record<JobStage, JobState> = {
     draft: "queued",
     validating: "queued",
     queued: "queued",
     processing: "running",
     finalizing: "running",
-    succeeded: "succeeded",
-    partially_succeeded: "succeeded",
+    succeeded: "completed",
+    partially_succeeded: "completed",
     failed: "failed",
-    cancelled: "cancelled",
+    cancelled: "canceled",
   };
 
   return {
@@ -178,7 +179,7 @@ async function defaultDeps(): Promise<RunDeps> {
         idempotencyKey: input.idempotencyKey,
       }),
     async setJobStage(jobId, stage, note) {
-      await setJobState(jobId, JOB_STATE[stage] as never, note ? { note } : {});
+      await setJobState(jobId, JOB_STATE[stage], note ? { note } : {});
     },
     charge,
     refund,
