@@ -700,6 +700,12 @@ export function initSite(): () => void {
       } catch (e) {}
     }
 
+    root?.addEventListener("click", (e) => {
+      if (e.target instanceof Element && e.target.closest('a[href="/auth"]')) {
+        saveHandoff();
+      }
+    });
+
     document.getElementById("genBtn").addEventListener("click", () => {
       if (busy) return;
       busy = true;
@@ -856,6 +862,7 @@ export function initSite(): () => void {
       }),
     );
     modal.querySelector("#uGo").addEventListener("click", () => {
+      saveHandoff();
       track("builder_started", { source: UPLOAD ? "upload" : "sample" });
       const samps = document.querySelectorAll(".samp");
       samps.forEach((x) => x.classList.remove("on"));
