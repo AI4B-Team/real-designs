@@ -562,8 +562,10 @@ function caption(
   alpha: number,
   pos: "top" | "center" | "bottom" = "bottom",
   style: "brand" | "minimal" = "brand",
+  minimumTopY = 0,
 ) {
   if (!text || alpha <= 0.01) return;
+  const base = Math.min(W, H);
   ctx.save();
   ctx.globalAlpha = alpha;
   const band = H * 0.28;
@@ -583,14 +585,14 @@ function caption(
     ctx.fillRect(0, top, W, band);
   } else {
     ctx.shadowColor = "rgba(0,0,0,.65)";
-    ctx.shadowBlur = Math.round(W * 0.012);
+    ctx.shadowBlur = Math.round(base * 0.012);
   }
-  const size = Math.round(W * (style === "minimal" ? 0.036 : 0.042));
+  const size = Math.round(base * (style === "minimal" ? 0.036 : 0.042));
   ctx.font = `${style === "minimal" ? 600 : 700} ${size}px Inter, system-ui, sans-serif`;
   ctx.fillStyle = "#fff";
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-  const y = pos === "top" ? H * 0.12 : pos === "center" ? H / 2 + size * 0.35 : H - H * 0.09;
+  const y = pos === "top" ? Math.max(H * 0.12, minimumTopY + size) : pos === "center" ? H / 2 + size * 0.35 : H - H * 0.09;
   const max = 34;
   ctx.fillText(text.length > max ? text.slice(0, max - 1) + "…" : text, W * 0.07, y);
   ctx.restore();
@@ -779,11 +781,13 @@ function disclosureNote(
   H: number,
   label: string,
   alpha: number,
+  topY = Math.round(H * 0.055),
 ) {
   if (!label) return;
+  const base = Math.min(W, H);
   ctx.save();
   ctx.globalAlpha = alpha * 0.94;
-  pill(ctx, label, W * 0.06, H * 0.055, Math.round(W * 0.026), "rgba(10,10,10,.78)", "#fff");
+  pill(ctx, label, W * 0.06, topY, Math.round(base * 0.026), "rgba(10,10,10,.78)", "#fff");
   ctx.restore();
 }
 
@@ -850,11 +854,13 @@ function sceneLabels(
   H: number,
   labels: SceneLabel[],
   alpha: number,
+  minimumTopY = 0,
 ) {
   if (!labels?.length || alpha <= 0.01) return;
   ctx.save();
   ctx.globalAlpha = alpha;
-  const size = Math.round(W * 0.028);
+  const base = Math.min(W, H);
+  const size = Math.round(base * 0.028);
   const margin = W * 0.06;
   const byPos: Record<string, number> = {};
   for (const l of labels.slice(0, 3)) {
@@ -871,7 +877,9 @@ function sceneLabels(
     const wBox = ctx.measureText(label).width + padX * 2;
     const hBox = size * 2;
     const x = pos.endsWith("right") ? W - margin - wBox : margin;
-    const y = pos.startsWith("top") ? H * 0.16 + offset : H * 0.74 - offset;
+    const y = pos.startsWith("top")
+      ? Math.max(H * 0.16, pos === "top_left" ? minimumTopY : 0) + offset
+      : H * 0.74 - offset;
 
     if (style === "callout") {
       ctx.fillStyle = ACCENT;
@@ -880,7 +888,7 @@ function sceneLabels(
       ctx.fillStyle = "#fff";
     } else if (style === "architectural") {
       ctx.strokeStyle = "rgba(255,255,255,.75)";
-      ctx.lineWidth = Math.max(1, W * 0.0015);
+      ctx.lineWidth = Math.max(1, base * 0.0015);
       ctx.strokeRect(x, y, wBox, hBox);
       ctx.fillStyle = "rgba(10,10,10,.42)";
       ctx.fillRect(x, y, wBox, hBox);
@@ -1124,6 +1132,10 @@ export async function renderReveal(
   const bufB = cvB.getContext("2d")!;
 
   const paintScene = (c: CanvasRenderingContext2D, idx: number, local: number, ts: number) => {
+    const base = Math.min(W, H);
+    const badgeGap = Math.round(base * 0.014);
+    let topLeftY = Math.round(H * 0.055);
+    let beforeAfterLabel = "";
     c.fillStyle = "#0a0a0a";
     c.fillRect(0, 0, W, H);
     const scene = scenes[idx]!;
@@ -1162,10 +1174,7 @@ export async function renderReveal(
         }
       }
       if (opts.captionsEnabled !== false) {
-        const lab = mix > 0.5 ? "After" : "Before";
-        c.save();
-        pill(c, lab, W * 0.06, H * 0.14, Math.round(W * 0.03), "rgba(10,10,10,.8)", "#fff");
-        c.restore();
+        beforeAfterLabel = mix > 0.5 ? "After" : "Before";
       }
     } else if (clips[idx]) {
       const v = clips[idx]!;
@@ -1199,22 +1208,14 @@ export async function renderReveal(
     if (vfxOn) c.restore();
     vfxOverlay(c, W, H, transition, local, durations[idx]!);
 
-    if (opts.captionsEnabled !== false) {
-      const text = scene.caption || scene.room_name || "";
-      const a = Math.min(1, local / 350) * Math.min(1, (durations[idx]! - local) / 350);
-      caption(c, W, H, text, a, scene.captionPos || "bottom", scene.captionStyle || "brand");
-    }
-    {
-      const a = Math.min(1, local / 350) * Math.min(1, (durations[idx]! - local) / 350);
-      sceneLabels(c, W, H, scene.labels ?? [], a);
-    }
     /* Placement honours the required on-screen duration either way. */
     const tGlobal = (starts[idx] ?? 0) + local;
     const discOn = disclosureWindows.some(
       (w) => tGlobal >= w.start * 1000 && tGlobal <= w.end * 1000,
     );
     if (showDisclosure && discOn && scene.disclosure_type) {
-      disclosureNote(c, W, H, DISCLOSURE_LABEL[scene.disclosure_type] ?? "Digitally Altered", 1);
+      disclosureNote(c, W, H, DISCLOSURE_LABEL[scene.disclosure_type] ?? "Digitally Altered", 1, topLeftY);
+      topLeftY += Math.round(base * 0.026) * 2 + badgeGap;
     }
     if (showDisclosure && discOn && clips[idx]) {
       c.save();
@@ -1223,12 +1224,13 @@ export async function renderReveal(
         c,
         "AI-Generated Video",
         W * 0.06,
-        H * 0.105,
-        Math.round(W * 0.022),
+        topLeftY,
+        Math.round(base * 0.022),
         "rgba(10,10,10,.72)",
         "#fff",
       );
       c.restore();
+      topLeftY += Math.round(base * 0.022) * 2 + badgeGap;
     }
     if (showDisclosure && scene.motion_level === "immersive") {
       c.save();
@@ -1237,17 +1239,40 @@ export async function renderReveal(
         c,
         "AI-Animated",
         W * 0.06,
-        H * 0.105,
-        Math.round(W * 0.022),
+        topLeftY,
+        Math.round(base * 0.022),
         "rgba(10,10,10,.72)",
         "#fff",
       );
       c.restore();
+      topLeftY += Math.round(base * 0.022) * 2 + badgeGap;
     }
+    if (beforeAfterLabel) {
+      c.save();
+      pill(c, beforeAfterLabel, W * 0.06, topLeftY, Math.round(base * 0.03), "rgba(10,10,10,.8)", "#fff");
+      c.restore();
+      topLeftY += Math.round(base * 0.03) * 2 + badgeGap;
+    }
+    const a = Math.min(1, local / 350) * Math.min(1, (durations[idx]! - local) / 350);
+    let labelTopY = topLeftY;
+    if (opts.captionsEnabled !== false) {
+      const text = scene.caption || scene.room_name || "";
+      const pos = scene.captionPos || "bottom";
+      const style = scene.captionStyle || "brand";
+      const hasTopBadges = topLeftY > Math.round(H * 0.055);
+      const minimumTopY = hasTopBadges ? topLeftY : 0;
+      caption(c, W, H, text, a, pos, style, minimumTopY);
+      if (pos === "top" && text && a > 0.01) {
+        const size = Math.round(base * (style === "minimal" ? 0.036 : 0.042));
+        // Leave room for descenders before any top-left scene labels.
+        labelTopY = Math.max(H * 0.12, minimumTopY + size) + size * 0.3 + badgeGap;
+      }
+    }
+    sceneLabels(c, W, H, scene.labels ?? [], a, labelTopY);
     if (showDisclosure && scene.exterior_effect) {
       c.save();
       c.globalAlpha = 0.72;
-      c.font = `600 ${Math.round(W * 0.018)}px Inter, system-ui, sans-serif`;
+      c.font = `600 ${Math.round(base * 0.018)}px Inter, system-ui, sans-serif`;
       c.fillStyle = "rgba(255,255,255,.9)";
       c.textAlign = "left";
       c.textBaseline = "alphabetic";
@@ -1257,7 +1282,7 @@ export async function renderReveal(
     if (showBrand && brand?.company_name) {
       c.save();
       c.globalAlpha = 0.8;
-      c.font = `800 ${Math.round(W * 0.024)}px Inter, system-ui, sans-serif`;
+      c.font = `800 ${Math.round(base * 0.024)}px Inter, system-ui, sans-serif`;
       c.textAlign = "right";
       c.textBaseline = "alphabetic";
       c.fillStyle = "rgba(255,255,255,.9)";
@@ -1342,7 +1367,10 @@ export async function renderReveal(
       // find the active scene on the overlapped timeline
       let idx = -1;
       for (let i = 0; i < durations.length; i++) {
-        if (ts >= starts[i]! && ts < starts[i]! + durations[i]!) idx = i;
+        if (ts >= starts[i]! && ts < starts[i]! + durations[i]!) {
+          idx = i;
+          break;
+        }
       }
       if (idx === -1 && ts >= sceneEnd - 1 && durations.length) idx = -1;
       const local = idx >= 0 ? ts - starts[idx]! : 0;
