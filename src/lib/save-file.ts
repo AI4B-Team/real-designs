@@ -9,7 +9,17 @@ const BLOB_EXTENSIONS: Record<string, string> = {
 function filenameForBlob(filename: string, blob: Blob): string {
   const mime = blob.type.split(";", 1)[0]?.trim().toLowerCase() ?? "";
   const extension = BLOB_EXTENSIONS[mime];
-  if (!extension || /\.[a-z0-9]+$/i.test(filename)) return filename;
+  if (!extension) return filename;
+  const imageMatch = /\.(jpe?g|png|webp)$/i.exec(filename);
+  if (imageMatch) {
+    const currentExtension = imageMatch[1]?.toLowerCase();
+    const normalizedExtension = currentExtension === "jpeg" ? "jpg" : currentExtension;
+    if (normalizedExtension !== extension) {
+      return `${filename.slice(0, -imageMatch[0].length)}.${extension}`;
+    }
+    return filename;
+  }
+  if (/\.[a-z0-9]+$/i.test(filename)) return filename;
   return `${filename}.${extension}`;
 }
 
