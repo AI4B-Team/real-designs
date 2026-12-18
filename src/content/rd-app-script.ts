@@ -93,7 +93,7 @@ import {
 } from "@/lib/rooms.functions";
 import { openSaveRoomModal } from "@/lib/save-room";
 import { initCanvasInspector } from "@/lib/canvas-inspector";
-import { initCanvasWorkspace, paintPanelHeader } from "@/lib/canvas-workspace";
+import { initCanvasWorkspace, paintPanelHeader, paintRoomCards } from "@/lib/canvas-workspace";
 import { setConceptSummary } from "@/lib/canvas-panel";
 import {
   buildBrief,
@@ -346,7 +346,7 @@ import { summaryHTML, metric } from "@/lib/result-summary";
 import { mountExplore } from "@/content/rd-explore";
 import { mountWatch } from "@/content/rd-watch";
 import { STYLES, STYLE_CATEGORIES, resolveStyle } from "@/lib/style-catalog";
-import { roomSpace as rdRoomSpace } from "@/lib/staging-rooms";
+import { roomSpace as rdRoomSpace, roomByLabel } from "@/lib/staging-rooms";
 
 const RD_PROJECT_TYPE: Record<string, string> = {
   interior: "interior",
@@ -6664,6 +6664,34 @@ export function initApp(): () => void {
           projectId: r.project_id || null,
           sourcePath: r.before_path || null,
         });
+        const roomNames = [r.name, r.room_type].map((v) => String(v || "").trim()).filter(Boolean);
+        if (roomNames.length) {
+          const roomInfo = roomNames.map((name) => roomByLabel(name)).find(Boolean);
+          const spaceText = roomNames.join(" ").toLowerCase().replace(/[_-]+/g, " ");
+          const space = /\b(facade|exterior|front of house|back of house|side of house|porch|deck|patio|garage|siding|roof|curb appeal)\b/.test(spaceText)
+            ? "exterior"
+            : /\b(yard|backyard|front yard|garden|landscape|pool area|courtyard|terrace)\b/.test(spaceText)
+              ? "landscape"
+              : roomInfo?.space || "interior";
+          document.querySelector('#spChips .chip[data-sp="' + space + '"]')?.click();
+          // Chip repaint is deferred; refresh options before restoring the room.
+          paintRoomCards();
+          const roomSelect = document.getElementById("fRoom");
+          if (roomSelect) {
+            const names = roomNames.concat(roomInfo?.space === space ? [roomInfo.label] : []);
+            let option = names.map((name) => Array.from(roomSelect.options).find((o) =>
+              o.value.toLowerCase() === name.toLowerCase() || o.text.toLowerCase() === name.toLowerCase(),
+            )).find(Boolean);
+            if (!option && roomInfo?.space === space) {
+              option = new Option(roomInfo.label, roomInfo.label);
+              roomSelect.add(option);
+            }
+            if (option) {
+              roomSelect.value = option.value;
+              roomSelect.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          }
+        }
         setStudioSource(
           "existing_design",
           beforeUrl || afterUrl,
