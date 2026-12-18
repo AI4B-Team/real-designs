@@ -3043,9 +3043,17 @@
   .rd-app .search-wrap {
     display: none;
   }
+  .rd-app .topbar {
+    padding: 0 10px;
+    gap: 6px;
+  }
   .rd-app .topbar-right {
     margin-left: auto;
-    gap: 8px;
+    gap: 6px;
+    min-width: 0;
+  }
+  .rd-app .rd-beta-fb {
+    display: none;
   }
 }
 
