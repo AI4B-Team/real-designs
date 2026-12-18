@@ -381,7 +381,7 @@ export function mountSourcePicker(host: HTMLElement, opts: PickerOptions) {
   const refInput = document.createElement("input");
   refInput.type = "file";
   refInput.hidden = true;
-  refInput.accept = "image/*,application/pdf,.pdf";
+  refInput.accept = ".jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,.pdf";
   refInput.multiple = true;
   host.appendChild(refInput);
   let refReplaceId: string | undefined;
