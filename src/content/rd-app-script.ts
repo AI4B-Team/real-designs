@@ -2662,7 +2662,7 @@ export function initApp(): () => void {
       if (cv) cv.dataset.mode = CANVAS_MODE;
       if (stage) stage.dataset.mode = CANVAS_MODE;
       const cmp = document.getElementById("rdwCmp");
-      if (cmp && !plan.compare) cmp.hidden = true;
+      if (cmp) cmp.hidden = !plan.compare;
       if (!plan.compare) {
         try {
           cAfter.style.clipPath = "none";
