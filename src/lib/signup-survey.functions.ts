@@ -40,6 +40,22 @@ export function validateOnboardingSubmission(data: SurveyInput) {
   }
 }
 
+/**
+ * The welcome email goes out once, on the save that first completes
+ * onboarding. Accounts that already completed or skipped it (existing
+ * members) never receive it, and an unknown prior state counts as existing.
+ */
+export function shouldSendWelcomeEmail(input: {
+  completing: boolean;
+  previous: { completed?: boolean | null; skipped?: boolean | null } | null;
+  email: string | null | undefined;
+  lookupFailed: boolean;
+}): boolean {
+  if (!input.completing || input.lookupFailed) return false;
+  if (!input.email?.trim()) return false;
+  return !(input.previous?.completed === true || input.previous?.skipped === true);
+}
+
 async function assertAdmin(context: { supabase: any; userId: string }) {
   const { data } = await context.supabase
     .from("user_roles")
@@ -73,9 +89,16 @@ export const saveSignupSurvey = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId, claims } = context;
+    const email: string | null = (claims as any)?.email ?? null;
+    // Read the prior state before the upsert so first-time completion is detectable.
+    const { data: previous, error: previousError } = await supabase
+      .from("signup_profiles")
+      .select("completed, skipped")
+      .eq("user_id", userId)
+      .maybeSingle();
     const payload: Record<string, unknown> = {
       user_id: userId,
-      email: (claims as any)?.email ?? null,
+      email,
       ...data,
       ...(data.completed === true ? { skipped: false } : {}),
     };
@@ -85,6 +108,27 @@ export const saveSignupSurvey = createServerFn({ method: "POST" })
       .select("*")
       .single();
     if (error) throw new Error(error.message);
+    if (
+      shouldSendWelcomeEmail({
+        completing: data.completed === true,
+        previous: (previous as any) ?? null,
+        email,
+        lookupFailed: !!previousError,
+      })
+    ) {
+      // Email is best-effort: a missing key or provider error never blocks onboarding.
+      try {
+        const { sendWelcomeEmail } = await import("@/lib/email/resend.server");
+        const sent = await sendWelcomeEmail({
+          to: email as string,
+          name: data.full_name ?? undefined,
+          idempotencyKey: `welcome/${userId}`,
+        });
+        if (!sent.ok && !sent.skipped) console.error("[onboarding] welcome email not sent");
+      } catch {
+        console.error("[onboarding] welcome email failed");
+      }
+    }
     return { row };
   });
 
