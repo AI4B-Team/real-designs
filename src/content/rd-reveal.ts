@@ -820,13 +820,16 @@ function newWizard(seed = {}) {
             }))
           : null,
     /* Saved photos handed over from Media, Properties, Explore and batch. */
-    seedPhotos: handoffPhotos.length
-      ? handoffPhotos.map((a) => ({
-          id: a.assetId || a.mediaId || a.storagePath,
-          path: a.storagePath,
-          room: a.roomName,
-        }))
-      : null,
+    seedPhotos:
+      Array.isArray(seed.seedPhotos) && seed.seedPhotos.length
+        ? seed.seedPhotos.slice()
+        : handoffPhotos.length
+          ? handoffPhotos.map((a) => ({
+              id: a.assetId || a.mediaId || a.storagePath,
+              path: a.storagePath,
+              room: a.roomName,
+            }))
+          : null,
     versionId: seed.versionId || null,
     title: seed.title || "",
     videoType: seed.videoType || "property_tour",
@@ -1146,7 +1149,7 @@ function canvasHtml(compact = false) {
   const t = w.titles || {};
   const d = titleDefaults();
   const openOn = i === 0 && t.property !== false;
-  const closeOn = i === list.length - 1 && !!w.branding?.outro;
+  const closeOn = i === list.length - 1 && !!w.branding?.outro && (list.length > 1 || !openOn);
   const cap = w.captions && sc ? sc.caption || sc.room : "";
   const brandOn = previewBrandOn();
   const musicOn = w.music && w.music !== "none";
@@ -1266,6 +1269,7 @@ function wizardHtml() {
   });
 
   let body = "";
+  if (w.step === 1) body = '<div id="rvPicker"></div>';
   if (w.step === 2) body = stepSelect();
 
   if (w.step === 4) body = stepBrand();
@@ -5492,9 +5496,8 @@ function render() {
   if (S.screen === "wizard" && !S.wizard) S.screen = "library";
   if (S.screen === "design") S.screen = "library";
   if (S.screen === "detail" && !S.detail) S.screen = "library";
-  /* Step 3 folded into step 2 and Add Photos moved to Studio; old deep links
-     (steps 1 and 3) must not land on nothing. */
-  if (S.wizard) S.wizard.step = normalizeVideoStep(S.wizard.step);
+  /* Step 3 folded into step 2; step 1 remains the in-builder source picker. */
+  if (S.wizard && S.wizard.step !== 1) S.wizard.step = normalizeVideoStep(S.wizard.step);
   /* The builder has its own step navigation, so from Select & Order onward the
      main app rail is borrowed (collapsed without touching the saved
      preference) and released when the workflow closes. */
@@ -5990,7 +5993,7 @@ function bind() {
     });
 
     on("#rvEmptyProp", "click", () => openSourcePicker("property"));
-    on("#rvEmptyDesigns", "click", () => openSourcePicker("designs"));
+    on("#rvEmptyDesigns", "click", () => openSourcePicker("media"));
     on("#rvHandoffRetry", "click", () => retryHandoff());
     on("#rvHandoffBack", "click", () => {
       const origin = S.wizard?.handoffFailed?.origin;
@@ -7941,6 +7944,7 @@ export function startWizard(seed = {}) {
     s.handoff ||
     Array.from(s.files || []).length ||
     (Array.isArray(s.paths) && s.paths.length) ||
+    (Array.isArray(s.seedPhotos) && s.seedPhotos.length) ||
     (Array.isArray(s.designs) && s.designs.length);
   /* Peek, never consume: the handoff is only retired once photos are on
      screen, so a failed hydration stays retryable and a refresh recovers. */
@@ -7989,6 +7993,7 @@ export function startWizard(seed = {}) {
     w.propertyId ||
     w.versionId ||
     (w.seedPhotos || []).length ||
+    (w.seedPaths || []).length ||
     (w.seedDesigns || []).length
   ) {
     loadWizardAssets()
