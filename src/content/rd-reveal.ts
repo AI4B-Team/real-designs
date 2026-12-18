@@ -74,7 +74,7 @@ import { roomSpace as catalogRoomSpace } from "@/lib/staging-rooms";
 import { mountSourcePicker } from "@/lib/source-picker";
 import { rejectReason } from "@/lib/upload-manager";
 import { dedupeScenes, mergeScenes, reconcileScenes, uniqueIds } from "@/lib/scene-dedupe";
-import { adoptSavedScenes } from "@/lib/scene-adopt";
+import { adoptSavedScenes, adoptSceneKeys } from "@/lib/scene-adopt";
 import {
   runAdvanceToGrid,
   attachUploadAssets,
@@ -1019,6 +1019,10 @@ async function loadWizardAssets() {
       flags: [],
     });
   }
+  /* A chosen photo keeps its scene key when the same file comes back under a
+     different source key, so the existing order (and every transition saved
+     between neighbours) survives a reload of the grid. */
+  adoptSceneKeys(out, w.scenes || []);
   w.available = out;
   /* The grid is the order. Build it in room group order; new uploads append. */
   const keep = new Set(out.map((a) => a.key));

@@ -14,6 +14,35 @@
  */
 export type AdoptAsset = Record<string, any> & { key: string; path?: string };
 
+/**
+ * Give freshly loaded grid assets the identity of the scenes already chosen.
+ *
+ * The same stored photo can come back under a different key once its property
+ * finishes loading (a handed-over `sp-`/`sd-` photo reappears as `o-`/`d-`).
+ * Renaming the asset to the scene's key *before* the grid order is rebuilt
+ * keeps the user's existing order, so two neighbouring scenes are never
+ * swapped by a reload and their saved transition keeps matching.
+ */
+export function adoptSceneKeys(
+  out: AdoptAsset[],
+  scenes: Array<{ key?: string | null; path?: string | null }> = [],
+): boolean {
+  const sceneKeys = new Set<string>();
+  for (const s of scenes || []) if (s?.key) sceneKeys.add(String(s.key));
+  const keys = new Set((out || []).map((a) => a.key));
+  let changed = false;
+  for (const s of scenes || []) {
+    if (!s?.key || !s.path || keys.has(String(s.key))) continue;
+    const hit = (out || []).find((a) => a.path === s.path && !sceneKeys.has(a.key));
+    if (!hit) continue;
+    keys.delete(hit.key);
+    hit.key = String(s.key);
+    keys.add(hit.key);
+    changed = true;
+  }
+  return changed;
+}
+
 export function adoptSavedScenes(
   w: any,
   opts: { unsorted?: string; groupFor?: (room: string, type: string) => string } = {},
