@@ -40,6 +40,18 @@ function isDefaultPick(): boolean {
   return v === defaultRoomForSpace(normalizeSpace(roomSpace(v)));
 }
 
+/** True when the Studio source is something the user already saved: a draft
+    reopened with Continue Editing, or a design/property opened from Designs,
+    Media or Properties. Those keep the space and room stored on them. */
+function isSavedSource(): boolean {
+  const kind = (window as any).rdStudioSourceState?.();
+  return (
+    kind === "saved_draft" ||
+    kind === "existing_design" ||
+    kind === "existing_property"
+  );
+}
+
 function sourceImage(): HTMLImageElement | null {
   return document.querySelector("#cBefore img") as HTMLImageElement | null;
 }
@@ -93,8 +105,9 @@ function applyRoom(label: string) {
 /** One detection pass for the current source photo. */
 export async function detectRoomFromSource() {
   if (manual || running) return;
-  /* A draft reopened with Continue Editing keeps the space and room it was saved with. */
-  try { if ((window as any).rdStudioSourceState?.() === "saved_draft") return; } catch (_) {}
+  /* A draft reopened with Continue Editing, or a saved design/property opened
+     from Designs, Media or Properties, keeps the space and room it was saved with. */
+  try { if (isSavedSource()) return; } catch (_) {}
   const sel = roomSelect();
   if (!sel) return;
   /* Anything already known — carried over or previously detected — wins,
@@ -116,6 +129,8 @@ export async function detectRoomFromSource() {
     const room = roomFromCategory(guess.label);
     if (!room) return;
     if (manual || ((roomSelect()?.value || "").trim() && !isDefaultPick())) return;
+    /* A saved design may have opened while the classify request was in flight. */
+    try { if (isSavedSource()) return; } catch (_) {}
     applyRoom(room.label);
   } catch (_) {
     /* the user can always pick a room manually */
