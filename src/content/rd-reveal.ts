@@ -5144,6 +5144,8 @@ async function renderAllVariants(projectId, variants, cfg, perOverride, signal) 
         };
       })()),
       crop: s.crop || null,
+      look: s.look || null,
+      look_amount: typeof s.look_amount === "number" ? s.look_amount : null,
       room_name: s.room,
       scene_type: s.scene_type,
       duration: clipUrl && clipSecs ? clipSecs : per,

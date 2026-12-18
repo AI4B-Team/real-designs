@@ -7,6 +7,9 @@
  * storyboard is fast and predictable.
  */
 
+import { applyLookAdjust, bakeLook, lookById } from "@/lib/rd-vfx-looks";
+import { DEFAULT_INTENSITY } from "@/lib/rd-vfx-modal";
+
 export type SceneLabel = {
   text: string;
   style?: "clean" | "architectural" | "callout";
@@ -15,6 +18,8 @@ export type SceneLabel = {
 
 export type RevealScene = {
   url: string;
+  look?: string | null;
+  look_amount?: number | null;
   compareUrl?: string | null;
   room_name?: string | null;
   scene_type?: string;
@@ -1066,6 +1071,32 @@ export async function renderReveal(
   const endFrames = await Promise.all(
     scenes.map((s) => (s.endUrl ? loadImage(s.endUrl).catch(() => null) : Promise.resolve(null))),
   );
+  /* Resolve the same recipes and intensity as the builder once per scene. */
+  const looks = scenes.map((s) => {
+    const look = s.look ? lookById(s.look) : null;
+    const amount = s.look_amount ?? DEFAULT_INTENSITY;
+    if (!look) return null;
+    const a = applyLookAdjust({
+      exposure: 0, contrast: 0, saturation: 0, whites: 0, blacks: 0,
+      highlights: 0, shadows: 0, temperature: 0, tint: 0, denoise: 0,
+    }, look, amount);
+    /* Keep the photo editor's filterCSS formula and rounding identical. */
+    const br = 1 + a.exposure / 220 + a.whites / 900 - a.blacks / 900;
+    const ct = 1 + a.contrast / 180 + a.highlights / 900 - a.shadows / 900;
+    const sat = 1 + a.saturation / 130;
+    const sep = Math.max(0, a.temperature) / 420;
+    const hue = a.tint / 12 + (a.temperature < 0 ? a.temperature / 22 : 0);
+    const blurPx = a.denoise / 130;
+    const parts = [
+      `brightness(${br.toFixed(3)})`,
+      `contrast(${ct.toFixed(3)})`,
+      `saturate(${sat.toFixed(3)})`,
+      `hue-rotate(${hue.toFixed(2)}deg)`,
+    ];
+    if (sep > 0.001) parts.push(`sepia(${sep.toFixed(3)})`);
+    if (blurPx > 0.02) parts.push(`blur(${blurPx.toFixed(2)}px)`);
+    return { look, amount, filter: parts.join(" ") };
+  });
 
   const brand = opts.brand ?? null;
   const showBrand = opts.versionType === "branded" && !!brand;
@@ -1158,6 +1189,12 @@ export async function renderReveal(
         : "auto";
     const transition = scene.transition || opts.transition || "clean";
     const vfxOn = vfxEnter(c, W, H, transition, local, durations[idx]!);
+    const sceneLook = looks[idx];
+    if (sceneLook) {
+      c.save();
+      /* Preserve transition blur while grading every still or clip frame. */
+      c.filter = [c.filter === "none" ? "" : c.filter, sceneLook.filter].filter(Boolean).join(" ");
+    }
 
     if (cmp && scene.scene_type === "before_after") {
       // Match Frame: same camera, original holds then the design takes over.
@@ -1209,6 +1246,14 @@ export async function renderReveal(
       );
     } else {
       drawMotion(c, img, W, H, motion, p, scene.crop);
+    }
+
+    if (sceneLook) {
+      c.restore();
+      c.save();
+      c.filter = "none";
+      bakeLook(c, W, H, sceneLook.look, sceneLook.amount);
+      c.restore();
     }
 
     if (scene.motion_level === "immersive") {
