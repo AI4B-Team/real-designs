@@ -8956,7 +8956,7 @@ ${picks
           '<b style="display:block;margin-bottom:5px">No Saved Product Lines Yet</b>' +
           '<span style="font-size:.8rem;color:var(--mute-2)">No saved product lines yet. Open any design and choose Shop This Design to add products and retailer links.</span>' +
           "</div></div>";
-        if (sub) sub.textContent = "Saved products from your designs, ready to review or export.";
+        if (sub) sub.textContent = "Saved products from your designs";
         if (bar) bar.remove();
         return;
       }
