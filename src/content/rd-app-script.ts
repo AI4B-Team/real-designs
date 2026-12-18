@@ -2491,6 +2491,10 @@ export function initApp(): () => void {
         const card = document.getElementById("budgetVsEstimateCard");
         if (card) card.hidden = !live;
       } catch (_) {}
+      try {
+        const ac = document.getElementById("allowCard");
+        if (ac) ac.hidden = !live;
+      } catch (_) {}
 
       /* studio: build budget action + tool row */
       try {
@@ -8434,6 +8438,8 @@ ${picks
 
     /* ---------- phase 5: materials allowance list, derived from the priced scope ---------- */
     function renderAllowance(r) {
+      const ac = document.getElementById("allowCard");
+      if (ac) ac.hidden = !budgetsLive();
       const rows = document.getElementById("allowRows");
       if (!rows) return;
       const note = document.getElementById("allowNote"),
