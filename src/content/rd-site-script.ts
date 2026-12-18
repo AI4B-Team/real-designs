@@ -9,6 +9,7 @@ import { initShowcase } from "@/content/rd-showcase";
 import { track } from "@/lib/analytics";
 import { summaryHTML, metric } from "@/lib/result-summary";
 import { HERO_SAMPLES, openSampleGallery } from "@/lib/sample-gallery";
+import { normalizeImageFile } from "@/lib/source-picker";
 
 export function initSite(): () => void {
   const root = document.querySelector(".rd-site") as HTMLElement | null;
@@ -784,6 +785,7 @@ export function initSite(): () => void {
       <input type="file" id="uFile" accept="image/*" hidden>
     </label>
     <div class="umodal-prev" id="uPrev"><div class="umodal-thumb" id="uThumb"></div><div><b id="uName">photo.jpg</b><span class="mono">Ready to redesign</span></div></div>
+    <p id="uError" role="alert" hidden></p>
     <div class="umodal-samples">
       <span>No Photo Handy?</span>
       <div class="usamp on" data-s="0"></div><div class="usamp" data-s="1"></div>
@@ -820,15 +822,25 @@ export function initSite(): () => void {
     uFile.addEventListener("change", async () => {
       const f = uFile.files && uFile.files[0];
       if (!f) return;
+      const error = modal.querySelector("#uError");
+      error.hidden = true;
+      error.textContent = "";
+      UPLOAD = null;
+      modal.classList.remove("has-file");
       modal.querySelector("#uName").textContent = f.name;
-      const url = URL.createObjectURL(f);
-      modal.querySelector("#uThumb").style.backgroundImage = `url(${url})`;
-      modal.classList.add("has-file");
+      modal.querySelector("#uThumb").style.backgroundImage = "";
       try {
-        UPLOAD = { dataUrl: await shrinkPhoto(f), name: f.name };
+        const normalized = await normalizeImageFile(f);
+        UPLOAD = { dataUrl: await shrinkPhoto(normalized), name: f.name };
+        modal.querySelector("#uThumb").style.backgroundImage = `url(${UPLOAD.dataUrl})`;
+        modal.classList.add("has-file");
         track("upload_photo_selected", { source: "file" });
       } catch (e) {
         UPLOAD = null;
+        modal.classList.remove("has-file");
+        error.textContent =
+          "This photo could not be read. Use a JPG, PNG, or a HEIC that can be converted.";
+        error.hidden = false;
       }
     });
 
@@ -859,6 +871,7 @@ export function initSite(): () => void {
         uSel = +s.dataset.s;
         UPLOAD = null;
         modal.classList.remove("has-file");
+        modal.querySelector("#uError").hidden = true;
       }),
     );
     modal.querySelector("#uGo").addEventListener("click", () => {
