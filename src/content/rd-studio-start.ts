@@ -396,7 +396,7 @@ export function mountStudioStart(ctx: StudioStartCtx) {
   const filePick = document.createElement("input");
   filePick.type = "file";
   filePick.hidden = true;
-  filePick.accept = "image/*";
+  filePick.accept = ".jpg,.jpeg,.png,.webp,.heic,.heif";
   view.appendChild(filePick);
   filePick.addEventListener("change", () => {
     const f = filePick.files && filePick.files[0];
@@ -411,7 +411,7 @@ export function mountStudioStart(ctx: StudioStartCtx) {
   const inspoPick = document.createElement("input");
   inspoPick.type = "file";
   inspoPick.hidden = true;
-  inspoPick.accept = "image/*";
+  inspoPick.accept = ".jpg,.jpeg,.png,.webp,.heic,.heif";
   view.appendChild(inspoPick);
   inspoPick.addEventListener("change", () => {
     const f = inspoPick.files && inspoPick.files[0];
@@ -423,7 +423,7 @@ export function mountStudioStart(ctx: StudioStartCtx) {
   });
 
   function browse() {
-    filePick.accept = "image/*,application/pdf";
+    filePick.accept = ".jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,.pdf";
     filePick.click();
   }
 

@@ -410,7 +410,7 @@ export function pickOneImage() {
   return new Promise((resolve) => {
     const inp = document.createElement("input");
     inp.type = "file";
-    inp.accept = "image/*";
+    inp.accept = ".jpg,.jpeg,.png,.webp,.heic,.heif";
     inp.style.display = "none";
     document.body.appendChild(inp);
     inp.addEventListener("change", () => {

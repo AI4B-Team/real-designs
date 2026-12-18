@@ -100,7 +100,7 @@ export function Builder({
           <b>Drag A Photo Or Browse</b>
           <span>JPG, PNG, HEIC. A phone shot works fine.</span>
         </label>
-        <input id="lp-file" type="file" accept="image/*" style={{ display: "none" }} />
+        <input id="lp-file" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif" style={{ display: "none" }} />
       </div>
 
       <div className="builder-step">

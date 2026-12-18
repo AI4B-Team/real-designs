@@ -365,8 +365,8 @@ export function mountFirstUse(ctx: Ctx) {
     state.sourceKind = kind;
     fileInput.accept =
       kind === "sketch"
-        ? "image/jpeg,image/png,image/heic,image/webp,application/pdf"
-        : "image/jpeg,image/png,image/heic,image/webp";
+        ? ".jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,.pdf"
+        : ".jpg,.jpeg,.png,.webp,.heic,.heif";
     fileInput.value = "";
     fileInput.click();
   }
