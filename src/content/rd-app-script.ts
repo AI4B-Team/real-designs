@@ -3457,9 +3457,11 @@ export function initApp(): () => void {
     /** Reopens an image-design draft picked from Media. */
     async function resumeStudioDraft(id) {
       try {
-        const d = await getProjectDraft({ data: { id } });
-        const assets = (d && d.assets) || [];
-        const path = (assets.find((a) => a && a.path) || {}).path;
+        const res = await getProjectDraft({ data: { id } });
+        const d = (res && res.draft) || res;
+        if (!d) return false;
+        const assets = Array.isArray(d.assets) ? d.assets : [];
+        const path = assets.find((a) => a && typeof a.path === "string" && a.path.trim())?.path || d.preview_path;
         if (!path) return false;
         const url = await resolvePhotoUrl(path);
         if (!url) return false;
@@ -3472,6 +3474,32 @@ export function initApp(): () => void {
           projectId: (d.settings && d.settings.projectId) || null,
           sourcePath: path,
         });
+        const roomNames = [d.settings && d.settings.room, d.room_type, d.title]
+          .map((v) => String(v || "").trim())
+          .filter(Boolean);
+        if (roomNames.length) {
+          const roomInfo = roomNames.map((name) => roomByLabel(name)).find(Boolean);
+          const spaceText = roomNames.join(" ").toLowerCase().replace(/[_-]+/g, " ");
+          const space = /\b(facade|exterior|front of house|back of house|side of house|porch|deck|patio|garage|siding|roof|curb appeal)\b/.test(spaceText)
+            ? "exterior"
+            : /\b(yard|backyard|front yard|garden|landscape|pool area|courtyard|terrace)\b/.test(spaceText)
+              ? "landscape"
+              : roomInfo?.space || "interior";
+          document.querySelector('#spChips .chip[data-sp="' + space + '"]')?.click();
+          // Chip repaint is deferred; refresh options before restoring the room.
+          paintRoomCards();
+          const roomSelect = document.getElementById("fRoom");
+          if (roomSelect) {
+            const names = roomNames.concat(roomInfo?.space === space ? [roomInfo.label] : []);
+            const option = names.map((name) => Array.from(roomSelect.options).find((o) =>
+              o.value.toLowerCase() === name.toLowerCase() || o.text.toLowerCase() === name.toLowerCase(),
+            )).find(Boolean);
+            if (option) {
+              roomSelect.value = option.value;
+              roomSelect.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          }
+        }
         setStudioSource("saved_draft", url, "Your source photo", { draftId: d.id, srcPath: path });
         STUDIO_DRAFT_ID = d.id;
         STUDIO_DRAFT_PATH = path;
