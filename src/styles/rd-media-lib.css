@@ -623,6 +623,23 @@
 }
 
 @media (max-width: 720px) {
+  #v-media,
+  .ml {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ml-tabs {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .ml-tabs button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
   .ml-head {
     flex-direction: column;
   }
