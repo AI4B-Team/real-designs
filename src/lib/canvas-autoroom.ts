@@ -42,10 +42,12 @@ function isDefaultPick(): boolean {
 
 /** True when the Studio source is something the user already saved: a draft
     reopened with Continue Editing, or a design/property opened from Designs,
-    Media or Properties. Those keep the space and room stored on them. */
+    Media or Properties. Those keep the space and room stored on them even
+    after a saved result changes the source state to "generated". */
 function isSavedSource(): boolean {
   const kind = (window as any).rdStudioSourceState?.();
   return (
+    (window as any).rdStudioOpenedFromSaved?.() === true ||
     kind === "saved_draft" ||
     kind === "existing_design" ||
     kind === "existing_property"

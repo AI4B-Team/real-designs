@@ -2613,6 +2613,7 @@ export function initApp(): () => void {
     const studioWrap = document.querySelector("#v-studio .studio");
     const SRC_EMPTY = "empty";
     let STUDIO_SRC = SRC_EMPTY; // empty|uploading|user_upload|website_handoff|existing_design|existing_property|saved_draft|intentional_sample|processing|generated|error
+    let STUDIO_OPENED_SAVED = false;
     let STUDIO_RESULT = false;
     let studioAnalyzeTimer = null;
 
@@ -2828,6 +2829,7 @@ export function initApp(): () => void {
     function beginConceptBatch(info) {
       const i = info || {};
       STUDIO_SRC = "user_upload";
+      STUDIO_OPENED_SAVED = false;
       STUDIO_CTX = blankStudioCtx();
       if (i.room) STUDIO_CTX.room = i.room;
       STUDIO_RESULT = false;
@@ -3340,6 +3342,7 @@ export function initApp(): () => void {
     function setStudioSource(kind, src, alt, opts) {
       const o = opts || {};
       STUDIO_SRC = kind || "user_upload";
+      STUDIO_OPENED_SAVED = kind === "saved_draft" || kind === "existing_design" || kind === "existing_property";
       if (kind !== "existing_design" && kind !== "existing_property")
         STUDIO_CTX = blankStudioCtx();
       STUDIO_RESULT = false;
@@ -3533,6 +3536,7 @@ export function initApp(): () => void {
     /** Returns Studio to the clean welcome state. */
     function clearStudioSource() {
       STUDIO_SRC = SRC_EMPTY;
+      STUDIO_OPENED_SAVED = false;
       STUDIO_RESULT = false;
       STUDIO_CTX = blankStudioCtx();
       lastRender = null;
@@ -3565,6 +3569,7 @@ export function initApp(): () => void {
     window.rdSetStudioSource = setStudioSource;
     window.rdClearStudioSource = clearStudioSource;
     window.rdStudioSourceState = () => STUDIO_SRC;
+    window.rdStudioOpenedFromSaved = () => STUDIO_OPENED_SAVED;
     window.rdStudioHasSource = () => STUDIO_SRC !== SRC_EMPTY;
 
     /* object locks */
