@@ -5,6 +5,7 @@ import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { track } from "@/lib/analytics";
+import { requestPasswordReset } from "@/lib/email/password-reset.functions";
 
 const title = "Sign In | REAL DESIGNS";
 const description =
@@ -98,11 +99,16 @@ function AuthPage() {
     }
     setBusy(true);
     setMsg(null);
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + "/reset-password",
-    });
-    setBusy(false);
-    setMsg(error ? error.message : "Check your email for a password reset link.");
+    try {
+      const result = await requestPasswordReset({
+        data: { email, redirectTo: window.location.origin + "/reset-password" },
+      });
+      setMsg(result.ok ? "Check your email for a password reset link." : result.error);
+    } catch {
+      setMsg("We couldn't send the reset email. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
