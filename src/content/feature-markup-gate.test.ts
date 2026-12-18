@@ -37,6 +37,12 @@ describe("gated app markup", () => {
     }
   });
 
+  it("never ships planned API & White Label account markup to the DOM", () => {
+    expect(views).not.toContain('data-pane="api"');
+    expect(views).not.toContain('id="p-api"');
+    expect(views).toContain('data-pane="brand"');
+  });
+
   it("keeps the rest of the shell intact", () => {
     expect(views).toContain('id="v-dash"');
     expect(views).toContain('id="v-studio"');

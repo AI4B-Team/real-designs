@@ -24,6 +24,8 @@ const BUDGET_MARKERS = [
   'data-tool="Budget"',
 ];
 
+const API_WHITE_LABEL_MARKERS = ['data-pane="api"', 'id="p-api"'];
+
 /** Void elements never have a closing tag. */
 const VOID = new Set([
   "area",
@@ -91,7 +93,9 @@ export function removeElement(html: string, marker: string): string {
 
 /** Markers whose elements must not be rendered, given the feature registry. */
 export function hiddenMarkers(): string[] {
-  return isFeatureVisible("budget") ? [] : BUDGET_MARKERS;
+  const markers = isFeatureVisible("budget") ? [] : [...BUDGET_MARKERS];
+  if (!isFeatureVisible("api_white_label")) markers.push(...API_WHITE_LABEL_MARKERS);
+  return markers;
 }
 
 /** Strip every hidden feature's markup from an app HTML fragment. */
