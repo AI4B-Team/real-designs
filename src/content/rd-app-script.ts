@@ -11176,14 +11176,14 @@ ${picks
       closeHelp();
       showStep(0);
     }
-    document.getElementById("tourBtn").addEventListener("click", startTour);
-    document.getElementById("helpTourBtn").addEventListener("click", startTour);
-    document.getElementById("apiFbBtn").addEventListener("click", openFb);
+    document.getElementById("tourBtn")?.addEventListener("click", startTour);
+    document.getElementById("helpTourBtn")?.addEventListener("click", startTour);
+    document.getElementById("apiFbBtn")?.addEventListener("click", openFb);
     document
       .querySelectorAll("[data-pane-go]")
       .forEach((b) => b.addEventListener("click", () => acctPane(b.dataset.paneGo)));
-    document.getElementById("tourNext").addEventListener("click", () => showStep(ti + 1));
-    document.getElementById("tourSkip").addEventListener("click", endTour);
+    document.getElementById("tourNext")?.addEventListener("click", () => showStep(ti + 1));
+    document.getElementById("tourSkip")?.addEventListener("click", endTour);
     veil.addEventListener("click", endTour);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -12443,8 +12443,10 @@ ${picks
 <td class="n"><button class="btn btn-ghost btn-xs" data-del="${v.version_id}">Delete</button></td></tr>`,
             )
             .join("");
-          document.getElementById("savedSub").textContent =
-            list.length + " saved " + (list.length === 1 ? "room" : "rooms");
+          const savedSub = document.getElementById("savedSub");
+          if (savedSub) {
+            savedSub.textContent = list.length + " saved " + (list.length === 1 ? "room" : "rooms");
+          }
           rows.querySelectorAll("[data-del]").forEach((b) =>
             b.addEventListener("click", async () => {
               b.disabled = true;
@@ -12473,7 +12475,7 @@ ${picks
             "</td></tr>";
         }
       }
-      document.getElementById("savedRefresh").addEventListener("click", loadSaved);
+      document.getElementById("savedRefresh")?.addEventListener("click", loadSaved);
       loadSaved();
 
       saveBtn.addEventListener("click", async () => {
@@ -12515,7 +12517,7 @@ ${picks
               project_name: project,
               room_name: room,
               room_type: type,
-              grade: document.getElementById("scGrade").value,
+              grade: document.getElementById("scGrade")?.value || "retail",
               market_id: lastScope.market.id,
               budget_target: num("scBudget", null),
               floor_area_sf: num("scFloor", 340),
