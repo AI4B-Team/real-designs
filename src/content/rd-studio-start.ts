@@ -1526,9 +1526,14 @@ export function mountStudioStart(ctx: StudioStartCtx) {
             (window as any).rdListingVideo?.({
               from: "studio",
               sourceType: "property",
-              propertyId: p.id,
+              propertyId: p.unassigned ? null : p.id,
               propertyLabel: p.unassigned ? "" : p.address,
-              paths: photos.map((x) => x.path),
+              paths: photos.map((x) => x.path).filter(Boolean),
+              seedPhotos: photos.filter((x) => x && x.path).map((x, idx) => ({
+                id: (x as any).id || "sp-" + idx,
+                path: x.path,
+                room: (x as any).room || "",
+              })),
             });
           } catch (_) {
             ctx.go("studio");
@@ -2065,6 +2070,17 @@ export function mountStudioStart(ctx: StudioStartCtx) {
     state.space = s.space;
     state.room = s.room;
     state.roomDetected = true;
+    if (state.door === "video") {
+      (window as any).rdListingVideo?.({
+        from: "studio",
+        sourceType: "sample",
+        title: s.name,
+        paths: [s.photo],
+        seedPhotos: [{ id: "sample-" + s.key, path: s.photo, room: s.room || s.name }],
+      });
+      ctx.track("sample_selected", { sample: key });
+      return;
+    }
     ctx.setSource("intentional_sample", s.photo, s.alt, {
       caption: "Sample space. Nothing is saved to your account unless you choose to.",
       sample: true,
