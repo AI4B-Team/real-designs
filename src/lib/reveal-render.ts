@@ -110,6 +110,12 @@ export type RevealOptions = {
   /** Persistent caption, or opening and closing cards. */
   disclosurePlacement?: VideoPlacement;
   brand?: RevealBrand | null;
+  openingTitle?: {
+    headline: string;
+    sub?: string | null;
+    position?: "top" | "center" | "bottom";
+    font?: "editorial" | "modern" | "bold";
+  } | null;
   title?: string | null;
   subtitle?: string | null;
   transition?: string;
@@ -1063,6 +1069,9 @@ export async function renderReveal(
 
   const brand = opts.brand ?? null;
   const showBrand = opts.versionType === "branded" && !!brand;
+  const logoImg = showBrand && brand?.logoUrl
+    ? await loadImage(brand.logoUrl).catch(() => null)
+    : null;
   const showDisclosure = opts.versionType !== "clean";
 
   const av = opts.avatar ?? null;
@@ -1279,7 +1288,61 @@ export async function renderReveal(
       c.fillText("Simulated camera movement — not drone footage", W * 0.06, H * 0.955);
       c.restore();
     }
-    if (showBrand && brand?.company_name) {
+    if (idx === 0 && opts.openingTitle) {
+      const title = opts.openingTitle;
+      const size = Math.round(base * 0.05);
+      const subSize = Math.round(base * 0.02);
+      const gap = Math.round(base * 0.007);
+      const lineHeight = size * 1.1;
+      const maxWidth = W * 0.9;
+      const bold = title.font === "bold";
+      const family = title.font === "modern"
+        ? getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim() || "Inter, system-ui, sans-serif"
+        : "Inter, system-ui, sans-serif";
+      c.save();
+      c.font = `${bold ? 800 : 700} ${size}px ${family}`;
+      c.letterSpacing = `${size * (bold ? 0.01 : title.font === "modern" ? -0.01 : 0)}px`;
+      const lines: string[] = [];
+      for (const paragraph of (bold ? title.headline.toUpperCase() : title.headline).split("\n")) {
+        let line = "";
+        for (const word of paragraph.split(/\s+/)) {
+          const next = line ? `${line} ${word}` : word;
+          if (line && c.measureText(next).width > maxWidth) {
+            lines.push(line);
+            line = word;
+          } else line = next;
+        }
+        lines.push(line);
+      }
+      const sub = title.sub || "";
+      const height = lines.length * lineHeight + (sub ? gap + subSize * 1.2 : 0);
+      const position = title.position || "bottom";
+      const y = position === "top" ? H * 0.08 : position === "center" ? (H - height) / 2 : H * 0.88 - height;
+      const x = position === "center" ? W / 2 : W * 0.05;
+      c.textAlign = position === "center" ? "center" : "left";
+      c.textBaseline = "top";
+      c.fillStyle = "#fff";
+      c.shadowColor = "rgba(0,0,0,.55)";
+      c.shadowOffsetY = base * 0.0033;
+      c.shadowBlur = base * 0.023;
+      lines.forEach((line, n) => c.fillText(line, x, y + n * lineHeight, maxWidth));
+      if (sub) {
+        c.globalAlpha *= 0.85;
+        c.font = `400 ${subSize}px ${family}`;
+        c.letterSpacing = `${subSize * 0.14}px`;
+        c.fillText(sub.toUpperCase(), x, y + lines.length * lineHeight + gap, maxWidth);
+      }
+      c.restore();
+    }
+    if (logoImg) {
+      const boxW = W * 0.12;
+      const boxH = boxW * 34 / 74;
+      const scale = Math.min(boxW / logoImg.naturalWidth, boxH / logoImg.naturalHeight);
+      const width = logoImg.naturalWidth * scale;
+      const height = logoImg.naturalHeight * scale;
+      c.drawImage(logoImg, W * 0.95 - boxW + (boxW - width) / 2, H * 0.05 + (boxH - height) / 2, width, height);
+    }
+    if (showBrand && !logoImg && brand?.company_name) {
       c.save();
       c.globalAlpha = 0.8;
       c.font = `800 ${Math.round(base * 0.024)}px Inter, system-ui, sans-serif`;

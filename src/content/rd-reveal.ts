@@ -5189,6 +5189,19 @@ async function renderAllVariants(projectId, variants, cfg, perOverride, signal) 
     w.voice,
   );
   const avatar = avatarRenderOption(w.avatar, avTitle);
+  const titles = w.titles || {};
+  const defaults = titleDefaults();
+  const openingTitle = titles.property !== false
+    ? {
+        headline: titles.headline == null ? defaults.headline : titles.headline,
+        sub: titles.sub == null ? "For Sale" : titles.sub,
+        position: w.titlePos || "bottom",
+        font: w.titleFont || "editorial",
+      }
+    : null;
+  const logoUrl = variants.some((v) => v.version_type === "branded") && kit?.logo_path && (w.branding?.watermark || w.logoBranding)
+    ? await resolvePhotoUrl(kit.logo_path).catch(() => null)
+    : null;
 
   let done = 0;
   for (const v of variants) {
@@ -5207,9 +5220,11 @@ async function renderAllVariants(projectId, variants, cfg, perOverride, signal) 
               website: w.branding.contact ? kit.website : null,
               default_cta: w.branding.cta ? kit.default_cta : null,
               accent: kit.colors?.primary || null,
+              logoUrl,
             }
           : null,
       title: w.title || w.propertyLabel || "",
+      openingTitle,
       transition: w.transition,
       sceneTransitions,
       captionsEnabled: !!w.captions,
