@@ -2,6 +2,7 @@
 /* eslint-disable */
 // @ts-nocheck
 import { escapeHtml } from "@/lib/safe-html";
+import { saveUrlAsFile } from "@/lib/save-file";
 import { listProducts } from "@/lib/project-products";
 import { createIcons, icons } from "lucide";
 import { installRdToast } from "@/lib/rd-toast";
@@ -7664,14 +7665,7 @@ ${d.sample ? '<span class="pill dg-sample">Sample</span>' : ""}</div>
           if (!d || !d.path) return;
           const url = await resolvePhotoUrl(d.path);
           if (!url) return;
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = d.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".jpg";
-          a.target = "_blank";
-          a.rel = "noopener";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+          await saveUrlAsFile(url, d.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".jpg");
         }),
       );
     }
@@ -7725,14 +7719,7 @@ ${d.sample ? '<span class="pill dg-sample">Sample</span>' : ""}</div>
           if (!d.path) continue;
           const url = await resolvePhotoUrl(d.path);
           if (!url) continue;
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = d.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".jpg";
-          a.target = "_blank";
-          a.rel = "noopener";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+          await saveUrlAsFile(url, d.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".jpg");
         }
         return;
       }

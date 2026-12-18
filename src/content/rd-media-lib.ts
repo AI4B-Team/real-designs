@@ -5,6 +5,7 @@
 /* eslint-disable */
 // @ts-nocheck
 import { escapeHtml as esc } from "@/lib/safe-html";
+import { saveUrlAsFile } from "@/lib/save-file";
 import { createIcons, icons } from "lucide";
 import {
   loadMediaLibrary,
@@ -1501,16 +1502,12 @@ async function download(m) {
   if (!m) return;
   const url = await resolvePhotoUrl(m.assetPath || m.path);
   if (!url) return;
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = String(m.title)
-    .replace(/[^a-z0-9]+/gi, "-")
-    .toLowerCase();
-  a.target = "_blank";
-  a.rel = "noopener";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  await saveUrlAsFile(
+    url,
+    String(m.title)
+      .replace(/[^a-z0-9]+/gi, "-")
+      .toLowerCase(),
+  );
 }
 
 async function archive(items) {
