@@ -113,8 +113,8 @@ export const startListingImport = createServerFn({ method: "POST" })
       .update({
         status: "ready",
         stage: "ready",
-        listing: result.listing as unknown as Json,
-        photos: result.photos as unknown as Json,
+        listing: result.listing as unknown as NonNullable<Json>,
+        photos: result.photos as unknown as NonNullable<Json>,
         photo_count: result.photos.length,
         error_code: null,
         error_message: null,
