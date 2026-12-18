@@ -11057,12 +11057,15 @@ ${picks
     fbEl("fbAttach").addEventListener("click", () => {
       const inp = document.createElement("input");
       inp.type = "file";
-      inp.accept = "image/png,image/jpeg,image/webp,image/heic,image/heif";
+      inp.accept = "image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif";
       inp.addEventListener("change", async () => {
         const file = inp.files && inp.files[0];
         if (!file) return;
         fbEl("fbFile").hidden = true;
-        if (!FB_TYPES.includes(file.type)) {
+        if (
+          !FB_TYPES.includes(file.type) &&
+          !((!file.type || file.type === "application/octet-stream") && /\.(heic|heif)$/i.test(file.name))
+        ) {
           fbFileError("That file type is not supported. Use a JPG, PNG, WebP or HEIC image.");
           return;
         }
