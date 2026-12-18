@@ -93,6 +93,8 @@ function applyRoom(label: string) {
 /** One detection pass for the current source photo. */
 export async function detectRoomFromSource() {
   if (manual || running) return;
+  /* A draft reopened with Continue Editing keeps the space and room it was saved with. */
+  try { if ((window as any).rdStudioSourceState?.() === "saved_draft") return; } catch (_) {}
   const sel = roomSelect();
   if (!sel) return;
   /* Anything already known — carried over or previously detected — wins,
