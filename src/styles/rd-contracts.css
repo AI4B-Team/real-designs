@@ -281,3 +281,27 @@
 }
 
 
+/* Studio responsive columns: restore the rd-canvas.css breakpoints that the
+   unconditional grid rule above overrides (this file loads last). */
+@media (max-width: 1099px) {
+  .rd-app .studio.rdw {
+    grid-template-columns: var(--rd-size-tool-rail) minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .rd-app .studio.rdw {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rd-app .studio.rdw #canvasCard > .card-b {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rd-app .studio.rdw #canvasCard > .card-b > .rdw-vers {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .rd-app .studio.rdw .rdw-vers > .vars {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+}
