@@ -101,7 +101,7 @@ const STEPS: Step[] = [
   {
     kind: "finish",
     title: "Where Can We Reach You?",
-    hint: "Get Texts With New Features And Launch Offers. Optional — Stop Anytime.",
+    hint: "Required To Finish Setup. Used Only For Account Support — Marketing Texts Stay Optional.",
   },
 ];
 
@@ -116,7 +116,7 @@ function toast(msg: string) {
 
 type FlowOpts = {
   seed?: any;
-  /** Called after answers save (or a skip). */
+  /** Called after answers save, or when an existing member closes the editor. */
   onDone?: (result: "saved" | "skipped") => void;
   /** Renders a close affordance (modal only). */
   showClose?: boolean;
@@ -140,7 +140,6 @@ export function mountSignupSurvey(host: HTMLElement, opts: FlowOpts = {}) {
     <div class="sv-foot">
       <button class="btn btn-ghost btn-xs" data-back><i data-lucide="arrow-left"></i>Back</button>
       <div class="sv-foot-right">
-        <button class="btn btn-ghost btn-xs" data-skip>Skip For Now</button>
         <button class="btn btn-primary btn-xs" data-next>Next<i data-lucide="arrow-right"></i></button>
       </div>
     </div>`;
@@ -207,7 +206,7 @@ export function mountSignupSurvey(host: HTMLElement, opts: FlowOpts = {}) {
         <h3>${esc(step.title)}</h3>
         ${step.hint ? `<p class="sv-hint">${esc(step.hint)}</p>` : ""}
         <div class="sv-fields">
-          <label class="sv-field">Phone Number<input type="tel" data-f="phone" value="${esc(a.phone || "")}" placeholder="(555) 123-4567" maxlength="40"></label>
+          <label class="sv-field">Phone Number<input type="tel" data-f="phone" value="${esc(a.phone || "")}" placeholder="(555) 123-4567" maxlength="40" required></label>
           <label class="sv-check"><input type="checkbox" data-f="marketing_opt_in"${a.marketing_opt_in ? " checked" : ""}> Send Me Product Tips & Launch News</label>
         </div>`;
     }
@@ -226,6 +225,20 @@ export function mountSignupSurvey(host: HTMLElement, opts: FlowOpts = {}) {
     });
   }
 
+  function validateCompletion() {
+    const phone = String(a.phone || "").trim();
+    if (phone.replace(/\D/g, "").length < 7) {
+      toast("Enter A Valid Phone Number To Finish.");
+      (body.querySelector("[data-f=phone]") as HTMLInputElement | null)?.focus();
+      return false;
+    }
+    if (!String(a.how_heard || "").trim()) {
+      toast("Select How You Heard About Us To Finish.");
+      return false;
+    }
+    return true;
+  }
+
   function next() {
     collect();
     const step = STEPS[i]!;
@@ -233,6 +246,7 @@ export function mountSignupSurvey(host: HTMLElement, opts: FlowOpts = {}) {
       toast("Pick One To Continue.");
       return;
     }
+    if (i === STEPS.length - 1 && !validateCompletion()) return;
     if (i < STEPS.length - 1) {
       i++;
       render();
@@ -250,7 +264,7 @@ export function mountSignupSurvey(host: HTMLElement, opts: FlowOpts = {}) {
   }
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Escape" && opts.showClose) void skip();
+    if (e.key === "Escape" && opts.showClose) close();
     if (e.key === "Enter") {
       const step = STEPS[i]!;
       if (step.kind !== "choice") next();
@@ -259,20 +273,18 @@ export function mountSignupSurvey(host: HTMLElement, opts: FlowOpts = {}) {
   document.addEventListener("keydown", onKey);
   const stop = () => document.removeEventListener("keydown", onKey);
 
-  host.querySelectorAll("[data-x]").forEach((b: any) => (b.onclick = () => void skip()));
+  host.querySelectorAll("[data-x]").forEach((b: any) => (b.onclick = close));
   backBtn.onclick = back;
   nextBtn.onclick = next;
-  (host.querySelector("[data-skip]") as HTMLButtonElement).onclick = () => void skip();
 
-  async function skip() {
+  function close() {
     stop();
-    try {
-      await saveSignupSurvey({ data: { skipped: true } });
-    } catch (_) {}
     opts.onDone?.("skipped");
   }
 
   async function save() {
+    collect();
+    if (!validateCompletion()) return;
     nextBtn.disabled = true;
     try {
       await saveSignupSurvey({

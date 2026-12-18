@@ -26,6 +26,20 @@ const Survey = z.object({
   skipped: z.boolean().optional(),
 });
 
+type SurveyInput = z.infer<typeof Survey>;
+
+/** Enforces the completion contract even when a caller bypasses the form. */
+export function validateOnboardingSubmission(data: SurveyInput) {
+  if (data.skipped === true) throw new Error("Onboarding cannot be skipped.");
+  if (data.completed !== true) return;
+  if (!data.how_heard?.trim()) {
+    throw new Error("How you heard about us is required to finish onboarding.");
+  }
+  if ((data.phone ?? "").replace(/\D/g, "").length < 7) {
+    throw new Error("A valid phone number with at least 7 digits is required to finish onboarding.");
+  }
+}
+
 async function assertAdmin(context: { supabase: any; userId: string }) {
   const { data } = await context.supabase
     .from("user_roles")
@@ -52,13 +66,18 @@ export const getSignupSurvey = createServerFn({ method: "GET" })
 /** Creates or updates the member's questionnaire answers. */
 export const saveSignupSurvey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => Survey.parse(input))
+  .inputValidator((input: unknown) => {
+    const data = Survey.parse(input);
+    validateOnboardingSubmission(data);
+    return data;
+  })
   .handler(async ({ data, context }) => {
     const { supabase, userId, claims } = context;
     const payload: Record<string, unknown> = {
       user_id: userId,
       email: (claims as any)?.email ?? null,
       ...data,
+      ...(data.completed === true ? { skipped: false } : {}),
     };
     const { data: row, error } = await supabase
       .from("signup_profiles")

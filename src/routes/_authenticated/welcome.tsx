@@ -43,6 +43,7 @@ function WelcomePage() {
       if (!host.current) return;
       stop = mod.mountSignupSurvey(host.current, {
         seed,
+        showClose: editing,
         onDone: () => navigate({ to: "/app", replace: true }),
       });
     })();
