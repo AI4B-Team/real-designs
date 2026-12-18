@@ -2,6 +2,7 @@
 /* eslint-disable */
 // @ts-nocheck
 import { escapeHtml } from "@/lib/safe-html";
+import { listProducts } from "@/lib/project-products";
 import { createIcons, icons } from "lucide";
 import { installRdToast } from "@/lib/rd-toast";
 import { isPlanBlocked, planBlockTitle } from "@/lib/rd-upgrade";
@@ -8438,7 +8439,10 @@ ${picks
     }
     function allowanceCsv() {
       const r = lastScope;
-      if (!r) return;
+      if (!r) {
+        window.rdToast?.("No allowance lines to export yet.");
+        return;
+      }
       const rows = [
         ["Material Line", "Trade", "Qty", "UOM", "Allowance Low", "Allowance High", "Price Source"],
       ].concat(
@@ -8949,10 +8953,10 @@ ${picks
       if (!mat.length) {
         g.innerHTML =
           '<div class="card" style="grid-column:1/-1"><div class="card-b">' +
-          '<b style="display:block;margin-bottom:5px">No Material Lines Yet</b>' +
-          '<span style="font-size:.8rem;color:var(--mute-2)">Price a budget in Budget and every material line lands here as a shoppable card with its allowance.</span>' +
+          '<b style="display:block;margin-bottom:5px">No Saved Product Lines Yet</b>' +
+          '<span style="font-size:.8rem;color:var(--mute-2)">No saved product lines yet. Open any design and choose Shop This Design to add products and retailer links.</span>' +
           "</div></div>";
-        if (sub) sub.textContent = "Price a scope to build the board";
+        if (sub) sub.textContent = "Saved products from your designs, ready to review or export.";
         if (bar) bar.remove();
         return;
       }
@@ -9044,7 +9048,36 @@ ${picks
 
     function boardCsv() {
       const r = lastScope;
-      if (!r) return;
+      if (!r) {
+        const products = listProducts();
+        if (!products.length) {
+          window.rdToast?.("No saved products to export yet. Add products from Shop This Design first.");
+          return;
+        }
+        const rows = [["Name", "Brand", "Merchant", "Price", "Quantity", "Status", "URL"]].concat(
+          products.map((p) => [
+            p.name,
+            p.brand,
+            p.merchant,
+            p.salePrice ?? p.regularPrice ?? "",
+            p.quantity,
+            p.status,
+            p.productUrl,
+          ]),
+        );
+        const csv = rows
+          .map((row) => row.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(","))
+          .join("\n");
+        const a = document.createElement("a");
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        a.href = url;
+        a.download = "real-designs-products.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30_000);
+        return;
+      }
       const rows = [
         [
           "Item",
