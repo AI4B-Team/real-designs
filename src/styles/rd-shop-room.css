@@ -12,6 +12,7 @@
   padding-top: 36px;
 }
 .rd-site.sr-page section#shop {
+  padding-top: 84px;
   padding-bottom: 110px;
 }
 .rd-site.sr-page .rd-foot {
@@ -29,6 +30,7 @@
     padding-top: 36px !important;
   }
   .rd-site.sr-page section#shop {
+    padding-top: 40px !important;
     padding-bottom: 110px !important;
   }
   .rd-site.sr-page .rd-foot {
