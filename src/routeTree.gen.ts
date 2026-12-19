@@ -38,6 +38,7 @@ import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/ap
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
 import { Route as CheckoutUpsellRouteImport } from './routes/checkout.upsell'
+import { Route as ClaimWebinarBonusRouteImport } from './routes/claim.webinar-bonus'
 import { Route as CompareCompetitorRouteImport } from './routes/compare.$competitor'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email.unsubscribe'
 import { Route as FreeIndexRouteImport } from './routes/free/index'
@@ -201,6 +202,11 @@ const CheckoutUpsellRoute = CheckoutUpsellRouteImport.update({
   path: '/checkout/upsell',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClaimWebinarBonusRoute = ClaimWebinarBonusRouteImport.update({
+  id: '/claim/webinar-bonus',
+  path: '/claim/webinar-bonus',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompareCompetitorRoute = CompareCompetitorRouteImport.update({
   id: '/compare/$competitor',
   path: '/compare/$competitor',
@@ -323,6 +329,7 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/checkout/upsell': typeof CheckoutUpsellRoute
+  '/claim/webinar-bonus': typeof ClaimWebinarBonusRoute
   '/compare/$competitor': typeof CompareCompetitorRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/free/ai-interior-design': typeof FreeAiInteriorDesignRoute
@@ -371,6 +378,7 @@ export interface FileRoutesByTo {
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/checkout/upsell': typeof CheckoutUpsellRoute
+  '/claim/webinar-bonus': typeof ClaimWebinarBonusRoute
   '/compare/$competitor': typeof CompareCompetitorRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/free/ai-interior-design': typeof FreeAiInteriorDesignRoute
@@ -421,6 +429,7 @@ export interface FileRoutesById {
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/checkout/upsell': typeof CheckoutUpsellRoute
+  '/claim/webinar-bonus': typeof ClaimWebinarBonusRoute
   '/compare/$competitor': typeof CompareCompetitorRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/free/ai-interior-design': typeof FreeAiInteriorDesignRoute
@@ -471,6 +480,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/checkout/success'
     | '/checkout/upsell'
+    | '/claim/webinar-bonus'
     | '/compare/$competitor'
     | '/email/unsubscribe'
     | '/free/ai-interior-design'
@@ -519,6 +529,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/checkout/success'
     | '/checkout/upsell'
+    | '/claim/webinar-bonus'
     | '/compare/$competitor'
     | '/email/unsubscribe'
     | '/free/ai-interior-design'
@@ -568,6 +579,7 @@ export interface FileRouteTypes {
     | '/_authenticated/welcome'
     | '/checkout/success'
     | '/checkout/upsell'
+    | '/claim/webinar-bonus'
     | '/compare/$competitor'
     | '/email/unsubscribe'
     | '/free/ai-interior-design'
@@ -616,6 +628,7 @@ export interface RootRouteChildren {
   WebinarRoute: typeof WebinarRoute
   CheckoutSuccessRoute: typeof CheckoutSuccessRoute
   CheckoutUpsellRoute: typeof CheckoutUpsellRoute
+  ClaimWebinarBonusRoute: typeof ClaimWebinarBonusRoute
   CompareCompetitorRoute: typeof CompareCompetitorRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   FreeAiInteriorDesignRoute: typeof FreeAiInteriorDesignRoute
@@ -839,6 +852,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutUpsellRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/claim/webinar-bonus': {
+      id: '/claim/webinar-bonus'
+      path: '/claim/webinar-bonus'
+      fullPath: '/claim/webinar-bonus'
+      preLoaderRoute: typeof ClaimWebinarBonusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/compare/$competitor': {
       id: '/compare/$competitor'
       path: '/compare/$competitor'
@@ -1014,6 +1034,7 @@ const rootRouteChildren: RootRouteChildren = {
   WebinarRoute: WebinarRoute,
   CheckoutSuccessRoute: CheckoutSuccessRoute,
   CheckoutUpsellRoute: CheckoutUpsellRoute,
+  ClaimWebinarBonusRoute: ClaimWebinarBonusRoute,
   CompareCompetitorRoute: CompareCompetitorRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   FreeAiInteriorDesignRoute: FreeAiInteriorDesignRoute,

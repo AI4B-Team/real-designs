@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
+import { takeAuthNext } from "@/lib/webinar-bonus";
+
 import "@/styles/rd-tokens.css";
 import "@/styles/rd-app.css";
 import "@/styles/rd-contracts.css";
@@ -40,7 +42,8 @@ function WelcomePage() {
       const editing =
         new URLSearchParams(window.location.search).has("edit") && (done || failed);
       if (!editing && done) {
-        navigate({ to: "/app", replace: true });
+        // A member who signed in from the webinar bonus page goes back to it, once.
+        navigate({ to: takeAuthNext() ?? "/app", replace: true });
         return;
       }
       setReady(true);
@@ -48,7 +51,7 @@ function WelcomePage() {
       stop = mod.mountSignupSurvey(host.current, {
         seed,
         showClose: editing,
-        onDone: () => navigate({ to: "/app", replace: true }),
+        onDone: () => navigate({ to: takeAuthNext() ?? "/app", replace: true }),
       });
     })();
     return () => {

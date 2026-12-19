@@ -3658,6 +3658,25 @@ export type Database = {
         }
         Relationships: []
       }
+      webinar_bonus_claims: {
+        Row: {
+          claimed_at: string
+          credits: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          credits: number
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          credits?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       webinar_registrations: {
         Row: {
           created_at: string
@@ -3703,6 +3722,7 @@ export type Database = {
         Returns: Json
       }
       cancel_plan_request: { Args: Record<PropertyKey, never>; Returns: Json }
+      claim_webinar_bonus: { Args: { _user_id: string }; Returns: Json }
       credit_cost: {
         Args: { _action: Database["public"]["Enums"]["credit_action"] }
         Returns: number

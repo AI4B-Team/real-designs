@@ -7,6 +7,7 @@ import { lovable } from "@/integrations/lovable/index";
 import { track } from "@/lib/analytics";
 import { requestPasswordReset } from "@/lib/email/password-reset.functions";
 import { REFERRAL_STORAGE_KEY, sanitizeRef } from "@/lib/shop-room";
+import { type AuthNext, readAuthNext, sanitizeAuthNext, storeAuthNext } from "@/lib/webinar-bonus";
 
 const title = "Sign In | REAL DESIGNS";
 const description =
@@ -24,12 +25,17 @@ export const Route = createFileRoute("/auth")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  // Both optional: ?mode=signup opens on Create Your Account, ?ref= credits a creator.
-  validateSearch: (search: Record<string, unknown>): { mode?: "signup"; ref?: string } => {
-    const out: { mode?: "signup"; ref?: string } = {};
+  // All optional: ?mode=signup opens on Create Your Account, ?ref= credits a creator,
+  // ?next= returns to the webinar bonus page (the only value accepted) after sign-in.
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { mode?: "signup"; ref?: string; next?: AuthNext } => {
+    const out: { mode?: "signup"; ref?: string; next?: AuthNext } = {};
     if (search["mode"] === "signup") out.mode = "signup";
     const ref = sanitizeRef(search["ref"]);
     if (ref) out.ref = ref;
+    const next = sanitizeAuthNext(search["next"]);
+    if (next) out.next = next;
     return out;
   },
   component: AuthPage,
@@ -58,16 +64,21 @@ function AuthPage() {
   const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    // Remember the return-to page across the Google and email-confirmation round trips.
+    if (search.next) storeAuthNext(search.next);
+    // Signed-in members go to the page they came for, or to /welcome as before.
+    const goSignedIn = () =>
+      navigate({ to: search.next ?? readAuthNext() ?? "/welcome", replace: true });
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/welcome", replace: true });
+      if (data.session) goSignedIn();
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
-        navigate({ to: "/welcome", replace: true });
+        goSignedIn();
       }
     });
     return () => sub.subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, search.next]);
 
   // Keep the handle across the email-confirmation round trip and later visits.
   useEffect(() => {
@@ -90,7 +101,7 @@ function AuthPage() {
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin + "/welcome",
+            emailRedirectTo: window.location.origin + (search.next ?? "/welcome"),
             ...(referralCode ? { data: { referred_by: referralCode } } : {}),
           },
         });
@@ -125,7 +136,7 @@ function AuthPage() {
       return;
     }
     if (result.redirected) return;
-    navigate({ to: "/welcome", replace: true });
+    navigate({ to: search.next ?? readAuthNext() ?? "/welcome", replace: true });
   }
 
   async function forgot() {
