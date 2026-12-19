@@ -5,10 +5,10 @@
  * interfaces (visual search, retailer feeds, object detection) and the
  * ranking/labelling rules used by the shopping workspace.
  *
- * IMPORTANT: no live retailer feed or visual-search provider is configured in
- * this environment. There is NO sample catalog: the provider returns nothing
- * and the workspace shows an honest empty state where users save real
- * retailer links or import a CSV of real products.
+ * Live search runs on the server through Google Shopping (SERPAPI_API_KEY or
+ * SERPER_API_KEY). There is NO sample catalog: when no key is configured the
+ * provider returns nothing and the workspace shows an honest empty state
+ * where users save real retailer links or import a CSV of real products.
  */
 
 export type MatchType = "similar" | "close" | "inspired" | "exact";
@@ -117,9 +117,42 @@ export interface ObjectDetectionProvider {
   ): Promise<DetectedObject[]>;
 }
 
+/**
+ * Live product search status as last reported by the server
+ * (SERPAPI_API_KEY or SERPER_API_KEY present). Null until checked.
+ */
+let liveSearchConfigured: boolean | null = null;
+
+export function setProductSearchConfigured(v: boolean): void {
+  liveSearchConfigured = !!v;
+}
+
 export function isProductSearchConfigured(): boolean {
-  // Flipped on once a real visual-search provider and retailer feeds are wired.
-  return false;
+  if (liveSearchConfigured !== null) return liveSearchConfigured;
+  // Server-side callers can read the environment directly.
+  try {
+    const env = typeof process !== "undefined" ? process.env : undefined;
+    return !!(
+      env &&
+      ((env["SERPAPI_API_KEY"] || "").trim() ||
+        (env["SERPER_API_KEY"] || "").trim())
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Asks the server whether live product search is configured and remembers it. */
+export async function refreshProductSearchStatus(): Promise<boolean> {
+  try {
+    const { getShoppingConfig } =
+      await import("@/lib/product-search.functions");
+    const cfg = await getShoppingConfig();
+    setProductSearchConfigured(!!cfg.searchConfigured);
+  } catch {
+    /* keep the last known state */
+  }
+  return isProductSearchConfigured();
 }
 
 export function matchTypeLabel(t: MatchType): string {
@@ -236,9 +269,46 @@ export const unconnectedVisualSearch: VisualSearchProvider = {
   },
 };
 
-/** Active provider. Swap for a live adapter once one is configured. */
+/**
+ * Live adapter: asks the server to search Google Shopping for the detected
+ * object (label, category, design colors and materials). The server holds the
+ * API key, maps results and adds affiliate links.
+ */
+export const liveShoppingSearch: VisualSearchProvider = {
+  id: "google_shopping",
+  name: "Google Shopping",
+  get configured() {
+    return isProductSearchConfigured();
+  },
+  async search(req: VisualSearchRequest): Promise<NormalizedProduct[]> {
+    try {
+      return await liveSearch(req);
+    } catch {
+      // No server runtime (tests, prerender) or the request failed: no invented inventory.
+      return [];
+    }
+  },
+};
+
+async function liveSearch(
+  req: VisualSearchRequest,
+): Promise<NormalizedProduct[]> {
+  const { searchShopProducts } = await import("@/lib/product-search.functions");
+  const res = await searchShopProducts({
+    data: {
+      query: req.query || undefined,
+      category: req.category || undefined,
+      colors: req.traits?.colors?.slice(0, 8),
+      materials: req.traits?.materials?.slice(0, 8),
+    },
+  });
+  setProductSearchConfigured(!!res.configured);
+  return productionProducts(res.products || []);
+}
+
+/** Active provider: live Google Shopping through the server. */
 export function visualSearchProvider(): VisualSearchProvider {
-  return unconnectedVisualSearch;
+  return liveShoppingSearch;
 }
 
 /** True when a record is development sample/mock data and must never render. */

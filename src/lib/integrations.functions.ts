@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { isProductSearchConfigured } from "@/lib/product-catalog";
 
 export type IntegrationKey = "ai" | "listing" | "products" | "billing" | "email";
 
@@ -53,8 +52,8 @@ export const readIntegrations = createServerFn({ method: "GET" })
       {
         key: "products",
         name: "Product Search",
-        connected: isProductSearchConfigured(),
-        note: "Sample Data Only. Prices And Availability Are Placeholders.",
+        connected: has("SERPAPI_API_KEY") || has("SERPER_API_KEY"),
+        note: "Not Configured. Shop The Design Uses Saved Retailer Links And CSV Import Only.",
       },
       {
         key: "billing",

@@ -11,6 +11,7 @@ import {
   visionDetection,
   categoryIcon,
   isProductSearchConfigured,
+  refreshProductSearchStatus,
   matchTypeLabel,
   matchStrengthLabel,
   availabilityLabel,
@@ -39,6 +40,7 @@ import {
   STATUS_LABEL,
 } from "@/lib/project-products";
 import { track } from "@/lib/analytics";
+import { decorateAffiliateLinks } from "@/lib/affiliate-links";
 
 const money = (n) =>
   n == null
@@ -83,9 +85,11 @@ function shell() {
       <span class="shop-hint" id="shopHint">Tap Any Dot To Shop That Item</span>
     </div>
     <div class="shop-stage" id="shopStage">
+      <div class="shop-frame" id="shopFrame">
       <img id="shopImg" alt="Design being shopped">
       <div class="shop-dots" id="shopDotLayer"></div>
       <div class="shop-scan" id="shopScan" hidden><span></span>Scanning The Design For Shoppable Objects</div>
+      </div>
     </div>
     <div class="shop-objs" id="shopObjs"></div>
     <section class="shop-cat" id="shopCat">
@@ -338,7 +342,7 @@ function mount(ctx) {
 
   /** Drag to reposition, corner handle to resize. Editing an auto hotspot makes it manual. */
   function wireHotspotEdit(layer) {
-    const stageEl = $("shopStage");
+    const stageEl = imageFrame();
     const box = layer.querySelector("[data-box]");
     if (!box || !stageEl) return;
     const o = objects.find((x) => x.id === box.getAttribute("data-box"));
@@ -456,11 +460,12 @@ function mount(ctx) {
     const key = design.designId + "::" + o.id;
     if (matchCache[key]) return matchCache[key];
     const provider = visualSearchProvider();
-    const found = provider.configured
+    const found = provider.id !== "none"
       ? await provider.search({
           imageUrl: design.image,
           crop: o.box,
           category: o.category,
+          query: o.label || undefined,
           traits: { colors: design.colors, materials: design.materials },
         })
       : [];
@@ -1012,7 +1017,7 @@ function mount(ctx) {
             <button class="shop-morebtn" data-more="${p.id}" aria-label="More actions"><i data-lucide="more-horizontal"></i></button>
             <div class="shop-moremenu">
               <button data-act="compare" data-id="${p.id}">${inCmp ? "Remove From Compare" : "Compare"}</button>
-              <a href="${esc(p.affiliateUrl || p.productUrl)}" target="_blank" rel="nofollow sponsored noopener">View At Retailer</a>
+              <a href="${esc(p.affiliateUrl || p.productUrl)}" target="_blank" rel="noopener noreferrer sponsored">View At Retailer</a>
               <button data-act="detail" data-id="${p.id}">Product Details</button>
               ${added ? `<button data-act="remove" data-id="${p.id}">Remove From Project</button>` : `<button data-act="hide" data-id="${p.id}">Hide This Match</button>`}
             </div>
@@ -1102,7 +1107,7 @@ function mount(ctx) {
       <div class="shop-dr-f">
         <button class="btn btn-dark btn-xs" id="drAdd"><i data-lucide="plus"></i>Add To Project</button>
         <button class="btn btn-ghost btn-xs" id="drSave"><i data-lucide="bookmark"></i>Save For Later</button>
-        <a class="btn btn-ghost btn-xs" href="${esc(p.affiliateUrl || p.productUrl)}" target="_blank" rel="nofollow sponsored noopener"><i data-lucide="external-link"></i>View At Retailer</a>
+        <a class="btn btn-ghost btn-xs" href="${esc(p.affiliateUrl || p.productUrl)}" target="_blank" rel="noopener noreferrer sponsored"><i data-lucide="external-link"></i>View At Retailer</a>
       </div>
     </div>`;
     paintIcons();
@@ -1290,21 +1295,29 @@ function mount(ctx) {
     }
   }
 
+  /**
+   * The overlay frame is shrink-wrapped to the rendered image, so pointer
+   * positions measured against it map 1:1 to normalized image coordinates.
+   */
+  function imageFrame() {
+    return $("shopFrame") || $("shopImg") || $("shopStage");
+  }
+
   /* ---------------- manual object draw ---------------- */
   const stage = $("shopStage");
   let start = null;
   let ghost = null;
   stage.addEventListener("mousedown", (e) => {
     if (!drawing) return;
-    const r = stage.getBoundingClientRect();
+    const r = imageFrame().getBoundingClientRect();
     start = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
     ghost = document.createElement("div");
     ghost.className = "shop-ghost";
-    stage.appendChild(ghost);
+    imageFrame().appendChild(ghost);
   });
   stage.addEventListener("mousemove", (e) => {
     if (!drawing || !start || !ghost) return;
-    const r = stage.getBoundingClientRect();
+    const r = imageFrame().getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width,
       y = (e.clientY - r.top) / r.height;
     Object.assign(ghost.style, {
@@ -1316,7 +1329,7 @@ function mount(ctx) {
   });
   stage.addEventListener("mouseup", (e) => {
     if (!drawing || !start) return;
-    const r = stage.getBoundingClientRect();
+    const r = imageFrame().getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width,
       y = (e.clientY - r.top) / r.height;
     const box = {
@@ -1420,6 +1433,16 @@ function mount(ctx) {
     });
   }
 
+  refreshProductSearchStatus().then((on) => {
+    const warn = host && host.querySelector(".shop-warn");
+    if (on && warn) warn.remove();
+    if (on && active) {
+      delete matchCache[design.designId + "::" + active.id];
+      selectObject(active);
+    }
+  });
+  decorateAffiliateLinks(host);
+
   detect();
 }
 
@@ -1450,7 +1473,7 @@ export function renderSelectedProducts(mountEl, go) {
       <div class="sp-main"><b>${esc(r.name)}</b><span>${esc(r.brand)} &middot; ${esc(r.merchant)} &middot; ${esc(r.priceTier || "Unassigned Price Tier")} &middot; ${esc(r.phase)}</span></div>
       <span class="shop-tag">${STATUS_LABEL[r.status]}</span>
       <span class="sp-price">${money(priceOf(r))}${r.quantity > 1 ? ` &times; ${r.quantity}` : ""}<em class="shop-checked">${esc(lastCheckedLabel(r.lastVerified))}</em></span>
-      <a class="btn btn-ghost btn-xs" href="${esc(r.affiliateUrl || r.productUrl)}" target="_blank" rel="nofollow sponsored noopener"><i data-lucide="external-link"></i>Retailer</a>
+      <a class="btn btn-ghost btn-xs" href="${esc(r.affiliateUrl || r.productUrl)}" target="_blank" rel="noopener noreferrer sponsored"><i data-lucide="external-link"></i>Retailer</a>
       <button class="btn btn-ghost btn-xs" data-sp-approve="${r.recordId}"><i data-lucide="check"></i>Approve</button>
       <button class="icon-btn" data-sp-rm="${r.recordId}" aria-label="Remove product"><i data-lucide="trash-2"></i></button></div>`,
       )

@@ -485,6 +485,7 @@ try {
   }, 600);
 } catch (_) {}
 import { openShop, renderSelectedProducts } from "@/content/rd-shop";
+import { watchAffiliateLinks } from "@/lib/affiliate-links";
 import {
   beginNavigation as navBegin,
   retargetNavigation as navRetarget,
@@ -9007,7 +9008,7 @@ ${picks
         ([v, lab]) =>
           `<button class="notif-tab${st === v ? " on" : ""}" data-buy="${k}" data-buyv="${v}">${lab}</button>`,
       ).join("")}</div>
-      <a class="btn btn-ghost btn-xs" style="width:100%;justify-content:center" href="${s.url}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Shop On ${esc(s.name)}</a>
+      <a class="btn btn-ghost btn-xs" style="width:100%;justify-content:center" href="${s.url}" target="_blank" rel="noopener noreferrer sponsored"><i data-lucide="external-link"></i>Shop On ${esc(s.name)}</a>
     </div></div>`;
           })
           .join("") ||
@@ -9244,6 +9245,9 @@ ${picks
     }
     paintSelectedProducts();
     window.addEventListener("rd:products", paintSelectedProducts);
+    try {
+      watchAffiliateLinks();
+    } catch (_) {}
     window.addEventListener("rd:priced", () => renderProductBoard(lastScope));
     const boardCsvBtn = document.getElementById("boardCsv");
     if (boardCsvBtn) boardCsvBtn.addEventListener("click", boardCsv);
