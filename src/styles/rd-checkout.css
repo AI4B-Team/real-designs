@@ -372,14 +372,18 @@
 
 /* Post-Purchase Upsell & Confirmation Pages */
 .rd-funnel-page {
-  min-height: 100vh;
+  /* The shared site zoom is 80%, so 125vh fills the visible viewport. */
+  min-height: 125vh;
+  display: flex;
+  flex-direction: column;
   background: var(--paper);
 }
 
 .rd-funnel-wrap {
+  flex: 1 0 auto;
   max-width: 820px;
   margin: 0 auto;
-  padding: 40px 24px 72px;
+  padding: 40px 24px 120px;
 }
 
 .rd-steps {

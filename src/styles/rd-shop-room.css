@@ -11,6 +11,12 @@
 .rd-site.sr-page > section:first-of-type {
   padding-top: 36px;
 }
+.rd-site.sr-page section#shop {
+  padding-bottom: 110px;
+}
+.rd-site.sr-page .rd-foot {
+  padding-bottom: 84px;
+}
 .rd-site.sr-page .eyebrow {
   text-transform: none;
 }
@@ -21,6 +27,12 @@
   }
   .rd-site.sr-page > section:first-of-type {
     padding-top: 36px !important;
+  }
+  .rd-site.sr-page section#shop {
+    padding-bottom: 110px !important;
+  }
+  .rd-site.sr-page .rd-foot {
+    padding-bottom: 108px;
   }
 }
 .rd-site .sr-head {

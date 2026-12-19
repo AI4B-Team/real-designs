@@ -5,7 +5,7 @@
 .rd-legal-main {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 62px 24px 84px;
+  padding: 62px 24px 120px;
 }
 .rd-legal-head {
   max-width: 760px;
@@ -124,6 +124,8 @@
   order: 2;
   position: sticky;
   top: 92px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
   border-left: 1px solid #e7e7ea;
   padding-left: 20px;
 }

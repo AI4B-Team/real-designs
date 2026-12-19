@@ -5,6 +5,7 @@
   font-family: "DM Sans", system-ui, sans-serif;
   border-top: 1px solid #2a2a2d;
   position: relative;
+  flex-shrink: 0;
 }
 .rd-foot-badge {
   position: absolute;
