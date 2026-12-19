@@ -26,6 +26,11 @@
   font-size: clamp(2rem, 4vw, 3rem);
   max-width: none;
 }
+@media screen and (min-width: 1024px) {
+  .rd-site.wb-page .wb-hero h1:has(~ .wb-actions .wb-cta) {
+    font-size: 2.45rem;
+  }
+}
 .rd-site.wb-page h2 {
   font-size: clamp(1.5rem, 2.8vw, 2.1rem);
   max-width: none;
