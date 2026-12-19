@@ -12955,6 +12955,7 @@ ${picks
           '<h3 id="upTitle"></h3><p id="upBody"></p>' +
           '<div id="upCosts" class="up-costs"></div>' +
           '<button class="btn btn-primary btn-block" id="upGo"><i data-lucide="zap"></i>See Plans & Credits</button>' +
+          '<a class="btn btn-ghost btn-block" style="margin-top:8px;text-align:center" href="/pricing#bundles">Buy One-Time Credit Bundle</a>' +
           '<button class="btn btn-ghost btn-block" style="margin-top:8px" data-close>Not Now</button></div>';
         (document.querySelector(".rd-app") || document.body).appendChild(m);
         m.addEventListener("click", (e) => {
@@ -13152,7 +13153,7 @@ ${picks
             bar.style.width = pctLeft + "%";
             bar.className = pctLeft <= 10 ? "low" : "";
           }
-          if (foot) foot.innerHTML = "";
+          if (foot) foot.innerHTML = c.balance <= 25 || c.balance / (PLAN_CAP[c.plan] || 2000) <= 0.15 ? '<span>Low Balance</span><a class="cred-up" href="/pricing#bundles">Top Up</a>' : '<span></span><a class="cred-up" href="/pricing#bundles">Add Credits</a>';
         }
 
         if (box && !box.dataset.wired) {

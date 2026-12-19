@@ -35,6 +35,8 @@ import { Route as SubprocessorsRouteImport } from './routes/subprocessors'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
+import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
+import { Route as CheckoutUpsellRouteImport } from './routes/checkout.upsell'
 import { Route as FreeIndexRouteImport } from './routes/free/index'
 import { Route as FreeAiInteriorDesignRouteImport } from './routes/free/ai-interior-design'
 import { Route as FreeArvCalculatorRouteImport } from './routes/free/arv-calculator'
@@ -47,6 +49,7 @@ import { Route as PricingCreditsRouteImport } from './routes/pricing_.credits'
 import { Route as VSlugRouteImport } from './routes/v.$slug'
 import { Route as ApiPublicFoundingRouteImport } from './routes/api/public/founding'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
+import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
 import { Route as AuthenticatedPresentationIdPreviewRouteImport } from './routes/_authenticated/presentation.$id.preview'
 import { Route as AuthenticatedAppMediaVideoNewRouteImport } from './routes/_authenticated/app_.media.video.new'
 
@@ -179,6 +182,16 @@ const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
+  id: '/checkout/success',
+  path: '/checkout/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutUpsellRoute = CheckoutUpsellRouteImport.update({
+  id: '/checkout/upsell',
+  path: '/checkout/upsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FreeIndexRoute = FreeIndexRouteImport.update({
   id: '/free/',
   path: '/free/',
@@ -239,6 +252,11 @@ const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
   path: '/api/public/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
+  id: '/api/stripe/webhook',
+  path: '/api/stripe/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedPresentationIdPreviewRoute =
   AuthenticatedPresentationIdPreviewRouteImport.update({
     id: '/presentation/$id/preview',
@@ -278,6 +296,8 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/app': typeof AuthenticatedAppRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/checkout/success': typeof CheckoutSuccessRoute
+  '/checkout/upsell': typeof CheckoutUpsellRoute
   '/free/ai-interior-design': typeof FreeAiInteriorDesignRoute
   '/free/arv-calculator': typeof FreeArvCalculatorRoute
   '/free/rehab-cost-calculator': typeof FreeRehabCostCalculatorRoute
@@ -290,6 +310,7 @@ export interface FileRoutesByFullPath {
   '/free/': typeof FreeIndexRoute
   '/api/public/founding': typeof ApiPublicFoundingRoute
   '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/presentation/$id/preview': typeof AuthenticatedPresentationIdPreviewRoute
   '/app/media/video/new': typeof AuthenticatedAppMediaVideoNewRoute
 }
@@ -319,6 +340,8 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/app': typeof AuthenticatedAppRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/checkout/success': typeof CheckoutSuccessRoute
+  '/checkout/upsell': typeof CheckoutUpsellRoute
   '/free/ai-interior-design': typeof FreeAiInteriorDesignRoute
   '/free/arv-calculator': typeof FreeArvCalculatorRoute
   '/free/rehab-cost-calculator': typeof FreeRehabCostCalculatorRoute
@@ -331,6 +354,7 @@ export interface FileRoutesByTo {
   '/free': typeof FreeIndexRoute
   '/api/public/founding': typeof ApiPublicFoundingRoute
   '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/presentation/$id/preview': typeof AuthenticatedPresentationIdPreviewRoute
   '/app/media/video/new': typeof AuthenticatedAppMediaVideoNewRoute
 }
@@ -362,6 +386,8 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authenticated/app': typeof AuthenticatedAppRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
+  '/checkout/success': typeof CheckoutSuccessRoute
+  '/checkout/upsell': typeof CheckoutUpsellRoute
   '/free/ai-interior-design': typeof FreeAiInteriorDesignRoute
   '/free/arv-calculator': typeof FreeArvCalculatorRoute
   '/free/rehab-cost-calculator': typeof FreeRehabCostCalculatorRoute
@@ -374,6 +400,7 @@ export interface FileRoutesById {
   '/free/': typeof FreeIndexRoute
   '/api/public/founding': typeof ApiPublicFoundingRoute
   '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/_authenticated/presentation/$id/preview': typeof AuthenticatedPresentationIdPreviewRoute
   '/_authenticated/app_/media/video/new': typeof AuthenticatedAppMediaVideoNewRoute
 }
@@ -405,6 +432,8 @@ export interface FileRouteTypes {
     | '/terms'
     | '/app'
     | '/welcome'
+    | '/checkout/success'
+    | '/checkout/upsell'
     | '/free/ai-interior-design'
     | '/free/arv-calculator'
     | '/free/rehab-cost-calculator'
@@ -417,6 +446,7 @@ export interface FileRouteTypes {
     | '/free/'
     | '/api/public/founding'
     | '/api/public/health'
+    | '/api/stripe/webhook'
     | '/presentation/$id/preview'
     | '/app/media/video/new'
   fileRoutesByTo: FileRoutesByTo
@@ -446,6 +476,8 @@ export interface FileRouteTypes {
     | '/terms'
     | '/app'
     | '/welcome'
+    | '/checkout/success'
+    | '/checkout/upsell'
     | '/free/ai-interior-design'
     | '/free/arv-calculator'
     | '/free/rehab-cost-calculator'
@@ -458,6 +490,7 @@ export interface FileRouteTypes {
     | '/free'
     | '/api/public/founding'
     | '/api/public/health'
+    | '/api/stripe/webhook'
     | '/presentation/$id/preview'
     | '/app/media/video/new'
   id:
@@ -488,6 +521,8 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_authenticated/app'
     | '/_authenticated/welcome'
+    | '/checkout/success'
+    | '/checkout/upsell'
     | '/free/ai-interior-design'
     | '/free/arv-calculator'
     | '/free/rehab-cost-calculator'
@@ -500,6 +535,7 @@ export interface FileRouteTypes {
     | '/free/'
     | '/api/public/founding'
     | '/api/public/health'
+    | '/api/stripe/webhook'
     | '/_authenticated/presentation/$id/preview'
     | '/_authenticated/app_/media/video/new'
   fileRoutesById: FileRoutesById
@@ -529,6 +565,8 @@ export interface RootRouteChildren {
   StatusRoute: typeof StatusRoute
   SubprocessorsRoute: typeof SubprocessorsRoute
   TermsRoute: typeof TermsRoute
+  CheckoutSuccessRoute: typeof CheckoutSuccessRoute
+  CheckoutUpsellRoute: typeof CheckoutUpsellRoute
   FreeAiInteriorDesignRoute: typeof FreeAiInteriorDesignRoute
   FreeArvCalculatorRoute: typeof FreeArvCalculatorRoute
   FreeRehabCostCalculatorRoute: typeof FreeRehabCostCalculatorRoute
@@ -541,6 +579,7 @@ export interface RootRouteChildren {
   FreeIndexRoute: typeof FreeIndexRoute
   ApiPublicFoundingRoute: typeof ApiPublicFoundingRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
+  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -727,6 +766,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWelcomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/checkout/success': {
+      id: '/checkout/success'
+      path: '/checkout/success'
+      fullPath: '/checkout/success'
+      preLoaderRoute: typeof CheckoutSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/upsell': {
+      id: '/checkout/upsell'
+      path: '/checkout/upsell'
+      fullPath: '/checkout/upsell'
+      preLoaderRoute: typeof CheckoutUpsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/free/': {
       id: '/free/'
       path: '/free'
@@ -811,6 +864,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/stripe/webhook': {
+      id: '/api/stripe/webhook'
+      path: '/api/stripe/webhook'
+      fullPath: '/api/stripe/webhook'
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/presentation/$id/preview': {
       id: '/_authenticated/presentation/$id/preview'
       path: '/presentation/$id/preview'
@@ -871,6 +931,8 @@ const rootRouteChildren: RootRouteChildren = {
   StatusRoute: StatusRoute,
   SubprocessorsRoute: SubprocessorsRoute,
   TermsRoute: TermsRoute,
+  CheckoutSuccessRoute: CheckoutSuccessRoute,
+  CheckoutUpsellRoute: CheckoutUpsellRoute,
   FreeAiInteriorDesignRoute: FreeAiInteriorDesignRoute,
   FreeArvCalculatorRoute: FreeArvCalculatorRoute,
   FreeRehabCostCalculatorRoute: FreeRehabCostCalculatorRoute,
@@ -883,6 +945,7 @@ const rootRouteChildren: RootRouteChildren = {
   FreeIndexRoute: FreeIndexRoute,
   ApiPublicFoundingRoute: ApiPublicFoundingRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
+  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
