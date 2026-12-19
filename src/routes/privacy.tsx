@@ -19,7 +19,6 @@ function PrivacyPage() {
       h1="Privacy Policy"
       updated="August 10, 2026"
       lede="Your property photographs are the most sensitive thing you give us. This is what we hold, where it lives and how to get rid of it."
-      draftNotice="Draft pending attorney review. Retention and sub processor statements must be reconciled against actual system behaviour before publish. In particular, the 30 day free tier deletion job must be live before this page goes public."
       sections={[
         {
           id: "short-version",
@@ -27,8 +26,8 @@ function PrivacyPage() {
           bullets: [
             "We do not sell your personal information.",
             "We do not train AI models on your photographs.",
-            "Free tier images are deleted after 30 days. Paid images stay until you delete them or close your account.",
-            "You can export or delete everything from your dashboard.",
+            "You can delete your designs at any time in your workspace.",
+            "To delete your full account and every photo, email privacy@realdesigns.ai.",
           ],
         },
         {
@@ -45,7 +44,6 @@ function PrivacyPage() {
         {
           id: "property-addresses",
           h2: "Property Addresses",
-          counsel: true,
           body: [
             "Addresses you enter are used to select local cost data and comparable sales. They are stored with your account and are not published, sold or shared with contractors unless you explicitly send a scope to a specific recipient.",
           ],
@@ -55,8 +53,8 @@ function PrivacyPage() {
           h2: "Photographs: Retention & Training",
           body: [
             "We do not use your photographs or generated designs to train AI models.",
-            "Uploads are transmitted to our GPU processing providers to generate your result and are not retained by them for training under our agreements.",
-            "Free tier uploads and outputs are deleted 30 days after creation. Paid tier content is retained until you delete it or close your account, then removed within 30 days.",
+            "Uploads are transmitted to our AI rendering providers to generate your result and are not retained by them for training under our agreements.",
+            "Your photographs and designs stay in your workspace until you remove them. You can delete your designs at any time in the workspace, or request deletion of your full account and all of your photographs by emailing privacy@realdesigns.ai.",
           ],
         },
         {
@@ -64,12 +62,12 @@ function PrivacyPage() {
           h2: "Who We Share With",
           body: ["We use a small set of processors, each bound to act only on our instructions:"],
           bullets: [
-            "Supabase: database, storage and authentication",
-            "Stripe: payments",
-            "Resend: transactional email",
-            "[GPU PROVIDER]: image generation",
-            "[ANALYTICS]: product analytics",
-            "[SUPPORT TOOL]: support conversations",
+            "Supabase: database, authentication and file storage",
+            "Lovable Cloud: application hosting and delivery",
+            "Stripe: billing and payment processing",
+            "Resend: transactional email delivery",
+            "Google Gemini & AI Rendering Models: image and video generation",
+            "Serper & Skimlinks: Shop the Design product matching and affiliate links",
           ],
           after: ["A current list is maintained at /subprocessors."],
         },

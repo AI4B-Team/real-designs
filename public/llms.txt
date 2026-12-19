@@ -12,11 +12,11 @@ Canonical URL: https://realdesigns.ai
 - **1-Click Client Presentations & Listing Videos**: Export interactive before-and-after client presentations (`/p/:token`) and vertical or widescreen video walkthroughs (`/v/:slug`).
 
 ## Transparent Pricing & Credit Bundles
-- **Free**: $0 — 5 designs per day to test ideas.
-- **Starter**: $19/mo ($15/mo billed annually) — 200 monthly credits, clean HD downloads, commercial license, Design DNA for 1 property.
-- **Pro**: $49/mo ($39/mo billed annually) — 2,000 monthly credits, unlimited properties & Design DNA, presentations, video walkthroughs.
-- **Studio**: $129/mo ($99/mo billed annually) — 4,000 monthly credits, team seats, priority rendering.
-- **One-Time Credit Top-Ups**: 250 credits ($5), 750 credits ($12), 2,000 credits ($25).
+- **Free**: $0, 5 designs per day to test ideas.
+- **Starter**: $15/mo ($7/mo billed annually, $84/yr), 200 monthly credits, clean HD downloads, commercial license, Design DNA for 1 property.
+- **Pro**: $25/mo ($10/mo billed annually, $120/yr), 2,000 monthly credits, unlimited properties & Design DNA, presentations, video walkthroughs.
+- **Studio**: $35/mo ($13/mo billed annually, $156/yr), 4,000 monthly credits, team seats, priority rendering.
+- **One-Time Credit Bundles**: 250 Credits ($9, $0.036/credit), 750 Credits ($19, $0.025/credit), 2,000 Credits ($39, $0.019/credit).
 - **One-Time Project Packs**: Single Room Pack ($12), Listing Staging Pack ($29), Whole Home Pack ($39), Whole Home + Video Pack ($49).
 - **Credit Costs**: 1 credit for redesign, restyle, virtual staging, declutter, material swap, sky swap, or before/after presentation; 6 credits for 2D-to-3D floor plan; 40 credits for video walkthrough.
 

@@ -62,9 +62,9 @@ const COSTS: [string, string][] = [
 ];
 
 const TOPUPS: [string, string, string][] = [
-  ["250 Credits", "$5", "$0.020 per credit"],
-  ["750 Credits", "$12", "$0.016 per credit"],
-  ["2,000 Credits", "$25", "$0.013 per credit"],
+  ["250 Credits", "$9", "$0.036 per credit"],
+  ["750 Credits", "$19", "$0.025 per credit"],
+  ["2,000 Credits", "$39", "$0.019 per credit"],
 ];
 
 const PACKS: [string, string, string][] = [

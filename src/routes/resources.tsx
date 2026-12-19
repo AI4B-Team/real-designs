@@ -7,7 +7,7 @@ import type { LandingPage } from "@/content/seo/types";
 import { absoluteUrl } from "@/lib/site";
 import "@/styles/rd-site.css";
 
-const TITLE = "Resources Hub — Design & Staging Guides | REAL DESIGNS";
+const TITLE = "Resources Hub: Design & Staging Guides | REAL DESIGNS";
 const DESC =
   "Every REAL DESIGNS guide in one place: AI design pages, staging guides, disclosure rules and free planning tools.";
 

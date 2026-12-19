@@ -1507,7 +1507,7 @@ export function initExtra(timers: number[], lucide: any) {
       if (p3c)
         p3c.innerHTML =
           `<b>${s.title}</b><span>${s.copy}</span>` +
-          (ok ? "" : `<em class="p3-unver mono">Concept View &mdash; Geometry Not Verified</em>`);
+          (ok ? "" : `<em class="p3-unver mono">Concept View: Geometry Not Verified</em>`);
       if (p3o) p3o.innerHTML = `<span class="mono">${s.outLabel}</span><b>${s.outValue}</b>`;
       const cta = $("p3Cta");
       if (cta) cta.innerHTML = `<i data-lucide="upload"></i>${s.cta}`;
@@ -1518,8 +1518,8 @@ export function initExtra(timers: number[], lucide: any) {
       if (facts)
         facts.innerHTML =
           PROJECT.facts.map((f) => `<span>${f}</span>`).join("") +
-          `<span class="p3-gid mono">Geometry ID ${s.geometryId ?? "\u2014"}</span>` +
-          `<span class="p3-gid mono">Camera ID ${s.cameraId ?? "\u2014"}</span>`;
+          `<span class="p3-gid mono">Geometry ID ${s.geometryId ?? "N/A"}</span>` +
+          `<span class="p3-gid mono">Camera ID ${s.cameraId ?? "N/A"}</span>`;
       p3n.querySelectorAll(".p3step").forEach((b: any, j: number) => {
         b.classList.toggle("on", j === i);
         b.classList.toggle("done", j < i);

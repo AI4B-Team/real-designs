@@ -1,11 +1,11 @@
-# REAL DESIGNS — Extended Product & Reference Guide
+# REAL DESIGNS: Extended Product & Reference Guide
 
 Canonical URL: https://realdesigns.ai
 Sitemap: https://realdesigns.ai/sitemap.xml
 Support: support@realdesigns.ai
 
 ## 1. What REAL DESIGNS Is
-REAL DESIGNS is a web-based property visualization workspace built for real estate agents, house flippers, real estate investors, renovators, interior designers, creators, and homeowners. Starting from a single phone or listing photograph, users can generate photoreal interior, exterior, and landscape redesigns, virtually stage vacant rooms, declutter occupied rooms, map furniture to real retailer product links ("Shop the Design"), build interactive before-and-after client presentations, and export listing or social video walkthroughs — all organized inside property-level workspaces.
+REAL DESIGNS is a web-based property visualization workspace built for real estate agents, house flippers, real estate investors, renovators, interior designers, creators, and homeowners. Starting from a single phone or listing photograph, users can generate photoreal interior, exterior, and landscape redesigns, virtually stage vacant rooms, declutter occupied rooms, map furniture to real retailer product links ("Shop the Design"), build interactive before-and-after client presentations, and export listing or social video walkthroughs, all organized inside property-level workspaces.
 
 ## 2. Core Product Workflows
 ### Property-Organized Workspaces
@@ -27,12 +27,12 @@ Unlike single-image generators that dump renders into a flat gallery, REAL DESIG
 - **Video Walkthroughs**: Turn still room designs into smooth widescreen or vertical Reel videos (`/v/:slug`) for listings, Instagram Reels, TikTok, and YouTube Shorts.
 
 ## 3. Transparent Pricing & Credit Schedule
-| Plan | Monthly | Annual (per mo) | Credits | Key Highlights |
-| --- | --- | --- | --- | --- |
-| Free | $0 | $0 | 5 designs/day | Try styles and Reality Lock on your own photos |
-| Starter | $19/mo | $15/mo | 200/mo | Clean HD downloads, commercial license, Design DNA (1 property) |
-| Pro | $49/mo | $39/mo | 2,000/mo | Unlimited properties & Design DNA, presentations, video walkthroughs |
-| Studio | $129/mo | $99/mo | 4,000/mo | Team seats, priority rendering, full agency workflow |
+| Plan | Monthly | Annual (per mo) | Annual Total | Credits | Key Highlights |
+| --- | --- | --- | --- | --- | --- |
+| Free | $0 | $0 | $0 | 5 designs/day | Try styles and Reality Lock on your own photos |
+| Starter | $15/mo | $7/mo | $84/yr | 200/mo | Clean HD downloads, commercial license, Design DNA (1 property) |
+| Pro | $25/mo | $10/mo | $120/yr | 2,000/mo | Unlimited properties & Design DNA, presentations, video walkthroughs |
+| Studio | $35/mo | $13/mo | $156/yr | 4,000/mo | Team seats, priority rendering, full agency workflow |
 
 ### Credit Action Costs
 - Redesign, restyle, virtual staging, declutter, material swap, sky swap, style transfer: **1 credit**
@@ -40,8 +40,8 @@ Unlike single-image generators that dump renders into a flat gallery, REAL DESIG
 - 2D-to-3D floor plan conversion: **6 credits**
 - Video walkthrough export: **40 credits**
 
-### One-Time Credit Top-Ups & Project Packs (No Subscription Required)
-- **Top-Ups**: 250 credits ($5 / $0.020 per credit), 750 credits ($12 / $0.016 per credit), 2,000 credits ($25 / $0.013 per credit).
+### One-Time Credit Bundles & Project Packs (No Subscription Required)
+- **Credit Bundles**: 250 Credits ($9, $0.036/credit), 750 Credits ($19, $0.025/credit), 2,000 Credits ($39, $0.019/credit).
 - **Project Packs**: Single Room Pack ($12), Listing Staging Pack ($29), Whole Home Pack ($39), Whole Home + Video Pack ($49).
 
 ## 4. Commercial Rights & MLS Compliance
@@ -54,11 +54,11 @@ Unlike single-image generators that dump renders into a flat gallery, REAL DESIG
 - **REAL DESIGNS vs. Interior AI** (`https://realdesigns.ai/compare/interior-ai`): Compares Reality Lock architectural preservation, Design DNA consistency, client presentation links, and clickable product sourcing.
 
 ## 6. Free Tools & Guides
-- `https://realdesigns.ai/free/ai-interior-design` — Free AI Interior Design preview tool
-- `https://realdesigns.ai/free/virtual-staging` — Free AI Virtual Staging preview tool
-- `https://realdesigns.ai/free/rehab-cost-calculator` — Renovation & Rehab Cost Calculator
-- `https://realdesigns.ai/free/arv-calculator` — After Repair Value (ARV) Calculator
-- `https://realdesigns.ai/explore` — Curated Interior, Exterior & Landscape Style Library
+- `https://realdesigns.ai/free/ai-interior-design`: Free AI Interior Design preview tool
+- `https://realdesigns.ai/free/virtual-staging`: Free AI Virtual Staging preview tool
+- `https://realdesigns.ai/free/rehab-cost-calculator`: Renovation & Rehab Cost Calculator
+- `https://realdesigns.ai/free/arv-calculator`: After Repair Value (ARV) Calculator
+- `https://realdesigns.ai/explore`: Curated Interior, Exterior & Landscape Style Library
 
 ## 7. Trust, Policies & System Status
 - Live System Status: `https://realdesigns.ai/status`

@@ -123,7 +123,7 @@ function StatusPage() {
           h2: "How We Communicate",
           body: [
             "During an incident we post here first and, for anything lasting more than 30 minutes, email affected account holders. Planned maintenance is announced at least 48 hours ahead and scheduled outside United States business hours where possible.",
-            "To report an outage we have not caught, email support@realdesigns.ai. If you saw an error with a reference code beginning RD-, include it — it lets us trace exactly what happened.",
+            "To report an outage we have not caught, email support@realdesigns.ai. If you saw an error with a reference code beginning RD-, include it. It lets us trace exactly what happened.",
           ],
         },
       ]}

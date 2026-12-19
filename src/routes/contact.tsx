@@ -4,9 +4,9 @@ import { LegalDoc } from "@/components/seo/LegalDoc";
 import { pageHead } from "@/lib/page-head";
 import "@/styles/rd-site.css";
 
-const TITLE = "Contact REAL DESIGNS | Support & Business Address";
+const TITLE = "Contact REAL DESIGNS | Support & Business Location";
 const DESC =
-  "How to reach REAL DESIGNS support, press, copyright and privacy teams, our response time expectation, and our business mailing address in Tampa Bay, Florida.";
+  "How to reach REAL DESIGNS support, press, copyright and privacy teams, our response time expectation, and where we operate in Tampa, Florida.";
 
 export const Route = createFileRoute("/contact")({
   head: () => pageHead("/contact", TITLE, DESC),
@@ -38,15 +38,16 @@ function ContactPage() {
             "Copyright and DMCA: copyright@realdesigns.ai",
             "Abuse and misrepresentation reports: abuse@realdesigns.ai",
             "Security disclosure: security@realdesigns.ai",
+            "Accessibility feedback: accessibility@realdesigns.ai",
             "Press and partnerships: hello@realdesigns.ai",
           ],
         },
         {
           id: "business-address",
-          h2: "Business Address",
+          h2: "Business Location",
           body: [
-            "REAL DESIGNS, [ENTITY NAME], [STREET ADDRESS], Tampa, FL [ZIP], United States.",
-            "This address appears on our email footers as required by the CAN-SPAM Act.",
+            "REAL DESIGNS, operating in Tampa, FL, United States.",
+            "The fastest way to reach us is by email at support@realdesigns.ai.",
           ],
         },
         {

@@ -69,7 +69,7 @@ export async function charge(
       operation: "credits.charge",
       technicalMessage: error.message,
       userMessage:
-        "We couldn't check your credits just now. Nothing was charged — try again in a moment.",
+        "We couldn't check your credits just now. Nothing was charged. Try again in a moment.",
       retryable: true,
       context: { userId, action },
     });
@@ -135,7 +135,7 @@ export async function readAccount(userId: string): Promise<CreditAccount> {
     severity: "high",
     operation: "credits.readAccount",
     technicalMessage: lastMessage,
-    userMessage: "We couldn't load your credit balance. Nothing was charged — try again in a moment.",
+    userMessage: "We couldn't load your credit balance. Nothing was charged. Try again in a moment.",
     retryable: true,
     context: { userId },
   });

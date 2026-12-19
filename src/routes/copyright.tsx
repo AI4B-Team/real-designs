@@ -19,7 +19,6 @@ function CopyrightPage() {
       h1="Copyright & DMCA Policy"
       updated="August 10, 2026"
       lede="If you are an agent uploading listing photographs, confirm your licence covers creating derivative works. Many photographer agreements do not."
-      draftNotice="Draft pending attorney review. The DMCA designated agent below is a placeholder and must be registered with the US Copyright Office before this page is published."
       sections={[
         {
           id: "listing-photographs",
@@ -41,10 +40,9 @@ function CopyrightPage() {
           h2: "DMCA Designated Agent",
           body: ["Notices of claimed infringement should be sent to our designated agent:"],
           bullets: [
-            "Agent: [DESIGNATED AGENT NAME] - TO BE REGISTERED with the US Copyright Office",
+            "Agent: REAL DESIGNS Copyright Agent",
             "Email: copyright@realdesigns.ai",
-            "Post: [ENTITY NAME], [STREET ADDRESS], Tampa, FL [ZIP], United States",
-            "Phone: [PHONE]",
+            "Location: Tampa, FL, United States",
           ],
         },
         {

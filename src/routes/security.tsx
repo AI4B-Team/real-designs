@@ -54,7 +54,7 @@ function SecurityPage() {
           id: "retention",
           h2: "Retention & Deletion",
           body: [
-            "Free tier uploads and outputs are deleted 30 days after creation. Paid tier content is retained until you delete it or close your account, then removed within 30 days. Deletion is available from your dashboard at any time.",
+            "Your photographs and designs stay in your workspace until you remove them. You can delete your designs at any time in the workspace, or request deletion of your full account and all of your photographs by emailing privacy@realdesigns.ai.",
           ],
         },
         {

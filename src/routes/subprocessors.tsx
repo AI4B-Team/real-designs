@@ -20,26 +20,24 @@ function SubprocessorsPage() {
       h1="Sub Processors"
       updated="August 10, 2026"
       lede="Referenced by our Privacy Policy and by any data processing agreement. Each provider is bound to act only on our instructions."
-      draftNotice="Draft. Placeholder entries must be replaced with the live provider names before this page is published or attached to a data processing agreement."
       sections={[
         {
           id: "current-list",
           h2: "Current List",
           bullets: [
-            "Supabase - database, file storage and authentication - United States",
-            "Stripe - payment processing - United States",
+            "Supabase - database, authentication and file storage - United States",
+            "Lovable Cloud - application hosting and delivery - United States",
+            "Stripe - billing and payment processing - United States",
             "Resend - transactional email delivery - United States",
-            "[GPU PROVIDER] - image generation and rendering - United States",
-            "[ANALYTICS] - product analytics - United States",
-            "[SUPPORT TOOL] - support conversations - United States",
-            "Cloudflare - content delivery and application hosting - Global edge network",
+            "Google Gemini & AI Rendering Models - image and video generation - United States",
+            "Serper & Skimlinks - Shop the Design product matching and affiliate links - United States",
           ],
         },
         {
           id: "what-they-receive",
           h2: "What They Receive",
           body: [
-            "Providers receive only the data needed for their function. Our GPU providers receive the image for the duration of the job and do not retain it for training. Stripe receives billing details directly and we never see full card numbers. Analytics receives usage events and a truncated IP address, not your photographs.",
+            "Providers receive only the data needed for their function. Our AI rendering providers receive the image for the duration of the job and do not retain it for training. Stripe receives billing details directly and we never see full card numbers.",
           ],
         },
         {

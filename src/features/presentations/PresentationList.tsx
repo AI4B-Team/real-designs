@@ -27,8 +27,8 @@ import {
  *
  * React owns the whole `#linkList` region: tabs, filter state, rows, the
  * inline activity timeline and the empty/loading states. The legacy runtime
- * keeps the things this list only triggers — the send/new-link modals and the
- * PDF, board and reel exporters — and hands them in as typed actions.
+ * keeps the things this list only triggers (the send/new-link modals and the
+ * PDF, board and reel exporters) and hands them in as typed actions.
  */
 
 /** Minimal surface the legacy exporters need to report progress on a button. */
@@ -372,7 +372,7 @@ export const PresentationList = forwardRef<PresentationListHandle, PresentationL
                         <span style={{ color: "var(--mute-2)" }}>
                           {r.decision_note ? (
                             <>
-                              <i>&ldquo;{r.decision_note}&rdquo;</i> &mdash;{" "}
+                              <i>&ldquo;{r.decision_note}&rdquo;</i>,{" "}
                               {r.client_name || "client"}
                             </>
                           ) : (
