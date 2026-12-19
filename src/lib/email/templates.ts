@@ -147,7 +147,7 @@ export function receiptEmailTemplate(input: {
     .join("")}</table>`;
   const html = layout({
     title: "Your Receipt",
-    preheader: `${input.planName} — ${input.amountFormatted}`,
+    preheader: `${input.planName}, ${input.amountFormatted}`,
     body: [
       paragraph(escapeHtml(hello)),
       paragraph("Thanks for your payment. Here is your receipt for your records."),
@@ -166,9 +166,9 @@ export function receiptEmailTemplate(input: {
     `View your account: ${accountUrl}`,
     "Questions about this charge? Reply to this email and we will help.",
     "",
-    `— ${BRAND}`,
+    `- ${BRAND}`,
   ].join("\n");
-  return { subject: `Your ${BRAND} Receipt — ${input.planName}`, html, text };
+  return { subject: `Your ${BRAND} Receipt: ${input.planName}`, html, text };
 }
 
 export function passwordResetEmailTemplate(input: { name?: string | undefined; resetUrl: string }): EmailContent {
@@ -234,4 +234,128 @@ export function oneDayReengagementEmailTemplate(
     `— ${BRAND}`,
   ].join("\n");
   return { subject: "Your Free Designs Are Ready Again", html, text };
+}
+
+function heading(text: string): string {
+  return `<h2 style="margin:24px 0 8px;font-family:${FONT};font-size:17px;line-height:1.35;font-weight:700;color:${INK};">${escapeHtml(text)}</h2>`;
+}
+
+function textLink(label: string, href: string): string {
+  return `<a href="${escapeHtml(href)}" style="color:${RED};font-weight:600;">${escapeHtml(label)}</a>`;
+}
+
+/** Footer for the opt-in welcome series; always carries a working unsubscribe link. */
+function seriesFooter(unsubscribeUrl: string): string {
+  return `You are receiving this email because you asked for product tips when you joined ${BRAND}. <a href="${escapeHtml(unsubscribeUrl)}" style="color:${MUTED};">Unsubscribe</a> at any time.`;
+}
+
+type SeriesInput = {
+  name?: string | undefined;
+  appUrl?: string | undefined;
+  unsubscribeUrl: string;
+};
+
+/** Welcome series email 2: a shoppable room link and a before/after showcase for clients. */
+export function welcomeShopRoomEmailTemplate(input: SeriesInput): EmailContent {
+  const root = baseUrl(input.appUrl);
+  const studioUrl = `${root}/app`;
+  const unsubscribeUrl = safeUrl(input.unsubscribeUrl, root);
+  const hello = greeting(input.name);
+  const subject = "Send Clients A Room They Can Shop";
+  const html = layout({
+    title: subject,
+    preheader: "Turn a finished design into a clickable link and a before and after showcase.",
+    body: [
+      paragraph(escapeHtml(hello)),
+      paragraph(
+        "A finished design does more when a client can click on it. Here are two ways to share your work in a few minutes.",
+      ),
+      heading("Create A Shop This Room Link"),
+      paragraph(
+        "Open a finished design in the Studio and choose <strong>Shop The Design</strong>. The furniture and decor in the room are matched to products, each with its own pin. Then choose <strong>Copy Shoppable Room Link</strong> and paste the link into a text, an email or a listing.",
+      ),
+      heading("Build A Before And After Showcase"),
+      paragraph(
+        "Add your favorite designs to a <strong>Presentation</strong> to put the original photo and the new look side by side, in the order you choose. Share the presentation link and your client can view it on any device.",
+      ),
+      button("Open The Studio", studioUrl),
+      small(
+        `Or paste this link into your browser: <a href="${escapeHtml(studioUrl)}" style="color:${RED};">${escapeHtml(studioUrl)}</a>`,
+      ),
+    ].join("\n"),
+    footer: seriesFooter(unsubscribeUrl),
+  });
+  const text = [
+    hello,
+    "",
+    "A finished design does more when a client can click on it. Here are two ways to share your work in a few minutes.",
+    "",
+    "Create A Shop This Room Link",
+    "Open a finished design in the Studio and choose Shop The Design. The furniture and decor in the room are matched to products, each with its own pin. Then choose Copy Shoppable Room Link and paste the link into a text, an email or a listing.",
+    "",
+    "Build A Before And After Showcase",
+    "Add your favorite designs to a Presentation to put the original photo and the new look side by side, in the order you choose. Share the presentation link and your client can view it on any device.",
+    "",
+    `Open the Studio: ${studioUrl}`,
+    "",
+    `- ${BRAND}`,
+    "",
+    `Unsubscribe from these tips: ${unsubscribeUrl}`,
+  ].join("\n");
+  return { subject, html, text };
+}
+
+/** Welcome series email 3: one room photo to a marketing video, plus Founding Member pricing and credit packs. */
+export function welcomeVideoOfferEmailTemplate(input: SeriesInput): EmailContent {
+  const root = baseUrl(input.appUrl);
+  const studioUrl = `${root}/app`;
+  const foundersUrl = `${root}/founders`;
+  const pricingUrl = `${root}/pricing`;
+  const unsubscribeUrl = safeUrl(input.unsubscribeUrl, root);
+  const hello = greeting(input.name);
+  const subject = "Turn One Room Photo Into A 4K Marketing Video";
+  const html = layout({
+    title: subject,
+    preheader: "Animate a design into a video, and see Founding Member pricing and credit packs.",
+    body: [
+      paragraph(escapeHtml(hello)),
+      paragraph(
+        "A single room photo can become a short video for a listing, a social post or a client update. Here is how.",
+      ),
+      heading("Make The Video"),
+      paragraph(
+        "Upload a room photo in the Studio and create the design you want to show. Choose <strong>Animate</strong> to turn the image into a short cinematic clip, then download it or add it to a listing video.",
+      ),
+      button("Open The Studio", studioUrl),
+      heading("Founding Member Pricing"),
+      paragraph(
+        `The first 500 accounts lock launch pricing for as long as the subscription stays active. ${textLink("See Founding Member Pricing", foundersUrl)}`,
+      ),
+      heading("One-Time Credit Packs"),
+      paragraph(
+        `Need more designs or videos without a subscription? Credit packs are a one-time purchase and the credits never expire. ${textLink("See Plans And Credit Packs", pricingUrl)}`,
+      ),
+    ].join("\n"),
+    footer: seriesFooter(unsubscribeUrl),
+  });
+  const text = [
+    hello,
+    "",
+    "A single room photo can become a short video for a listing, a social post or a client update. Here is how.",
+    "",
+    "Make The Video",
+    "Upload a room photo in the Studio and create the design you want to show. Choose Animate to turn the image into a short cinematic clip, then download it or add it to a listing video.",
+    `Open the Studio: ${studioUrl}`,
+    "",
+    "Founding Member Pricing",
+    `The first 500 accounts lock launch pricing for as long as the subscription stays active. See Founding Member Pricing: ${foundersUrl}`,
+    "",
+    "One-Time Credit Packs",
+    `Need more designs or videos without a subscription? Credit packs are a one-time purchase and the credits never expire. See Plans And Credit Packs: ${pricingUrl}`,
+    "",
+    `- ${BRAND}`,
+    "",
+    `Unsubscribe from these tips: ${unsubscribeUrl}`,
+  ].join("\n");
+  return { subject, html, text };
 }

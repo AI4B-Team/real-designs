@@ -128,6 +128,20 @@ export const saveSignupSurvey = createServerFn({ method: "POST" })
       } catch {
         console.error("[onboarding] welcome email failed");
       }
+      // Emails 2 and 3 are scheduled only for this first-time completion and
+      // only with marketing opt-in. Also best-effort.
+      if ((row as any)?.marketing_opt_in === true) {
+        try {
+          const { scheduleWelcomeSeries } = await import("@/lib/email/welcome-series.server");
+          await scheduleWelcomeSeries({
+            userId,
+            email: email as string,
+            name: data.full_name ?? undefined,
+          });
+        } catch {
+          console.error("[onboarding] welcome series not scheduled");
+        }
+      }
     }
     return { row };
   });

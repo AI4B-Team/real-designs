@@ -11,6 +11,8 @@ import {
   passwordResetEmailTemplate,
   receiptEmailTemplate,
   welcomeEmailTemplate,
+  welcomeShopRoomEmailTemplate,
+  welcomeVideoOfferEmailTemplate,
 } from "./templates";
 
 const RESEND_URL = "https://api.resend.com/emails";
@@ -25,6 +27,10 @@ export type SendEmailInput = {
   replyTo?: string | undefined;
   tags?: Array<{ name: string; value: string }> | undefined;
   idempotencyKey?: string | undefined;
+  /** ISO 8601 time for a Resend scheduled send; omitted means send now. */
+  scheduledAt?: string | undefined;
+  /** Extra message headers, such as List-Unsubscribe. */
+  headers?: Record<string, string> | undefined;
 };
 
 export type SendEmailResult =
@@ -62,6 +68,8 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
   };
   if (input.replyTo) body["reply_to"] = input.replyTo;
   if (input.tags?.length) body["tags"] = input.tags;
+  if (input.scheduledAt) body["scheduled_at"] = input.scheduledAt;
+  if (input.headers && Object.keys(input.headers).length) body["headers"] = input.headers;
 
   try {
     const res = await fetch(RESEND_URL, { method: "POST", headers, body: JSON.stringify(body) });
@@ -135,5 +143,41 @@ export function sendOneDayReengagementEmail(
     idempotencyKey,
     ...oneDayReengagementEmailTemplate(fields),
     tags: [{ name: "type", value: "reengagement_1d" }],
+  });
+}
+
+type ScheduledDelivery = Delivery & { scheduledAt?: string | undefined };
+
+function unsubscribeHeaders(unsubscribeUrl: string): Record<string, string> {
+  return { "List-Unsubscribe": `<${unsubscribeUrl}>` };
+}
+
+/** Welcome series email 2: the Shop This Room link and a client showcase. */
+export function sendWelcomeShopRoomEmail(
+  input: ScheduledDelivery & Parameters<typeof welcomeShopRoomEmailTemplate>[0],
+): Promise<SendEmailResult> {
+  const { to, idempotencyKey, scheduledAt, ...fields } = input;
+  return sendEmail({
+    to,
+    idempotencyKey,
+    scheduledAt,
+    headers: unsubscribeHeaders(fields.unsubscribeUrl),
+    ...welcomeShopRoomEmailTemplate(fields),
+    tags: [{ name: "type", value: "welcome_2" }],
+  });
+}
+
+/** Welcome series email 3: room photo to video, Founding Member pricing and credit packs. */
+export function sendWelcomeVideoOfferEmail(
+  input: ScheduledDelivery & Parameters<typeof welcomeVideoOfferEmailTemplate>[0],
+): Promise<SendEmailResult> {
+  const { to, idempotencyKey, scheduledAt, ...fields } = input;
+  return sendEmail({
+    to,
+    idempotencyKey,
+    scheduledAt,
+    headers: unsubscribeHeaders(fields.unsubscribeUrl),
+    ...welcomeVideoOfferEmailTemplate(fields),
+    tags: [{ name: "type", value: "welcome_3" }],
   });
 }

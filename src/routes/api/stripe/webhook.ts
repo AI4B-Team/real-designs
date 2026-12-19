@@ -5,6 +5,7 @@ import {
   verifyStripeWebhookSignature,
   type StripeCheckoutCompletedEvent,
 } from "@/lib/stripe-checkout.server";
+import { sendCheckoutReceipt, wasStripeSessionFulfilled } from "@/lib/stripe-receipt.server";
 
 /**
  * Automated Stripe Test-mode webhook receiver.
@@ -44,7 +45,12 @@ export const Route = createFileRoute("/api/stripe/webhook")({
         }
 
         try {
+          // Looked up before fulfillment writes its ledger row, so a webhook
+          // retry for an already fulfilled session does not email again.
+          const alreadyFulfilled = await wasStripeSessionFulfilled(event);
           const result = await fulfillStripeWebhookEvent(event);
+          // Best-effort: never throws, so email can never fail the webhook.
+          if (result.handled) await sendCheckoutReceipt(event, { alreadyFulfilled });
           return Response.json({ ok: true, ...result }, { status: 200 });
         } catch (err) {
           const message = err instanceof Error ? err.message : "Fulfillment error";

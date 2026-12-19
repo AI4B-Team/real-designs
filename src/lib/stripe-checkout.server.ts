@@ -274,6 +274,7 @@ export interface StripeCheckoutCompletedEvent {
     object?: {
       id?: string;
       customer_email?: string | null;
+      customer_details?: { email?: string | null } | null;
       amount_total?: number | null;
       payment_status?: string;
       metadata?: Record<string, string | undefined>;
