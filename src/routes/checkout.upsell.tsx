@@ -98,7 +98,7 @@ function CheckoutUpsellPage() {
         </div>
 
         <div className="rd-oto-card">
-          <span className="rd-oto-pill">
+          <span className="rd-oto-pill" style={{ textTransform: "none" }}>
             <Sparkles size={13} />
             {OTO_UPSELL_OFFER.savingsLabel}
           </span>
@@ -106,7 +106,7 @@ function CheckoutUpsellPage() {
           <h1>{OTO_UPSELL_OFFER.headline}</h1>
           <p className="lede" style={{ marginTop: 8 }}>
             Your base order ({initialOrder.totalCredits.toLocaleString()} credits) is confirmed.
-            Before you enter Studio, add our highest-margin video &amp; credit expansion pack at a
+            Before you enter Studio, add our best-value video &amp; credit expansion pack at a
             one-time 63% discount.
           </p>
 
@@ -142,7 +142,6 @@ function CheckoutUpsellPage() {
                 <div
                   style={{
                     fontSize: "0.75rem",
-                    textTransform: "uppercase",
                     letterSpacing: "0.06em",
                     color: "rgba(255,255,255,0.7)",
                     marginBottom: 8,
@@ -150,9 +149,32 @@ function CheckoutUpsellPage() {
                 >
                   One-Time Upgrade Price
                 </div>
-                <div>
-                  <span className="big">{formatUsd(OTO_UPSELL_OFFER.priceCents)}</span>
-                  <s>{formatUsd(OTO_UPSELL_OFFER.compareAtCents)}</s>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
+                  <span style={{ fontSize: "0.9rem", color: "rgba(255,255,255,0.7)" }}>
+                    Retail Price
+                  </span>
+                  <s style={{ fontSize: "1.45rem", color: "rgba(255,255,255,0.7)", marginLeft: 0 }}>
+                    {formatUsd(OTO_UPSELL_OFFER.compareAtCents)}
+                  </s>
+                </div>
+                <div style={{ fontSize: "0.9rem", marginBottom: 8 }}>Today's One-Time Price</div>
+                <div className="big">{formatUsd(OTO_UPSELL_OFFER.priceCents)}</div>
+                <div
+                  style={{
+                    display: "inline-block",
+                    marginTop: 16,
+                    padding: "7px 12px",
+                    borderRadius: 999,
+                    background: "var(--ok)",
+                    color: "var(--white)",
+                    fontSize: "0.88rem",
+                    fontWeight: 700,
+                  }}
+                >
+                  You Save {formatUsd(OTO_UPSELL_OFFER.compareAtCents - OTO_UPSELL_OFFER.priceCents)} (63% Off)
+                </div>
+                <div style={{ fontSize: "0.9rem", marginTop: 12 }}>
+                  Just ${(OTO_UPSELL_OFFER.priceCents / 100 / OTO_UPSELL_OFFER.bonusCredits).toFixed(3)} Per Credit
                 </div>
                 <p style={{ fontSize: "0.84rem", color: "rgba(255,255,255,0.75)", marginTop: 10 }}>
                   One-time charge &middot; Credits never expire &middot; Stripe Test Mode

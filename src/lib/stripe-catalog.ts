@@ -196,13 +196,13 @@ export const OTO_UPSELL_OFFER: AddonOffer = {
   sku: "oto_power_pack",
   name: "500-Credit Power Pack + 4K Video Walkthrough Pack",
   shortName: "500-Credit Power + Video Pack",
-  headline: "Wait — Upgrade Your Balance With 500 Bonus Credits + 4K Video Walkthroughs",
+  headline: "Wait: Upgrade Your Balance With 500 Bonus Credits + 4K Video Walkthroughs",
   description:
     "Turn your redesigned rooms into listing-ready cinematic video tours and client decks without burning through your monthly balance.",
   priceCents: 2900,
   compareAtCents: 7900,
   bonusCredits: 500,
-  savingsLabel: "SAVE 63% · THIS PAGE ONLY",
+  savingsLabel: "Save 63% · This Page Only",
   bullets: [
     "+500 non-expiring credits added to your workspace instantly",
     "Enough for 12 full cinematic video walkthroughs or 500 HD redesigns",
