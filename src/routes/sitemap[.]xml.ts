@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
+import { COMPARISON_PATHS } from "@/content/seo/comparisons";
 import { ALL_PAGE_PATHS } from "@/content/seo/nav";
 import { SITE_URL } from "@/lib/site";
 
@@ -25,6 +26,14 @@ export const Route = createFileRoute("/sitemap.xml")({
           })),
           { path: "/explore", changefreq: "weekly", priority: "0.9" },
           { path: "/pricing", changefreq: "weekly", priority: "0.9" },
+          { path: "/pricing/credits", changefreq: "monthly", priority: "0.7" },
+          { path: "/pricing/compare", changefreq: "monthly", priority: "0.7" },
+          ...COMPARISON_PATHS.map((path) => ({
+            path,
+            changefreq: "monthly" as const,
+            priority: "0.7",
+          })),
+          { path: "/room/modern-organic-living", changefreq: "weekly", priority: "0.7" },
           { path: "/founders", changefreq: "weekly", priority: "0.6" },
           { path: "/resources", changefreq: "weekly", priority: "0.7" },
           { path: "/free", changefreq: "weekly", priority: "0.7" },

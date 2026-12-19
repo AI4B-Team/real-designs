@@ -3,7 +3,9 @@ import { Fragment } from "react";
 import { Check, X, ArrowLeft } from "lucide-react";
 
 import { SiteFooter, SiteHeader } from "@/components/seo/SiteChrome";
+import { APP_LD, breadcrumbLd, faqLd, jsonLd } from "@/lib/json-ld";
 import { absoluteUrl } from "@/lib/site";
+import { PLAN_OFFERS } from "@/lib/stripe-catalog";
 import "@/styles/rd-site.css";
 
 const TITLE = "Compare Every Feature | REAL DESIGNS Plans";
@@ -22,6 +24,37 @@ export const Route = createFileRoute("/pricing_/compare")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/pricing/compare") }],
+    scripts: [
+      breadcrumbLd([
+        ["Home", "/"],
+        ["Pricing", "/pricing"],
+        ["Compare Plans", "/pricing/compare"],
+      ]),
+      jsonLd({
+        ...APP_LD,
+        description: DESC,
+        offers: [
+          {
+            "@type": "Offer",
+            name: "Free",
+            price: "0",
+            priceCurrency: "USD",
+            description: "5 designs a day.",
+            url: absoluteUrl("/pricing"),
+          },
+          // Monthly prices come from the same catalog the checkout charges from.
+          ...[PLAN_OFFERS.starter, PLAN_OFFERS.pro, PLAN_OFFERS.studio].map((plan) => ({
+            "@type": "Offer",
+            name: plan.name,
+            price: (plan.monthlyCents / 100).toFixed(2),
+            priceCurrency: "USD",
+            description: `${plan.monthlyCredits.toLocaleString("en-US")} credits a month, billed monthly.`,
+            url: absoluteUrl("/pricing"),
+          })),
+        ],
+      }),
+      faqLd(FAQS),
+    ],
   }),
   component: ComparePage,
 });
@@ -66,6 +99,26 @@ const GROUPS: { title: string; rows: Row[] }[] = [
       ["Priority render queue", false, false, false, true],
       ["Team seats", "1", "1", "5", "Unlimited"],
     ],
+  },
+];
+
+/** Each answer restates a row of the table on this page. */
+const FAQS = [
+  {
+    q: "How many credits does each plan include?",
+    a: "Free includes 5 a day, Starter 200 a month, Pro 2,000 a month and Studio 4,000 a month.",
+  },
+  {
+    q: "Which plans include a commercial license?",
+    a: "Pro and Studio include a commercial license. Starter includes a personal use license.",
+  },
+  {
+    q: "Which plan includes video walkthroughs and 2D to 3D floor plans?",
+    a: "Both are included on Studio.",
+  },
+  {
+    q: "How many team seats does each plan have?",
+    a: "Free and Starter have 1 seat, Pro has 5 and Studio has unlimited seats.",
   },
 ];
 

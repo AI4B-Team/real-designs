@@ -1,0 +1,51 @@
+# REAL DESIGNS
+
+> Property visualization workspace for real estate agents, investors, renovators, interior designers, and homeowners. Turn one room photo into photoreal redesigns, virtually staged listings, clickable shoppable product boards, shareable client presentations, and listing videos.
+
+Canonical URL: https://realdesigns.ai
+
+## Core Capabilities
+- **AI Interior, Exterior & Landscape Redesign**: Upload any room or exterior photo and restyle it while Reality Lock preserves existing walls, windows, rooflines, and proportions.
+- **Virtual Staging & Decluttering**: Furnish vacant listings or clear clutter from occupied rooms with MLS-ready visible virtual staging disclosure labels.
+- **Shop the Design (Clickable Furniture & Affiliate Links)**: Detect furniture and decor inside any redesigned photo with zero-drift numbered pins, browse matching retailer products, and publish a public **Shop This Room** page (`/room/:slug`) with creator referral tracking.
+- **Property-Organized Workspaces & Design DNA**: Group rooms, exteriors, and presentations by property address so an entire listing or renovation shares one consistent material and color palette.
+- **1-Click Client Presentations & Listing Videos**: Export interactive before-and-after client presentations (`/p/:token`) and vertical or widescreen video walkthroughs (`/v/:slug`).
+
+## Transparent Pricing & Credit Bundles
+- **Free**: $0 — 5 designs per day to test ideas.
+- **Starter**: $19/mo ($15/mo billed annually) — 200 monthly credits, clean HD downloads, commercial license, Design DNA for 1 property.
+- **Pro**: $49/mo ($39/mo billed annually) — 2,000 monthly credits, unlimited properties & Design DNA, presentations, video walkthroughs.
+- **Studio**: $129/mo ($99/mo billed annually) — 4,000 monthly credits, team seats, priority rendering.
+- **One-Time Credit Top-Ups**: 250 credits ($5), 750 credits ($12), 2,000 credits ($25).
+- **One-Time Project Packs**: Single Room Pack ($12), Listing Staging Pack ($29), Whole Home Pack ($39), Whole Home + Video Pack ($49).
+- **Credit Costs**: 1 credit for redesign, restyle, virtual staging, declutter, material swap, sky swap, or before/after presentation; 6 credits for 2D-to-3D floor plan; 40 credits for video walkthrough.
+
+## Commercial & MLS Compliance
+- Paid plans and project packs include commercial usage rights for MLS listings, marketing materials, investor decks, and client proposals.
+- Virtual staging exports support visible disclosure labels (e.g., "Virtually Staged") to align with MLS and state real estate commission rules.
+
+## Key Pages
+- [Home](https://realdesigns.ai/)
+- [Pricing & Credit Bundles](https://realdesigns.ai/pricing)
+- [Credits, Top-Ups & Project Packs](https://realdesigns.ai/pricing/credits)
+- [Compare Plans](https://realdesigns.ai/pricing/compare)
+- [Explore Design Styles](https://realdesigns.ai/explore)
+- [Shop This Room Demo](https://realdesigns.ai/room/modern-organic-living)
+- [System Status](https://realdesigns.ai/status)
+
+## Free Tools & Calculators
+- [Free Tools Hub](https://realdesigns.ai/free)
+- [Free AI Interior Design](https://realdesigns.ai/free/ai-interior-design)
+- [Free Virtual Staging](https://realdesigns.ai/free/virtual-staging)
+- [Rehab Cost Calculator](https://realdesigns.ai/free/rehab-cost-calculator)
+- [ARV Calculator](https://realdesigns.ai/free/arv-calculator)
+
+## Comparisons
+- [REAL DESIGNS vs. REimagineHome](https://realdesigns.ai/compare/reimaginehome)
+- [REAL DESIGNS vs. Virtual Staging AI](https://realdesigns.ai/compare/virtual-staging-ai)
+- [REAL DESIGNS vs. Interior AI](https://realdesigns.ai/compare/interior-ai)
+
+## Full Documentation
+- [Extended LLM Summary](https://realdesigns.ai/llms-full.txt)
+- [XML Sitemap](https://realdesigns.ai/sitemap.xml)
+

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { LegalDoc, type LegalDocSection } from "@/components/seo/LegalDoc";
+import { APP_LD, breadcrumbLd, faqLd, jsonLd } from "@/lib/json-ld";
 import { pageHead } from "@/lib/page-head";
 import "@/styles/rd-site.css";
 
@@ -10,9 +11,35 @@ const DESC =
   "Live availability of REAL DESIGNS design generation, storage, billing and sign in, plus how we communicate incidents and maintenance.";
 
 export const Route = createFileRoute("/status")({
-  head: () => pageHead("/status", TITLE, DESC),
+  head: () => ({
+    ...pageHead("/status", TITLE, DESC),
+    scripts: [
+      breadcrumbLd([
+        ["Home", "/"],
+        ["System Status", "/status"],
+      ]),
+      jsonLd({ ...APP_LD, description: DESC }),
+      faqLd(FAQS),
+    ],
+  }),
   component: StatusPage,
 });
+
+/** Each answer restates text shown on this page. */
+const FAQS = [
+  {
+    q: "How do I know if REAL DESIGNS is working right now?",
+    a: "The Components section of this page is read directly from our production health check and refreshes every minute.",
+  },
+  {
+    q: "How does REAL DESIGNS communicate incidents and maintenance?",
+    a: "During an incident we post on this page first and, for anything lasting more than 30 minutes, email affected account holders. Planned maintenance is announced at least 48 hours ahead.",
+  },
+  {
+    q: "How do I report an outage?",
+    a: "Email support@realdesigns.ai. If you saw an error with a reference code beginning RD-, include it so we can trace what happened.",
+  },
+];
 
 type LiveProvider = { key: string; name: string; state: string; critical: boolean };
 type LiveHealth = { status: string; checkedAt: string; providers: LiveProvider[] };

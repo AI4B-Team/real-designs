@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { SiteFooter, SiteHeader, UploadSpaceLink } from "@/components/seo/SiteChrome";
 import { DIRECTIONS, TRAIT_OPTIONS, type Direction } from "@/content/directions";
+import { APP_LD, breadcrumbLd, jsonLd } from "@/lib/json-ld";
 import { absoluteUrl } from "@/lib/site";
 import "@/styles/rd-site.css";
 import "@/styles/rd-directory.css";
@@ -26,6 +27,38 @@ export const Route = createFileRoute("/explore")({
       { name: "twitter:image", content: absoluteUrl("/og-cover.jpg") },
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/explore") }],
+    scripts: [
+      breadcrumbLd([
+        ["Home", "/"],
+        ["Explore Design Styles", "/explore"],
+      ]),
+      jsonLd({
+        "@type": "CollectionPage",
+        name: TITLE,
+        description: DESC,
+        url: absoluteUrl("/explore"),
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: DIRECTIONS.length,
+          itemListElement: DIRECTIONS.map((d, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: d.name,
+            description: d.line,
+          })),
+        },
+      }),
+      jsonLd({
+        ...APP_LD,
+        description: DESC,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+          description: "Free plan with 5 designs a day.",
+        },
+      }),
+    ],
   }),
   component: ExplorePage,
 });

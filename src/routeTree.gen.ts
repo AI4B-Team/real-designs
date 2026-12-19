@@ -37,6 +37,7 @@ import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/ap
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
 import { Route as CheckoutUpsellRouteImport } from './routes/checkout.upsell'
+import { Route as CompareCompetitorRouteImport } from './routes/compare.$competitor'
 import { Route as FreeIndexRouteImport } from './routes/free/index'
 import { Route as FreeAiInteriorDesignRouteImport } from './routes/free/ai-interior-design'
 import { Route as FreeArvCalculatorRouteImport } from './routes/free/arv-calculator'
@@ -192,6 +193,11 @@ const CheckoutUpsellRoute = CheckoutUpsellRouteImport.update({
   path: '/checkout/upsell',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompareCompetitorRoute = CompareCompetitorRouteImport.update({
+  id: '/compare/$competitor',
+  path: '/compare/$competitor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FreeIndexRoute = FreeIndexRouteImport.update({
   id: '/free/',
   path: '/free/',
@@ -298,6 +304,7 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/checkout/upsell': typeof CheckoutUpsellRoute
+  '/compare/$competitor': typeof CompareCompetitorRoute
   '/free/ai-interior-design': typeof FreeAiInteriorDesignRoute
   '/free/arv-calculator': typeof FreeArvCalculatorRoute
   '/free/rehab-cost-calculator': typeof FreeRehabCostCalculatorRoute
@@ -342,6 +349,7 @@ export interface FileRoutesByTo {
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/checkout/upsell': typeof CheckoutUpsellRoute
+  '/compare/$competitor': typeof CompareCompetitorRoute
   '/free/ai-interior-design': typeof FreeAiInteriorDesignRoute
   '/free/arv-calculator': typeof FreeArvCalculatorRoute
   '/free/rehab-cost-calculator': typeof FreeRehabCostCalculatorRoute
@@ -388,6 +396,7 @@ export interface FileRoutesById {
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/checkout/upsell': typeof CheckoutUpsellRoute
+  '/compare/$competitor': typeof CompareCompetitorRoute
   '/free/ai-interior-design': typeof FreeAiInteriorDesignRoute
   '/free/arv-calculator': typeof FreeArvCalculatorRoute
   '/free/rehab-cost-calculator': typeof FreeRehabCostCalculatorRoute
@@ -434,6 +443,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/checkout/success'
     | '/checkout/upsell'
+    | '/compare/$competitor'
     | '/free/ai-interior-design'
     | '/free/arv-calculator'
     | '/free/rehab-cost-calculator'
@@ -478,6 +488,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/checkout/success'
     | '/checkout/upsell'
+    | '/compare/$competitor'
     | '/free/ai-interior-design'
     | '/free/arv-calculator'
     | '/free/rehab-cost-calculator'
@@ -523,6 +534,7 @@ export interface FileRouteTypes {
     | '/_authenticated/welcome'
     | '/checkout/success'
     | '/checkout/upsell'
+    | '/compare/$competitor'
     | '/free/ai-interior-design'
     | '/free/arv-calculator'
     | '/free/rehab-cost-calculator'
@@ -567,6 +579,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   CheckoutSuccessRoute: typeof CheckoutSuccessRoute
   CheckoutUpsellRoute: typeof CheckoutUpsellRoute
+  CompareCompetitorRoute: typeof CompareCompetitorRoute
   FreeAiInteriorDesignRoute: typeof FreeAiInteriorDesignRoute
   FreeArvCalculatorRoute: typeof FreeArvCalculatorRoute
   FreeRehabCostCalculatorRoute: typeof FreeRehabCostCalculatorRoute
@@ -780,6 +793,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutUpsellRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/compare/$competitor': {
+      id: '/compare/$competitor'
+      path: '/compare/$competitor'
+      fullPath: '/compare/$competitor'
+      preLoaderRoute: typeof CompareCompetitorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/free/': {
       id: '/free/'
       path: '/free'
@@ -933,6 +953,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   CheckoutSuccessRoute: CheckoutSuccessRoute,
   CheckoutUpsellRoute: CheckoutUpsellRoute,
+  CompareCompetitorRoute: CompareCompetitorRoute,
   FreeAiInteriorDesignRoute: FreeAiInteriorDesignRoute,
   FreeArvCalculatorRoute: FreeArvCalculatorRoute,
   FreeRehabCostCalculatorRoute: FreeRehabCostCalculatorRoute,
