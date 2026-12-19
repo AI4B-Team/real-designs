@@ -1,0 +1,252 @@
+/* /webinar registration page. Every rule is scoped under .rd-webinar so no
+   other page is affected. Generated from the approved registration-page.html;
+   rule order and !important flags are kept as approved. */
+.rd-webinar { --red: #cc0000; --red-dk: #a30000; --red-tint: #fdecec; --ink: #111113; --ink-2: #2a2a2e; --stage: #141416; --paper: #fafafa; --white: #ffffff; --line: #e5e5e5; --line-2: #d6d6d6; --mute: #616166; --mute-light: #a3a3ab; --ok: #0f7b4f; --ok-tint: #e8f4ee; --sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif; --mono: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif; --serif: "Plus Jakarta Sans", "Times New Roman", Georgia, serif; --sand: #F7F5F2; --warm-line: #E5E2DC; --sh: 0 1px 2px rgba(17, 17, 19, 0.05), 0 12px 32px rgba(17, 17, 19, 0.07); --sh-lg: 0 4px 10px rgba(17, 17, 19, 0.06), 0 28px 64px rgba(17, 17, 19, 0.12);}
+.rd-webinar, .rd-webinar * { box-sizing: border-box; margin: 0; padding: 0;}
+html:has(.rd-webinar) { scroll-behavior: smooth;}
+.rd-webinar { font-family: var(--sans); background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; line-height: 1.55;}
+.rd-webinar img { display: block; max-width: 100%;}
+.rd-webinar a { color: inherit; text-decoration: none;}
+.rd-webinar .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px;}
+.rd-webinar .rdl-mark { display: inline-flex; align-items: center; justify-content: center; background: var(--red); padding: 5px; flex: none;}
+.rd-webinar .rdl-mark i { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid #fff; font-style: normal; padding: 5px 13px;}
+.rd-webinar .rdl-mark b { color: #fff; font-weight: 800; font-size: 18px; line-height: 1; letter-spacing: 0.04em;}
+.rd-webinar .rdl-mark em { color: #fff; font-style: normal; text-transform: uppercase; font-weight: 700; font-size: 6.5px; line-height: 1; letter-spacing: 0.28em; margin: 2px 0 0 0.28em;}
+.rd-webinar .top-strip { background: var(--ink); color: #fff; padding: 10px 24px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; text-align: center; display: flex; align-items: center; justify-content: center; gap: 12px;}
+.rd-webinar .live-dot { width: 7px; height: 7px; border-radius: 999px; background: #ff3b3b; display: inline-block;}
+.rd-webinar .site-header { background: var(--white); border-bottom: 1px solid var(--line); padding: 16px 0;}
+.rd-webinar .header-inner { display: flex; align-items: center; justify-content: space-between;}
+.rd-webinar .header-meta { display: flex; align-items: center; gap: 20px; font-family: var(--mono); font-size: 11.5px; color: var(--mute); text-transform: uppercase; letter-spacing: 0.08em;}
+.rd-webinar .header-cta { background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 6px; font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none;}
+.rd-webinar .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--red); font-weight: 500; display: inline-block;}
+.rd-webinar h1 { font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 800; color: var(--ink);}
+.rd-webinar h2 { font-size: 36px; line-height: 1.08; letter-spacing: -0.026em; font-weight: 800; color: var(--ink);}
+.rd-webinar h3 { font-size: 19px; line-height: 1.25; letter-spacing: -0.015em; font-weight: 700;}
+.rd-webinar .hero { padding: 54px 0 64px; border-bottom: 1px solid var(--line); background: var(--paper);}
+.rd-webinar .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: start;}
+.rd-webinar .hero-sub { font-size: 17.5px; line-height: 1.55; color: var(--mute); margin-top: 18px; max-width: 56ch;}
+.rd-webinar .hero-sub strong { color: var(--ink); font-weight: 700;}
+.rd-webinar .hero-points { list-style: none; margin-top: 24px; display: flex; flex-direction: column; gap: 11px;}
+.rd-webinar .hero-points li { display: flex; align-items: flex-start; gap: 11px; font-size: 15px; color: var(--ink-2);}
+.rd-webinar .hero-check { width: 20px; height: 20px; border-radius: 999px; background: var(--red); color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex: none; margin-top: 2px;}
+.rd-webinar .hero-proof { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;}
+.rd-webinar .proof-img { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); height: 195px; background: #141416;}
+.rd-webinar .proof-img img { width: 100%; height: 100%; object-fit: cover;}
+.rd-webinar .img-badge { position: absolute; top: 10px; left: 10px; background: rgba(17,17,19,0.84); color: #fff; font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 8px; border-radius: 4px;}
+.rd-webinar .img-badge.red { background: var(--red);}
+.rd-webinar .reg-card { background: var(--white); border: 1px solid var(--line-2); border-top: 4px solid var(--red); border-radius: 10px; padding: 30px 28px; box-shadow: var(--sh-lg);}
+.rd-webinar .reg-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;}
+.rd-webinar .seat-pill { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; background: var(--ok-tint); color: var(--ok); padding: 4px 10px; border-radius: 999px; font-weight: 500;}
+.rd-webinar .reg-card h3 { font-size: 22px; letter-spacing: -0.02em; margin-bottom: 6px;}
+.rd-webinar .reg-card .reg-desc { font-size: 13.5px; color: var(--mute); margin-bottom: 20px;}
+.rd-webinar .session-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px;}
+.rd-webinar .session-opt { border: 1.5px solid var(--line-2); border-radius: 7px; padding: 11px 12px; cursor: pointer; background: var(--paper);}
+.rd-webinar .session-opt.selected { border-color: var(--red); background: #fff7f7;}
+.rd-webinar .session-opt .s-day { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--red); font-weight: 500;}
+.rd-webinar .session-opt .s-time { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-top: 2px;}
+.rd-webinar .field { margin-bottom: 13px;}
+.rd-webinar .field label { display: block; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mute); margin-bottom: 5px;}
+.rd-webinar .field input, .rd-webinar .field select { width: 100%; height: 44px; padding: 0 13px; border: 1px solid var(--line-2); border-radius: 6px; font-family: var(--sans); font-size: 14.5px; color: var(--ink); background: var(--white);}
+.rd-webinar .btn-submit { width: 100%; height: 50px; background: var(--red); color: #fff; border: none; border-radius: 7px; font-family: var(--sans); font-size: 15.5px; font-weight: 800; letter-spacing: 0.01em; cursor: pointer; margin-top: 6px;}
+.rd-webinar .btn-submit:hover { background: var(--red-dk);}
+.rd-webinar .reg-bonus { margin-top: 16px; padding: 13px 14px; background: var(--paper); border: 1px dashed var(--line-2); border-radius: 7px; font-size: 12.5px; color: var(--ink-2); line-height: 1.45;}
+.rd-webinar .reg-bonus strong { color: var(--red);}
+.rd-webinar .reg-trust { margin-top: 12px; text-align: center; font-family: var(--mono); font-size: 10.5px; color: var(--mute); letter-spacing: 0.05em;}
+.rd-webinar .metrics-bar { background: var(--white); border-bottom: 1px solid var(--line); padding: 28px 0;}
+.rd-webinar .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;}
+.rd-webinar .metric { border-left: 2px solid var(--line); padding-left: 18px;}
+.rd-webinar .metric:first-child { border-left: 2px solid var(--red);}
+.rd-webinar .metric-val { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--ink);}
+.rd-webinar .metric-val.red { color: var(--red);}
+.rd-webinar .metric-lbl { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mute); margin-top: 6px;}
+.rd-webinar .section { padding: 72px 0; border-bottom: 1px solid var(--line);}
+.rd-webinar .section-head { max-width: 680px; margin-bottom: 38px;}
+.rd-webinar .section-head p { font-size: 16.5px; color: var(--mute); margin-top: 12px;}
+.rd-webinar .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;}
+.rd-webinar .case-card { background: var(--white); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: var(--sh);}
+.rd-webinar .case-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--line); height: 185px;}
+.rd-webinar .case-half { position: relative; overflow: hidden; height: 100%;}
+.rd-webinar .case-half img { width: 100%; height: 100%; object-fit: cover;}
+.rd-webinar .case-body { padding: 18px 20px;}
+.rd-webinar .case-meta { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--red); margin-bottom: 6px;}
+.rd-webinar .case-body p { font-size: 13.5px; color: var(--mute); margin-top: 6px;}
+.rd-webinar .secrets-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;}
+.rd-webinar .secret-card { background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 10px; padding: 28px 24px;}
+.rd-webinar .secret-card.featured { border-top-color: var(--red);}
+.rd-webinar .secret-num { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--red); margin-bottom: 12px; display: block;}
+.rd-webinar .secret-card h3 { font-size: 20px; margin-bottom: 10px;}
+.rd-webinar .secret-card p { font-size: 14.5px; color: var(--mute); line-height: 1.55;}
+.rd-webinar .host-band { background: var(--stage); color: #fff; padding: 74px 0;}
+.rd-webinar .host-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center;}
+.rd-webinar .host-band h2 { color: #fff;}
+.rd-webinar .host-band .eyebrow { color: #ff4d4d;}
+.rd-webinar .host-band p { color: #c5c5ce; font-size: 16px; margin-top: 14px; line-height: 1.6;}
+.rd-webinar .host-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px;}
+.rd-webinar .h-stat { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 16px;}
+.rd-webinar .h-stat strong { display: block; font-size: 24px; font-weight: 800; color: #fff; line-height: 1.1;}
+.rd-webinar .h-stat span { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mute-light); margin-top: 5px; display: block;}
+.rd-webinar .host-visual { border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); position: relative; height: 390px;}
+.rd-webinar .host-visual img { width: 100%; height: 100%; object-fit: cover;}
+.rd-webinar .final-band { padding: 68px 0; background: var(--white);}
+.rd-webinar .bonus-box { background: var(--paper); border: 1px solid var(--line-2); border-left: 5px solid var(--red); border-radius: 10px; padding: 36px 40px; display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 32px; align-items: center;}
+.rd-webinar .bonus-box p { font-size: 15.5px; color: var(--mute); margin-top: 10px;}
+.rd-webinar .btn-final { display: inline-flex; align-items: center; justify-content: center; width: 100%; background: var(--red); color: #fff; font-weight: 800; font-size: 16px; padding: 17px 24px; border-radius: 8px; text-align: center;}
+.rd-webinar .btn-final-sub { display: block; text-align: center; font-family: var(--mono); font-size: 10.5px; color: var(--mute); margin-top: 10px; text-transform: uppercase; letter-spacing: 0.08em;}
+.rd-webinar .oneline { white-space: nowrap;}
+.rd-webinar .section-head { max-width: none;}
+.rd-webinar .case-body h3, .rd-webinar .secret-card h3 { font-size: 15px; letter-spacing: -0.02em;}
+@media (min-width: 1100px) {
+.rd-webinar .case-body h3, .rd-webinar .secret-card h3 { white-space: nowrap;}
+}
+.rd-webinar .reg-card h3.reg-title { font-size: 23px; white-space: nowrap; letter-spacing: -0.02em;}
+.rd-webinar .bonus-box { grid-template-columns: 1fr auto;}
+.rd-webinar .bonus-box h2.oneline { font-size: 30px;}
+.rd-webinar .host-visual img { object-position: 50% 0%;}
+.rd-webinar .host-visual { height: 470px;}
+.rd-webinar .host-disclaimer { margin-top: 14px; font-size: 12.5px !important; color: #8d8d98 !important;}
+@media (max-width: 900px) {
+.rd-webinar .oneline, .rd-webinar .reg-card h3.reg-title { white-space: normal;}
+.rd-webinar .bonus-box, .rd-webinar .hero-grid, .rd-webinar .host-grid { grid-template-columns: 1fr;}
+.rd-webinar .gallery-grid, .rd-webinar .secrets-grid { grid-template-columns: 1fr;}
+.rd-webinar .metrics-grid { grid-template-columns: 1fr 1fr;}
+.rd-webinar .wrap { padding: 0 20px;}
+.rd-webinar .host-visual { height: 420px;}
+.rd-webinar .top-strip { font-size: 10px; letter-spacing: 0.06em;}
+.rd-webinar .header-meta span { display: none;}
+.rd-webinar h1 { font-size: 34px;}
+}
+.rd-webinar { background: #FBFAF8;}
+.rd-webinar h1, .rd-webinar h2, .rd-webinar .reg-card h3.reg-title { font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em;}
+.rd-webinar h1 { font-size: 54px; line-height: 1.02;}
+.rd-webinar h2 { font-size: 42px; line-height: 1.05;}
+.rd-webinar h3 { font-weight: 600;}
+.rd-webinar .top-strip { background: #1E1B18; font-family: var(--sans); font-size: 13px; letter-spacing: 0.01em; text-transform: none; padding: 9px 24px;}
+.rd-webinar .header-meta { font-family: var(--sans); font-size: 14px; text-transform: none; letter-spacing: 0; color: #5b5650;}
+.rd-webinar .header-cta { border-radius: 2px; background: #1E1B18; font-weight: 600;}
+.rd-webinar .eyebrow { font-family: var(--sans); font-size: 13px; letter-spacing: 0.01em; text-transform: none; font-weight: 600; color: var(--red);}
+.rd-webinar .hero { background: #FBFAF8;}
+.rd-webinar .hero-grid { align-items: stretch;}
+.rd-webinar .hero-grid > div:first-child { display: flex; flex-direction: column;}
+.rd-webinar .hero-proof { margin-top: auto; padding-top: 30px;}
+.rd-webinar .hero-check { width: 16px; height: 16px; background: transparent; border-radius: 0; border-bottom: 0; position: relative; margin-top: 4px;}
+.rd-webinar .hero-check::after { content: ""; position: absolute; left: 4px; top: 1px; width: 5px; height: 10px; border: solid var(--red); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);}
+.rd-webinar .proof-img, .rd-webinar .case-card, .rd-webinar .secret-card, .rd-webinar .host-visual { border-radius: 3px;}
+.rd-webinar .img-badge { font-family: var(--sans); font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 600; border-radius: 2px; padding: 4px 9px; background: rgba(30,27,24,0.82);}
+.rd-webinar .reg-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--warm-line); border-top: 1px solid var(--warm-line); border-radius: 4px; padding: 34px 32px 26px; box-shadow: 0 2px 6px rgba(60, 50, 40, 0.05), 0 24px 48px rgba(60, 50, 40, 0.08);}
+.rd-webinar .reg-card h3.reg-title { font-size: 30px; margin: 6px 0;}
+.rd-webinar .reg-card .reg-desc { font-size: 14.5px; margin-bottom: 22px;}
+.rd-webinar .session-opt { border: 1px solid var(--warm-line); border-radius: 3px; background: var(--sand);}
+.rd-webinar .session-opt.selected { border-color: #1E1B18; background: #fff; box-shadow: inset 0 0 0 1px #1E1B18;}
+.rd-webinar .session-opt .s-day { font-family: var(--sans); font-size: 12.5px; text-transform: none; letter-spacing: 0; color: #6b645c; font-weight: 600;}
+.rd-webinar .session-opt.selected .s-day { color: var(--red);}
+.rd-webinar .session-opt .s-time { font-weight: 600;}
+.rd-webinar .field { margin-bottom: 15px;}
+.rd-webinar .field label { font-family: var(--sans); font-size: 13.5px; text-transform: none; letter-spacing: 0; color: #2b2723; font-weight: 600; margin-bottom: 6px;}
+.rd-webinar .field input, .rd-webinar .field select { height: 48px; border: 1px solid var(--warm-line); border-radius: 3px; background: #fff;}
+.rd-webinar .btn-submit { height: 52px; border-radius: 3px; font-weight: 700; margin-top: 8px;}
+.rd-webinar .reg-bonus { margin-top: 20px; padding: 16px 18px; background: var(--sand); border: 1px solid var(--warm-line); border-radius: 3px; font-size: 13.5px; line-height: 1.5;}
+.rd-webinar .reg-bonus > strong { display: block; color: #1E1B18; font-weight: 700; margin-bottom: 3px;}
+.rd-webinar .reg-bonus span { color: #4d4740;}
+.rd-webinar .reg-hosts { margin-top: auto; padding-top: 20px; display: flex; align-items: center; gap: 14px;}
+.rd-webinar .reg-hosts img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: none;}
+.rd-webinar .reg-hosts strong { display: block; font-size: 14.5px; font-weight: 700; color: #1E1B18;}
+.rd-webinar .reg-hosts span { display: block; font-size: 13px; color: #6b645c;}
+.rd-webinar .reg-trust { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--warm-line); font-family: var(--sans); font-size: 13px; letter-spacing: 0; color: #6b645c; white-space: nowrap; text-align: center;}
+.rd-webinar .metric-lbl, .rd-webinar .case-meta, .rd-webinar .secret-num, .rd-webinar .h-stat span { font-family: var(--sans); text-transform: none; letter-spacing: 0; font-weight: 600;}
+.rd-webinar .metric-lbl { font-size: 13.5px;}
+.rd-webinar .case-meta { font-size: 13px;}
+.rd-webinar .secret-num { font-size: 13px;}
+.rd-webinar .h-stat span { font-size: 12.5px;}
+.rd-webinar .secret-card { border-top: 1px solid var(--line);}
+.rd-webinar .secret-card.featured { border-top: 1px solid var(--line);}
+.rd-webinar .bonus-box { border-left: 1px solid var(--line-2); border-radius: 4px; background: var(--sand);}
+.rd-webinar .btn-final { border-radius: 3px; font-weight: 700;}
+.rd-webinar .btn-final-sub { font-family: var(--sans); font-size: 13px; text-transform: none; letter-spacing: 0;}
+.rd-webinar .site-footer { font-family: var(--sans); font-size: 13px;}
+@media (max-width: 900px) {
+.rd-webinar .hero-proof { margin-top: 26px;}
+.rd-webinar h1 { font-size: 38px;}
+.rd-webinar .reg-trust { white-space: normal;}
+}
+.rd-webinar .site-footer { background: var(--paper); border-top: 1px solid var(--line); padding: 28px 0; font-family: var(--mono); font-size: 11px; color: var(--mute);}
+.rd-webinar .footer-inner { display: flex; align-items: center; justify-content: space-between;}
+.rd-webinar .hero h1, .rd-webinar h1 { font-family: "Plus Jakarta Sans", Georgia, serif !important; font-weight: 800 !important; font-size: 46px !important; line-height: 1.08 !important; letter-spacing: -0.02em !important;}
+@media (max-width: 900px) {
+.rd-webinar .hero h1, .rd-webinar h1 { font-size: 34px !important;}
+}
+.rd-webinar .h-stat strong { font-size: 21px !important; white-space: nowrap;}
+.rd-webinar .btn-final-sub { white-space: nowrap; font-size: 12.5px;}
+.rd-webinar .bonus-box > div:last-child { min-width: 330px;}
+@media (max-width: 900px) {
+.rd-webinar .btn-final-sub { white-space: normal;}
+.rd-webinar .bonus-box > div:last-child { min-width: 0;}
+}
+@media (max-width: 900px) {
+.rd-webinar .host-grid > * { min-width: 0;}
+.rd-webinar .host-visual img { max-width: 100%;}
+.rd-webinar .h-stat strong { white-space: normal;}
+.rd-webinar .host-stats { grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+.rd-webinar .hero-grid { align-items: stretch !important;}
+.rd-webinar .hero-grid > div:first-child { display: flex !important; flex-direction: column !important; justify-content: flex-start !important;}
+.rd-webinar .hero-proof { margin-top: 22px !important; flex: 1 1 auto !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 14px !important;}
+.rd-webinar .proof-img { height: 100% !important; min-height: 220px !important;}
+.rd-webinar .proof-img img { width: 100% !important; height: 100% !important; object-fit: cover !important;}
+.rd-webinar .reg-card { padding: 26px 28px !important;}
+.rd-webinar h2, .rd-webinar .reg-card h3.reg-title { font-family: "Plus Jakarta Sans", Georgia, serif !important; font-weight: 700 !important; letter-spacing: -0.015em !important;}
+.rd-webinar .reg-bonus span strong { display: inline; color: #1E1B18; font-weight: 700; margin-bottom: 0;}
+.rd-webinar .final-band .wrap { max-width: 1380px !important; width: 100%; padding: 0 32px;}
+.rd-webinar .final-band .bonus-box { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; align-items: center !important; gap: 44px !important; padding: 44px 48px !important; box-sizing: border-box !important; width: 100% !important;}
+.rd-webinar .final-band .bonus-box > div:last-child { display: flex; flex-direction: column; align-items: center; flex-shrink: 0;}
+.rd-webinar .final-band .btn-final { white-space: nowrap;}
+.rd-webinar .final-band .btn-final-sub { white-space: nowrap;}
+@media (max-width: 1120px) {
+.rd-webinar .final-band .bonus-box { grid-template-columns: 1fr !important; gap: 24px !important; padding: 32px 24px !important;}
+.rd-webinar .final-band .bonus-box > div:last-child { align-items: flex-start;}
+.rd-webinar .final-band .bonus-box h2.oneline { white-space: normal !important;}
+.rd-webinar .final-band .btn-final-sub { white-space: normal;}
+}
+.rd-webinar .final-band { padding-bottom: 84px !important;}
+.rd-webinar .site-footer { position: relative !important; padding: 44px 0 34px !important; border-top: 1px solid #E2DDD5 !important; background: #F6F4F0 !important;}
+.rd-webinar .footer-overlap-logo { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); z-index: 5; display: inline-flex; padding: 5px; background: #FAF9F6; border-radius: 6px; box-shadow: 0 4px 16px rgba(17, 17, 17, 0.08); text-decoration: none;}
+.rd-webinar .footer-inner { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 16px !important; font-size: 13px !important; color: #6B655D !important;}
+.rd-webinar .footer-links { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px;}
+.rd-webinar .footer-links a { color: #1E1B18; text-decoration: none; font-weight: 600; border-bottom: 1px solid transparent; transition: border-color 0.15s ease, color 0.15s ease;}
+.rd-webinar .footer-links a:hover { color: #C81010; border-bottom-color: #C81010;}
+.rd-webinar .footer-overlap-logo { padding: 8px; border-radius: 9px; box-shadow: 0 6px 22px rgba(17, 17, 17, 0.10);}
+.rd-webinar .footer-overlap-logo .rdl-mark { padding: 8px;}
+.rd-webinar .footer-overlap-logo .rdl-mark i { border-width: 3px; padding: 8px 21px;}
+.rd-webinar .footer-overlap-logo .rdl-mark b { font-size: 30px;}
+.rd-webinar .footer-overlap-logo .rdl-mark em { font-size: 10.75px; margin-top: 3.5px;}
+.rd-webinar .final-band { padding-bottom: 104px !important;}
+.rd-webinar .site-footer { padding: 64px 0 40px !important;}
+@media (max-width: 780px) {
+.rd-webinar .footer-inner { flex-direction: column !important; text-align: center !important; padding-top: 14px;}
+.rd-webinar .footer-links { justify-content: center;}
+}
+@media (max-width: 480px) {
+.rd-webinar .footer-overlap-logo { padding: 8px;}
+.rd-webinar .footer-overlap-logo .rdl-mark { padding: 8px;}
+.rd-webinar .footer-overlap-logo .rdl-mark i { padding: 8px 21px;}
+.rd-webinar .footer-overlap-logo .rdl-mark b { font-size: 30px;}
+.rd-webinar .footer-overlap-logo .rdl-mark em { font-size: 10.75px;}
+.rd-webinar .site-footer { padding: 58px 0 36px !important;}
+}
+.rd-webinar h1, .rd-webinar h2, .rd-webinar .reg-card h3 { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important; font-weight: 800 !important; letter-spacing: -0.03em !important; font-variant-numeric: lining-nums !important;}
+.rd-webinar .hero h1, .rd-webinar h1 { font-size: clamp(34px, 3.55vw, 46px) !important; line-height: 1.1 !important;}
+.rd-webinar .reg-card h3 { font-size: 23px !important; letter-spacing: -0.025em !important;}
+.rd-webinar section h2 { font-size: clamp(27px, 2.55vw, 34px) !important; line-height: 1.15 !important;}
+.rd-webinar .cta-box h2, .rd-webinar .final-cta h2 { font-size: clamp(22px, 2.0vw, 26px) !important; line-height: 1.15 !important;}
+.rd-webinar .final-band .bonus-box h2.oneline { font-size: 30px !important;}
+
+/* Additions for the working form (not in the static mockup). */
+.rd-webinar .session-opt:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.rd-webinar .field input:focus-visible, .rd-webinar .field select:focus-visible { outline: 2px solid #1E1B18; outline-offset: 1px; }
+.rd-webinar .field-err { margin-top: 5px; font-size: 12.5px; color: var(--red); font-weight: 600; }
+.rd-webinar .form-err { margin-top: 12px; padding: 11px 13px; border: 1px solid #f1c4c4; background: var(--red-tint); border-radius: 3px; font-size: 13.5px; color: #7a0000; }
+.rd-webinar .btn-submit:disabled { opacity: 0.7; cursor: default; }
+.rd-webinar .reg-done { padding: 6px 0 2px; }
+.rd-webinar .reg-done-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--ok-tint); color: var(--ok); font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
+.rd-webinar .reg-done p { font-size: 14.5px; color: var(--mute); margin-top: 8px; }
+.rd-webinar .reg-done p strong { color: var(--ink); }
+.rd-webinar .reg-done ol { margin: 14px 0 0 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--ink-2); }

@@ -33,6 +33,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as SubprocessorsRouteImport } from './routes/subprocessors'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WebinarRouteImport } from './routes/webinar'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
@@ -175,6 +176,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WebinarRoute = WebinarRouteImport.update({
+  id: '/webinar',
+  path: '/webinar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
   id: '/app',
   path: '/app',
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/status': typeof StatusRoute
   '/subprocessors': typeof SubprocessorsRoute
   '/terms': typeof TermsRoute
+  '/webinar': typeof WebinarRoute
   '/app': typeof AuthenticatedAppRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/checkout/success': typeof CheckoutSuccessRoute
@@ -359,6 +366,7 @@ export interface FileRoutesByTo {
   '/status': typeof StatusRoute
   '/subprocessors': typeof SubprocessorsRoute
   '/terms': typeof TermsRoute
+  '/webinar': typeof WebinarRoute
   '/app': typeof AuthenticatedAppRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/checkout/success': typeof CheckoutSuccessRoute
@@ -408,6 +416,7 @@ export interface FileRoutesById {
   '/status': typeof StatusRoute
   '/subprocessors': typeof SubprocessorsRoute
   '/terms': typeof TermsRoute
+  '/webinar': typeof WebinarRoute
   '/_authenticated/app': typeof AuthenticatedAppRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/checkout/success': typeof CheckoutSuccessRoute
@@ -457,6 +466,7 @@ export interface FileRouteTypes {
     | '/status'
     | '/subprocessors'
     | '/terms'
+    | '/webinar'
     | '/app'
     | '/welcome'
     | '/checkout/success'
@@ -504,6 +514,7 @@ export interface FileRouteTypes {
     | '/status'
     | '/subprocessors'
     | '/terms'
+    | '/webinar'
     | '/app'
     | '/welcome'
     | '/checkout/success'
@@ -552,6 +563,7 @@ export interface FileRouteTypes {
     | '/status'
     | '/subprocessors'
     | '/terms'
+    | '/webinar'
     | '/_authenticated/app'
     | '/_authenticated/welcome'
     | '/checkout/success'
@@ -601,6 +613,7 @@ export interface RootRouteChildren {
   StatusRoute: typeof StatusRoute
   SubprocessorsRoute: typeof SubprocessorsRoute
   TermsRoute: typeof TermsRoute
+  WebinarRoute: typeof WebinarRoute
   CheckoutSuccessRoute: typeof CheckoutSuccessRoute
   CheckoutUpsellRoute: typeof CheckoutUpsellRoute
   CompareCompetitorRoute: typeof CompareCompetitorRoute
@@ -789,6 +802,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/webinar': {
+      id: '/webinar'
+      path: '/webinar'
+      fullPath: '/webinar'
+      preLoaderRoute: typeof WebinarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/app': {
@@ -991,6 +1011,7 @@ const rootRouteChildren: RootRouteChildren = {
   StatusRoute: StatusRoute,
   SubprocessorsRoute: SubprocessorsRoute,
   TermsRoute: TermsRoute,
+  WebinarRoute: WebinarRoute,
   CheckoutSuccessRoute: CheckoutSuccessRoute,
   CheckoutUpsellRoute: CheckoutUpsellRoute,
   CompareCompetitorRoute: CompareCompetitorRoute,

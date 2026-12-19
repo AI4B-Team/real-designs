@@ -3658,6 +3658,34 @@ export type Database = {
         }
         Relationships: []
       }
+      webinar_registrations: {
+        Row: {
+          created_at: string
+          email: string
+          first_name: string
+          id: string
+          role: string
+          session: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          first_name: string
+          id?: string
+          role: string
+          session: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          first_name?: string
+          id?: string
+          role?: string
+          session?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
