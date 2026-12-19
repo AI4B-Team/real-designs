@@ -7,6 +7,7 @@ import exteriorBefore from "@/assets/webinar/exterior-before.jpg.asset.json";
 import heroAfter from "@/assets/webinar/hero-after-dramatic.jpg.asset.json";
 import heroBefore from "@/assets/webinar/hero-before-dramatic.jpg.asset.json";
 import hosts from "@/assets/webinar/hosts-dolmar-keisha.jpg.asset.json";
+import hostsThumb from "@/assets/webinar/hosts-thumb.jpg.asset.json";
 import roomAfter from "@/assets/webinar/room-after.jpg.asset.json";
 import roomBefore from "@/assets/webinar/room-before.jpg.asset.json";
 import yardAfter from "@/assets/webinar/yard-after.jpg.asset.json";
@@ -358,7 +359,7 @@ function WebinarPage() {
               </div>
               <div className="reg-hosts">
                 {/* Temporary: the full host photo stands in until hosts-thumb.jpg is supplied. */}
-                <img src={hosts.url} alt="Dolmar and Keisha Cross" width={52} height={52} />
+                <img src={hostsThumb.url} alt="Dolmar and Keisha Cross" width={52} height={52} />
                 <div>
                   <strong>Hosted by Dolmar & Keisha Cross</strong>
                   <span>Free Training, No Credit Card Required</span>
