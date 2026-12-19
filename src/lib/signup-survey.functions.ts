@@ -35,9 +35,6 @@ export function validateOnboardingSubmission(data: SurveyInput) {
   if (!data.how_heard?.trim()) {
     throw new Error("How you heard about us is required to finish onboarding.");
   }
-  if ((data.phone ?? "").replace(/\D/g, "").length < 7) {
-    throw new Error("A valid phone number with at least 7 digits is required to finish onboarding.");
-  }
 }
 
 /**

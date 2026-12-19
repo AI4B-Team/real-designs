@@ -1,7 +1,7 @@
 /**
  * Signup / onboarding questionnaire.
  *
- * Shown once, the first time a new member opens the app. One question per
+ * Shown to every new member until they finish it. One question per
  * step with a progress bar, so it never feels like a form dump. Answers are
  * stored on their signup profile so the back office can work the list and
  * push it into the connected CRM.
@@ -9,6 +9,7 @@
 import { escapeHtml as esc } from "@/lib/safe-html";
 import { createIcons, icons } from "lucide";
 import { getSignupSurvey, saveSignupSurvey } from "@/lib/signup-survey.functions";
+import { needsSignupSurvey } from "@/lib/signup-survey-gate";
 
 const HOW_HEARD = [
   "Google Search",
@@ -100,8 +101,8 @@ const STEPS: Step[] = [
   },
   {
     kind: "finish",
-    title: "Where Can We Reach You?",
-    hint: "Required To Finish Setup. Used Only For Account Support — Marketing Texts Stay Optional.",
+    title: "One Last Thing",
+    hint: "Want Product Tips And Launch News? Tick The Box Below, Or Just Finish.",
   },
 ];
 
@@ -206,7 +207,6 @@ export function mountSignupSurvey(host: HTMLElement, opts: FlowOpts = {}) {
         <h3>${esc(step.title)}</h3>
         ${step.hint ? `<p class="sv-hint">${esc(step.hint)}</p>` : ""}
         <div class="sv-fields">
-          <label class="sv-field">Phone Number<input type="tel" data-f="phone" value="${esc(a.phone || "")}" placeholder="(555) 123-4567" maxlength="40" required></label>
           <label class="sv-check"><input type="checkbox" data-f="marketing_opt_in"${a.marketing_opt_in ? " checked" : ""}> Send Me Product Tips & Launch News</label>
         </div>`;
     }
@@ -226,14 +226,13 @@ export function mountSignupSurvey(host: HTMLElement, opts: FlowOpts = {}) {
   }
 
   function validateCompletion() {
-    const phone = String(a.phone || "").trim();
-    if (phone.replace(/\D/g, "").length < 7) {
-      toast("Enter A Valid Phone Number To Finish.");
-      (body.querySelector("[data-f=phone]") as HTMLInputElement | null)?.focus();
-      return false;
-    }
     if (!String(a.how_heard || "").trim()) {
       toast("Select How You Heard About Us To Finish.");
+      const at = STEPS.findIndex((s) => s.kind === "choice" && s.key === "how_heard");
+      if (at >= 0 && at !== i) {
+        i = at;
+        render();
+      }
       return false;
     }
     return true;
@@ -290,7 +289,6 @@ export function mountSignupSurvey(host: HTMLElement, opts: FlowOpts = {}) {
       await saveSignupSurvey({
         data: {
           full_name: a.full_name || null,
-          phone: a.phone || null,
           company: a.company || null,
           role: a.role || null,
           how_heard: a.how_heard || null,
@@ -305,7 +303,6 @@ export function mountSignupSurvey(host: HTMLElement, opts: FlowOpts = {}) {
       });
       await syncToAccount({
         full_name: a.full_name || "",
-        phone: a.phone || "",
         company: a.company || "",
       });
       try {
@@ -320,7 +317,7 @@ export function mountSignupSurvey(host: HTMLElement, opts: FlowOpts = {}) {
       } catch (_) {
         /* no listeners is fine */
       }
-      toast("Thanks — Your Workspace Is Ready.");
+      toast("Thanks, Your Workspace Is Ready.");
       opts.onDone?.("saved");
     } catch (e: any) {
       nextBtn.disabled = false;
@@ -333,14 +330,13 @@ export function mountSignupSurvey(host: HTMLElement, opts: FlowOpts = {}) {
 }
 
 /** Mirrors the shared contact fields onto the account profile. */
-async function syncToAccount(fields: { full_name: string; phone: string; company: string }) {
+async function syncToAccount(fields: { full_name: string; company: string }) {
   try {
     const { supabase } = await import("@/integrations/supabase/client");
     const { data } = await supabase.auth.getUser();
     const m: any = data?.user?.user_metadata || {};
     const next: any = {};
     if (fields.full_name && fields.full_name !== m.full_name) next.full_name = fields.full_name;
-    if (fields.phone && fields.phone !== m.phone) next.phone = fields.phone;
     if (fields.company && fields.company !== m.company) next.company = fields.company;
     if (Object.keys(next).length) await supabase.auth.updateUser({ data: next });
   } catch (_) {
@@ -348,7 +344,7 @@ async function syncToAccount(fields: { full_name: string; phone: string; company
   }
 }
 
-/** Fills blank name/phone/company from the account profile. */
+/** Fills blank name/company from the account profile. */
 async function withAuthSeed(row: any) {
   const seed: any = { ...(row || {}) };
   try {
@@ -356,7 +352,6 @@ async function withAuthSeed(row: any) {
     const { data } = await supabase.auth.getUser();
     const m: any = data?.user?.user_metadata || {};
     if (!seed.full_name) seed.full_name = m.full_name || m.name || "";
-    if (!seed.phone) seed.phone = m.phone || "";
     if (!seed.company) seed.company = m.company || "";
   } catch (_) {
     /* seeding is best effort */
@@ -368,58 +363,25 @@ async function withAuthSeed(row: any) {
 export async function loadSurveySeed() {
   try {
     const out: any = await getSignupSurvey();
-    return { row: out?.row || null, seed: await withAuthSeed(out?.row) };
+    return { row: out?.row || null, seed: await withAuthSeed(out?.row), failed: false };
   } catch (_) {
-    return { row: null, seed: await withAuthSeed(null) };
+    return { row: null, seed: await withAuthSeed(null), failed: true };
   }
 }
 
-/** Sends brand new members to the full-page questionnaire before the app.
- *  This check is deliberately conservative: the lookup is a network call, so
- *  it can resolve long after the app is on screen. Yanking someone out of a
- *  page they are already working in reads as a random redirect, so we only
- *  ever redirect during the first moments of a fresh app load, only once per
- *  browser, and never once the person has started interacting. */
-const SURVEY_SENT_KEY = "rd.survey.sent";
+/** Sends members who have not finished the questionnaire to /welcome.
+ *  A missing row, or one that is neither completed nor skipped, always
+ *  redirects, on every app load and whatever view was opened. Members who
+ *  completed or skipped it go straight in. A failed lookup never locks
+ *  anyone out: they stay in the app. */
 export async function maybeOpenSignupSurvey() {
   try {
     if (location.pathname.startsWith("/welcome")) return;
-    /* a deep link into a specific view is intentional navigation, leave it */
-    if (location.hash && location.hash !== "#v-dash") return;
-    try {
-      if (localStorage.getItem(SURVEY_SENT_KEY)) return;
-    } catch (_) {
-      /* private mode: fall through, the timing guard still applies */
-    }
-    let touched = false;
-    const mark = () => {
-      touched = true;
-    };
-    const opts: any = { once: true, capture: true };
-    ["pointerdown", "keydown", "wheel", "touchstart"].forEach((e) =>
-      document.addEventListener(e, mark, opts),
-    );
-
     const out: any = await getSignupSurvey();
-
-    ["pointerdown", "keydown", "wheel", "touchstart"].forEach((e) =>
-      document.removeEventListener(e, mark, true),
-    );
-
-    const row = out?.row;
-    if (row && (row.completed || row.skipped)) return;
-    if (touched) return;
-    /* performance.now() is time since this document started loading */
-    const sinceLoad = typeof performance !== "undefined" && performance.now ? performance.now() : 0;
-    if (sinceLoad > 8000) return;
-    try {
-      localStorage.setItem(SURVEY_SENT_KEY, String(Date.now()));
-    } catch (_) {
-      /* best effort */
-    }
-    location.assign("/welcome");
+    if (!needsSignupSurvey(out?.row)) return;
+    location.replace("/welcome");
   } catch (_) {
-    /* never block the app on the questionnaire */
+    /* lookup failed: never block the app on the questionnaire */
   }
 }
 

@@ -32,10 +32,14 @@ function WelcomePage() {
     let alive = true;
     (async () => {
       const mod = await import("@/lib/rd-survey-ui");
-      const { row, seed } = await mod.loadSurveySeed();
+      const { row, seed, failed } = await mod.loadSurveySeed();
       if (!alive) return;
-      const editing = new URLSearchParams(window.location.search).has("edit");
-      if (!editing && row && (row.completed || row.skipped)) {
+      const done = !!row && (row.completed || row.skipped);
+      // Editing (with its close button) is for members who already finished.
+      // A new member cannot use ?edit=1 to close the questionnaire unanswered.
+      const editing =
+        new URLSearchParams(window.location.search).has("edit") && (done || failed);
+      if (!editing && done) {
         navigate({ to: "/app", replace: true });
         return;
       }
