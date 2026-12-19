@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { ArrowRight, Check, CheckCircle2, Sparkles, Zap } from "lucide-react";
 import { useState } from "react";
 
@@ -11,7 +11,11 @@ import {
   type BillingCycle,
   type CheckoutSku,
 } from "@/lib/stripe-catalog";
-import { createUpsellCheckoutSession } from "@/lib/stripe-checkout.functions";
+import { checkoutFlag, stripQuotes, type CheckoutFlag } from "@/lib/checkout-search";
+import {
+  createUpsellCheckoutSession,
+  verifyCheckoutSession,
+} from "@/lib/stripe-checkout.functions";
 import "@/styles/rd-site.css";
 import "@/styles/rd-checkout.css";
 
@@ -19,18 +23,27 @@ interface UpsellSearch {
   session_id: string;
   sku: CheckoutSku;
   billing: BillingCycle;
-  bump: string;
+  bump: CheckoutFlag;
 }
 
 export const Route = createFileRoute("/checkout/upsell")({
   validateSearch: (search: Record<string, unknown>): UpsellSearch => {
-    const rawSku = String(search["sku"] ?? "pro");
+    const rawSku = stripQuotes(search["sku"] ?? "pro");
     return {
-      session_id: String(search["session_id"] ?? "cs_test_preview"),
+      session_id: stripQuotes(search["session_id"]),
       sku: isCheckoutSku(rawSku) ? rawSku : "pro",
-      billing: search["billing"] === "mo" ? "mo" : "yr",
-      bump: String(search["bump"] ?? "0"),
+      billing: stripQuotes(search["billing"]) === "mo" ? "mo" : "yr",
+      bump: checkoutFlag(search["bump"]),
     };
+  },
+  /* The sign-in session lives in the browser, so the paid-order check runs
+     there: nothing about the order is rendered on the server. */
+  ssr: false,
+  beforeLoad: async ({ search }) => {
+    const res = await verifyCheckoutSession({ data: { sessionId: search.session_id } }).catch(
+      () => ({ valid: false }),
+    );
+    if (!res.valid) throw redirect({ to: "/pricing" });
   },
   head: () => ({
     meta: [
@@ -43,7 +56,7 @@ export const Route = createFileRoute("/checkout/upsell")({
 
 function CheckoutUpsellPage() {
   const search = Route.useSearch();
-  const includeBump = search.bump === "1";
+  const includeBump = search.bump === 1;
   const [accepting, setAccepting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,8 +90,6 @@ function CheckoutUpsellPage() {
       setAccepting(false);
     }
   }
-
-  const declineUrl = `/checkout/success?session_id=${encodeURIComponent(search.session_id)}&sku=${search.sku}&billing=${search.billing}&bump=${includeBump ? "1" : "0"}&oto=0`;
 
   return (
     <div className="rd-site rd-funnel-page">
@@ -177,7 +188,7 @@ function CheckoutUpsellPage() {
                   Just ${(OTO_UPSELL_OFFER.priceCents / 100 / OTO_UPSELL_OFFER.bonusCredits).toFixed(3)} Per Credit
                 </div>
                 <p style={{ fontSize: "0.84rem", color: "rgba(255,255,255,0.75)", marginTop: 10 }}>
-                  One-time charge &middot; Credits never expire &middot; Stripe Test Mode
+                  One-time charge &middot; Credits never expire
                 </p>
               </div>
 
@@ -202,9 +213,20 @@ function CheckoutUpsellPage() {
             <p style={{ color: "var(--red)", fontSize: "0.88rem", fontWeight: 600 }}>{error}</p>
           )}
 
-          <a href={declineUrl} className="rd-oto-decline" data-testid="oto-decline-link">
+          <Link
+            to="/checkout/success"
+            search={{
+              session_id: search.session_id,
+              sku: search.sku,
+              billing: search.billing,
+              bump: includeBump ? 1 : 0,
+              oto: 0,
+            }}
+            className="rd-oto-decline"
+            data-testid="oto-decline-link"
+          >
             No thanks, skip this one-time 63% discount and take me to my workspace
-          </a>
+          </Link>
         </div>
       </div>
 

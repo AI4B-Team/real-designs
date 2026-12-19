@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { SITE_URL } from "@/lib/site";
@@ -51,4 +52,20 @@ export const createUpsellCheckoutSession = createServerFn({ method: "POST" })
       },
       safeOrigin,
     );
+  });
+
+const VerifyInput = z.object({ sessionId: z.string().max(200) });
+
+/**
+ * Gate for the order confirmation pages. Never throws for a visitor who simply
+ * has no right to see them: it answers { valid: false } and the page redirects.
+ */
+export const verifyCheckoutSession = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => VerifyInput.parse(input))
+  .handler(async ({ data }): Promise<{ valid: boolean }> => {
+    const { userIdFromAuthHeader, verifyPaidCheckoutSession } = await import(
+      "@/lib/stripe-checkout.server"
+    );
+    const userId = await userIdFromAuthHeader(getRequest()?.headers.get("authorization") ?? null);
+    return { valid: await verifyPaidCheckoutSession(data.sessionId, userId) };
   });

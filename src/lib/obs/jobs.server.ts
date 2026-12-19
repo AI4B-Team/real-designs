@@ -55,7 +55,9 @@ export async function setJobState(
     .maybeSingle();
   const current = (data?.state as JobState | undefined) ?? "queued";
   if (!canTransition(current, next)) return false;
-  await supabaseAdmin
+  /* Guarded on the state just read, so two callers racing for the same
+     transition cannot both win it. */
+  const { data: moved } = await supabaseAdmin
     .from("ops_jobs")
     .update({
       state: next,
@@ -64,8 +66,11 @@ export async function setJobState(
       ...(next === "running" ? { started_at: new Date().toISOString() } : {}),
       ...(next !== "running" ? { finished_at: new Date().toISOString() } : {}),
     })
-    .eq("id", jobId);
-  return true;
+    .eq("id", jobId)
+    .eq("state", current)
+    .select("id")
+    .maybeSingle();
+  return Boolean(moved);
 }
 
 /**
@@ -130,13 +135,33 @@ export async function sweepStuckJobs(now = Date.now()): Promise<JobRow[]> {
     const userId = idem.user_id || row.workspace_id;
     if (idem.credit_state === "charged" && userId) {
       const charged = idem.charged ?? 0;
-      let creditState = charged > 0 ? "refunded" : "released";
+      const next = charged > 0 ? "refunded" : "released";
+      const { claimRefund, release } = await import("./idempotency.server");
+      const { reportError } = await import("@/lib/errors/report");
+
+      /* Take the refund atomically before issuing it. If the render itself
+         failed at the same moment and already took it, do nothing here. */
+      let won = false;
+      try {
+        won = await claimRefund(idem.key, next, row.id);
+      } catch (claimErr) {
+        reportError(claimErr, {
+          operation: "jobs.sweepRefundClaim",
+          category: "credits",
+          severity: "critical",
+          code: "credit_refund_failed",
+          context: { jobId: row.id, key: idem.key, userId, charged },
+        });
+        continue;
+      }
+      if (!won) continue;
+
+      let creditState: string = next;
       try {
         const { refund } = await import("@/lib/credits.server");
         await refund(userId, charged, `${row.kind} timed out [${row.id}]`);
       } catch (refundErr) {
         creditState = "disputed";
-        const { reportError } = await import("@/lib/errors/report");
         reportError(refundErr, {
           operation: "jobs.sweepRefund",
           category: "credits",
@@ -150,10 +175,7 @@ export async function sweepStuckJobs(now = Date.now()): Promise<JobRow[]> {
         .update({ state: "failed", credit_state: creditState })
         .eq("key", idem.key);
       /* A disputed refund keeps its record so a human can find and settle it. */
-      if (creditState !== "disputed") {
-        const { release } = await import("./idempotency.server");
-        await release(idem.key);
-      }
+      if (creditState !== "disputed") await release(idem.key);
     }
   }
   return stuck;

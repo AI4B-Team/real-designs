@@ -1,6 +1,8 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
+import { checkoutFlag, stripQuotes } from "@/lib/checkout-search";
+
 import {
   calculateOrderTotals,
   CREDIT_BUNDLES,
@@ -11,6 +13,8 @@ import {
 import {
   assertTestModeStripeKey,
   buildStripeCheckoutParams,
+  isRealCheckoutSessionId,
+  verifyPaidCheckoutSession,
   verifyStripeWebhookSignature,
 } from "@/lib/stripe-checkout.server";
 
@@ -93,5 +97,75 @@ describe("Stripe Test-mode catalog & checkout funnel", () => {
     expect(
       verifyStripeWebhookSignature(body, `t=${now},v1=${sig}`, secret, 300, now + 600),
     ).toBe(false);
+  });
+});
+
+describe("order confirmation gate", () => {
+  const REAL = "cs_test_a1B2c3D4e5F6g7H8i9J0";
+  const KEY = "sk_test_unit";
+  const stripe = (body: Record<string, unknown>, ok = true) => {
+    let calls = 0;
+    const impl = (async () => {
+      calls += 1;
+      return { ok, json: async () => body } as Response;
+    }) as unknown as typeof fetch;
+    return { impl, calls: () => calls };
+  };
+
+  it("accepts only ids Stripe issued, never the preview placeholder", () => {
+    expect(isRealCheckoutSessionId(REAL)).toBe(true);
+    expect(isRealCheckoutSessionId("cs_live_a1B2c3D4e5F6g7H8i9J0")).toBe(true);
+    expect(isRealCheckoutSessionId("cs_test_preview")).toBe(false);
+    expect(isRealCheckoutSessionId("cs_test_preview_lx91k2abcdefgh")).toBe(false);
+    expect(isRealCheckoutSessionId("")).toBe(false);
+    expect(isRealCheckoutSessionId("cs_test_short")).toBe(false);
+    expect(isRealCheckoutSessionId("pi_test_a1B2c3D4e5F6g7H8i9J0")).toBe(false);
+  });
+
+  it("refuses signed-out visitors and placeholder sessions without asking Stripe", async () => {
+    const s = stripe({ id: REAL, payment_status: "paid" });
+    expect(await verifyPaidCheckoutSession(REAL, null, s.impl, KEY)).toBe(false);
+    expect(await verifyPaidCheckoutSession("cs_test_preview", "u1", s.impl, KEY)).toBe(false);
+    expect(await verifyPaidCheckoutSession("", "u1", s.impl, KEY)).toBe(false);
+    expect(s.calls()).toBe(0);
+  });
+
+  it("allows a signed-in user with a paid or completed session", async () => {
+    expect(
+      await verifyPaidCheckoutSession(REAL, "u1", stripe({ id: REAL, payment_status: "paid" }).impl, KEY),
+    ).toBe(true);
+    expect(
+      await verifyPaidCheckoutSession(
+        REAL,
+        "u1",
+        stripe({ id: REAL, status: "complete", payment_status: "unpaid", metadata: { user_id: "u1" } }).impl,
+        KEY,
+      ),
+    ).toBe(true);
+  });
+
+  it("refuses unpaid sessions, another user's session, Stripe errors and missing keys", async () => {
+    const unpaid = stripe({ id: REAL, status: "open", payment_status: "unpaid" });
+    expect(await verifyPaidCheckoutSession(REAL, "u1", unpaid.impl, KEY)).toBe(false);
+    const other = stripe({ id: REAL, payment_status: "paid", metadata: { user_id: "u2" } });
+    expect(await verifyPaidCheckoutSession(REAL, "u1", other.impl, KEY)).toBe(false);
+    const failed = stripe({ error: {} }, false);
+    expect(await verifyPaidCheckoutSession(REAL, "u1", failed.impl, KEY)).toBe(false);
+    const throws = (async () => {
+      throw new Error("network");
+    }) as unknown as typeof fetch;
+    expect(await verifyPaidCheckoutSession(REAL, "u1", throws, KEY)).toBe(false);
+    const paid = stripe({ id: REAL, payment_status: "paid" });
+    expect(await verifyPaidCheckoutSession(REAL, "u1", paid.impl, "")).toBe(false);
+    expect(await verifyPaidCheckoutSession(REAL, "u1", paid.impl, "sk_live_x")).toBe(false);
+  });
+
+  it("reads order flags without surrounding quotes", () => {
+    expect(checkoutFlag("0")).toBe(0);
+    expect(checkoutFlag(1)).toBe(1);
+    expect(checkoutFlag('"1"')).toBe(1);
+    expect(checkoutFlag("%220%22")).toBe(0);
+    expect(checkoutFlag(undefined)).toBe(0);
+    expect(stripQuotes('"cs_test_abc"')).toBe("cs_test_abc");
   });
 });

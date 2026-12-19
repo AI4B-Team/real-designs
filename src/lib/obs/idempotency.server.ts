@@ -91,3 +91,32 @@ export async function release(key: string): Promise<void> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   await supabaseAdmin.from("ops_idempotency").delete().eq("key", key);
 }
+
+/**
+ * Atomically take the one refund that exists for a charged key.
+ *
+ * The stuck-job sweeper and the failing render both want to refund the same
+ * charge. Whoever flips credit_state away from "charged" first wins and must
+ * issue the refund; everyone else gets false and must not refund. Passing the
+ * job id also keeps a slow, already-settled attempt from taking the refund of a
+ * newer attempt that reused the same key.
+ *
+ * Throws when the database cannot answer, so a caller never mistakes an outage
+ * for "someone else already refunded".
+ */
+export async function claimRefund(
+  key: string,
+  nextState: "refunded" | "released",
+  jobId?: string,
+): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  let query = supabaseAdmin
+    .from("ops_idempotency")
+    .update({ credit_state: nextState })
+    .eq("key", key)
+    .eq("credit_state", "charged");
+  if (jobId) query = query.eq("job_id", jobId);
+  const { data, error } = await query.select("key").maybeSingle();
+  if (error) throw new Error(`Could not claim refund: ${error.code ?? "update_failed"}`);
+  return Boolean(data);
+}

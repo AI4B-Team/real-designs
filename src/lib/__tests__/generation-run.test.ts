@@ -213,3 +213,61 @@ describe("stage wording", () => {
     expect(isCreditRefusal("The model did not return an image.")).toBe(false);
   });
 });
+
+describe("refund claim shared with the stuck-job sweeper", () => {
+  /* An atomic compare-and-set on the record's credit_state, like the database
+     update that only matches a row still marked "charged". */
+  function withAtomicClaim(h: ReturnType<typeof harness>) {
+    const claimRefund: NonNullable<RunDeps["claimRefund"]> = async (key, next) => {
+      const rec = h.records.get(key);
+      if (!rec || rec.credit_state !== "charged") return false;
+      rec.credit_state = next;
+      return true;
+    };
+    return { deps: { ...h.deps, claimRefund }, claimRefund };
+  }
+  const refunds = (h: ReturnType<typeof harness>) => h.ledger.filter((l) => l.kind === "refund").length;
+
+  it("does not refund again when the sweeper already timed the job out and refunded it", async () => {
+    const h = harness();
+    const { deps, claimRefund } = withAtomicClaim(h);
+
+    await expect(
+      runGeneration(req(), async (ctx) => {
+        /* The sweeper wins the claim and refunds while the render is still running. */
+        if (await claimRefund(ctx.key, "refunded")) await h.deps.refund("u1", ctx.charged);
+        throw new Error("render rejected late");
+      }, deps),
+    ).rejects.toThrow("render rejected late");
+
+    expect(refunds(h)).toBe(1);
+  });
+
+  it("refunds once when the render fails first and the sweeper arrives after", async () => {
+    const h = harness();
+    const { deps, claimRefund } = withAtomicClaim(h);
+    let key = "";
+
+    await expect(
+      runGeneration(req(), async (ctx) => {
+        key = ctx.key;
+        throw new Error("model timed out");
+      }, deps),
+    ).rejects.toThrow("model timed out");
+
+    if (await claimRefund(key, "refunded")) await h.deps.refund("u1", 1);
+    expect(refunds(h)).toBe(1);
+  });
+
+  it("issues no refund and flags the charge when the claim itself cannot be checked", async () => {
+    const h = harness();
+    await expect(
+      runGeneration(req(), async () => {
+        throw new Error("model timed out");
+      }, { ...h.deps, claimRefund: async () => { throw new Error("database unreachable"); } }),
+    ).rejects.toThrow("model timed out");
+
+    expect(refunds(h)).toBe(0);
+    expect([...h.records.values()][0].credit_state).toBe("disputed");
+  });
+});

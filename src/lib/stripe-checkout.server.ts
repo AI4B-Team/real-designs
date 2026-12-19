@@ -2,7 +2,7 @@
  * Stripe Test-mode Checkout Session & Webhook fulfillment (server-only).
  *
  * Uses direct fetch() to Stripe's REST API and Node's built-in crypto module
- * for HMAC-SHA256 webhook verification — zero extra npm dependencies.
+ * for HMAC-SHA256 webhook verification, with zero extra npm dependencies.
  *
  * SAFETY GUARD: Explicitly refuses live Stripe keys (sk_live_ / rk_live_) so
  * this funnel stays strictly in Test mode until Dolmar approves going live.
@@ -343,4 +343,68 @@ export async function fulfillStripeWebhookEvent(event: StripeCheckoutCompletedEv
     userId,
     note: `Granted ${credits} credits to ${userId} for ${sku} (${sessionId}).`,
   };
+}
+
+/**
+ * True only for an id Stripe itself issued. The placeholder ids this app makes
+ * up when billing is not configured ("cs_test_preview...") never count.
+ */
+export function isRealCheckoutSessionId(sessionId: string): boolean {
+  if (sessionId.length < 20 || sessionId.length > 200) return false;
+  if (!/^[A-Za-z0-9_]+$/.test(sessionId)) return false;
+  if (sessionId.startsWith("cs_test_preview")) return false;
+  return sessionId.startsWith("cs_live_") || sessionId.startsWith("cs_test_");
+}
+
+/** The signed-in user behind a request's bearer token, or null. */
+export async function userIdFromAuthHeader(authHeader: string | null): Promise<string | null> {
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
+  const token = authHeader.slice(7).trim();
+  if (token.split(".").length !== 3) return null;
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.auth.getClaims(token);
+    if (error || !data?.claims?.sub) return null;
+    return String(data.claims.sub);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether the order confirmation pages may be shown: a signed-in user, a real
+ * Stripe session, and Stripe itself confirming it was paid. Any doubt (signed
+ * out, placeholder id, Stripe not configured, Stripe error, unpaid, or a
+ * session that belongs to someone else) is a no.
+ */
+export async function verifyPaidCheckoutSession(
+  sessionId: string,
+  userId: string | null,
+  fetchImpl: typeof fetch = fetch,
+  stripeKey: string | undefined = process.env["STRIPE_SECRET_KEY"],
+): Promise<boolean> {
+  if (!userId) return false;
+  if (!isRealCheckoutSessionId(sessionId)) return false;
+  try {
+    const key = assertTestModeStripeKey(stripeKey);
+    if (!key) return false;
+    const res = await fetchImpl(
+      `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`,
+      { headers: { Authorization: `Bearer ${key}` } },
+    );
+    if (!res.ok) return false;
+    const session = (await res.json()) as {
+      id?: string;
+      status?: string | null;
+      payment_status?: string | null;
+      metadata?: Record<string, string | undefined> | null;
+    };
+    if (session.id !== sessionId) return false;
+    if (session.payment_status !== "paid" && session.status !== "complete") return false;
+    const owner = session.metadata?.["user_id"];
+    if (owner && owner !== userId) return false;
+    return true;
+  } catch {
+    return false;
+  }
 }

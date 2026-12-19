@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 
 import { SiteFooter, SiteHeader } from "@/components/seo/SiteChrome";
@@ -9,6 +9,8 @@ import {
   type BillingCycle,
   type CheckoutSku,
 } from "@/lib/stripe-catalog";
+import { checkoutFlag, stripQuotes, type CheckoutFlag } from "@/lib/checkout-search";
+import { verifyCheckoutSession } from "@/lib/stripe-checkout.functions";
 import "@/styles/rd-site.css";
 import "@/styles/rd-checkout.css";
 
@@ -16,24 +18,33 @@ interface SuccessSearch {
   session_id: string;
   sku: CheckoutSku;
   billing: BillingCycle;
-  bump: string;
-  oto: string;
+  bump: CheckoutFlag;
+  oto: CheckoutFlag;
 }
 
 export const Route = createFileRoute("/checkout/success")({
   validateSearch: (search: Record<string, unknown>): SuccessSearch => {
-    const rawSku = String(search["sku"] ?? "pro");
+    const rawSku = stripQuotes(search["sku"] ?? "pro");
     return {
-      session_id: String(search["session_id"] ?? "cs_test_preview"),
+      session_id: stripQuotes(search["session_id"]),
       sku: isCheckoutSku(rawSku) ? rawSku : "pro",
-      billing: search["billing"] === "mo" ? "mo" : "yr",
-      bump: String(search["bump"] ?? "0"),
-      oto: String(search["oto"] ?? "0"),
+      billing: stripQuotes(search["billing"]) === "mo" ? "mo" : "yr",
+      bump: checkoutFlag(search["bump"]),
+      oto: checkoutFlag(search["oto"]),
     };
+  },
+  /* The sign-in session lives in the browser, so the paid-order check runs
+     there: nothing about the order is rendered on the server. */
+  ssr: false,
+  beforeLoad: async ({ search }) => {
+    const res = await verifyCheckoutSession({ data: { sessionId: search.session_id } }).catch(
+      () => ({ valid: false }),
+    );
+    if (!res.valid) throw redirect({ to: "/pricing" });
   },
   head: () => ({
     meta: [
-      { title: "Order Confirmed | REAL DESIGNS" },
+      { title: "Your Order | REAL DESIGNS" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -45,8 +56,8 @@ function CheckoutSuccessPage() {
   const summary = calculateOrderTotals({
     sku: search.sku,
     billing: search.billing,
-    includeOrderBump: search.bump === "1",
-    includeOto: search.oto === "1",
+    includeOrderBump: search.bump === 1,
+    includeOto: search.oto === 1,
   });
 
   return (
@@ -74,11 +85,10 @@ function CheckoutSuccessPage() {
             <CheckCircle2 size={28} style={{ flexShrink: 0 }} />
             <div>
               <strong style={{ display: "block", fontSize: "1.05rem" }}>
-                Order Confirmed — Credits Added Automatically
+                Order Confirmed: Credits Added Automatically
               </strong>
               <span style={{ fontSize: "0.86rem" }}>
-                Stripe Test Mode Session <span className="mono">{search.session_id}</span> &middot;
-                Zero human wait, fulfilled automatically via webhook.
+                Order Reference <span className="mono">{search.session_id}</span>
               </span>
             </div>
           </div>
@@ -126,7 +136,7 @@ function CheckoutSuccessPage() {
             ))}
             <div className="rd-ck-total">
               <div>
-                <strong>Total Charged (Test Mode)</strong>
+                <strong>Total Charged</strong>
                 {summary.savingsCents > 0 && (
                   <div style={{ fontSize: "0.8rem", color: "var(--ok)", fontWeight: 600 }}>
                     Total bundle &amp; upgrade savings: {formatUsd(summary.savingsCents)}

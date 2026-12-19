@@ -17,7 +17,7 @@
  * starting a second one.
  */
 
-import { claim, fingerprint, idempotencyKey, release } from "@/lib/obs/idempotency.server";
+import { claim, claimRefund, fingerprint, idempotencyKey, release } from "@/lib/obs/idempotency.server";
 import type { CreditAction } from "@/lib/credits.server";
 import { reportError } from "@/lib/errors/report";
 import type { JobState } from "@/lib/obs/jobs";
@@ -129,6 +129,16 @@ export interface RunDeps {
     | { ok: false; reason: string; cost: number; balance?: number }
   >;
   refund: (userId: string, amount: number, note?: string) => Promise<void>;
+  /**
+   * Atomically take the single refund for a charged key. False means another
+   * handler (the stuck-job sweeper) already refunded or released it. Optional
+   * so in-memory test deps can leave it out, which counts as "claimed".
+   */
+  claimRefund?: (
+    key: string,
+    nextState: "refunded" | "released",
+    jobId?: string,
+  ) => Promise<boolean>;
   chargeErrorMessage: (r: { reason: string; cost: number; balance?: number }) => string;
   sleep(ms: number): Promise<void>;
   /** How long a duplicate caller waits for the first attempt to finish. */
@@ -183,6 +193,7 @@ async function defaultDeps(): Promise<RunDeps> {
     },
     charge,
     refund,
+    claimRefund,
     chargeErrorMessage: (r) => chargeErrorMessage(r as never),
     sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     waitMs: 25_000,
@@ -344,7 +355,7 @@ export async function runGeneration<T extends object>(
         const encoded = JSON.stringify(result);
         if (encoded.length <= MAX_REPLAY_BYTES) replay = JSON.parse(encoded);
       } catch (e) {
-        /* Unserializable results simply are not replayed — recorded so a
+        /* Unserializable results simply are not replayed. This is recorded so a
            silently non-replayable job kind is discoverable. */
         reportError(e, {
           operation: "generation.encodeReplay",
@@ -368,26 +379,55 @@ export async function runGeneration<T extends object>(
       credits_remaining_today: remainingToday,
     };
   } catch (err) {
-    /* One refund, ever, for this key: the record is marked before the key is
-       released, so a retry starts a fresh, separately-charged attempt. */
+    /* One refund, ever, for this key. The refund is claimed atomically in the
+       database first: if the stuck-job sweeper already timed this job out and
+       refunded it, the claim fails and nothing is refunded here. */
+    let settledElsewhere = false;
     if (req.action && creditState === "charged") {
+      const next: CreditState = charged > 0 ? "refunded" : "released";
+      /* A caller that brings its own refund without a claim (in-memory test
+         deps) owns its ledger outright; everything else claims in the database. */
+      const takeRefund =
+        injected?.claimRefund ??
+        (injected?.refund ? async () => true : (deps.claimRefund ?? claimRefund));
+      let won = false;
+      let claimFailed = false;
       try {
-        await deps.refund(req.userId, charged, `${req.note ?? req.kind} failed [${jobId}]`);
-        creditState = charged > 0 ? "refunded" : "released";
-      } catch (refundErr) {
-        /* The single worst failure in the product: the user paid and the work
-           failed. It is never swallowed, never merged into the original error,
-           and it leaves the record in a state a human can find and settle. */
+        won = await takeRefund(key, next as "refunded" | "released", jobId);
+      } catch (claimErr) {
+        /* Could not tell whether the refund is ours: never guess with money.
+           Leave it for a human instead of risking a second refund. */
+        claimFailed = true;
         creditState = "disputed";
-        reportError(refundErr, {
-          operation: "generation.refund",
+        reportError(claimErr, {
+          operation: "generation.refundClaim",
           category: "credits",
           severity: "critical",
           code: "credit_refund_failed",
-          userMessage:
-            "Generation failed and the automatic credit refund didn't go through. Support can see this and will settle it.",
           context: { jobId, key, userId: req.userId, action: req.action, charged },
         });
+      }
+      if (won) {
+        try {
+          await deps.refund(req.userId, charged, `${req.note ?? req.kind} failed [${jobId}]`);
+          creditState = next;
+        } catch (refundErr) {
+          /* The single worst failure in the product: the user paid and the work
+             failed. It is never swallowed, never merged into the original error,
+             and it leaves the record in a state a human can find and settle. */
+          creditState = "disputed";
+          reportError(refundErr, {
+            operation: "generation.refund",
+            category: "credits",
+            severity: "critical",
+            code: "credit_refund_failed",
+            userMessage:
+              "Generation failed and the automatic credit refund didn't go through. Support can see this and will settle it.",
+            context: { jobId, key, userId: req.userId, action: req.action, charged },
+          });
+        }
+      } else if (!claimFailed) {
+        settledElsewhere = true;
       }
     }
     const message = err instanceof Error ? err.message : String(err);
@@ -395,11 +435,15 @@ export async function runGeneration<T extends object>(
       operation: `generation.${req.kind}`,
       category: "generation",
       severity: "high",
-      context: { jobId, key, action: req.action ?? null, creditState },
+      context: { jobId, key, action: req.action ?? null, creditState, settledElsewhere },
     });
-    await deps.saveRecord(key, { state: "failed", credit_state: creditState });
+    /* When the sweeper settled this job, the record is either gone, kept for a
+       disputed refund, or already belongs to a newer attempt: leave it alone. */
+    if (!settledElsewhere) {
+      await deps.saveRecord(key, { state: "failed", credit_state: creditState });
+    }
     await deps.setJobStage(jobId, "failed", message);
-    await deps.release(key);
+    if (!settledElsewhere) await deps.release(key);
     throw err;
   }
 }
@@ -416,7 +460,7 @@ export type ItemOutcome<T> =
  * results that already succeeded.
  *
  * `blocked` means the credit charge itself was refused (out of credits, daily
- * limit, plan) — the caller stops the batch. Anything else is a per-item
+ * limit, plan): the caller stops the batch. Anything else is a per-item
  * failure that leaves the rest of the batch running.
  */
 export async function runGenerationItem<T>(
