@@ -208,6 +208,61 @@ export type Database = {
         }
         Relationships: []
       }
+      brand_presets: {
+        Row: {
+          accent_color: string | null
+          company_name: string
+          contact_email: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          hide_realdesigns_branding: boolean
+          id: string
+          is_default: boolean
+          logo_url: string | null
+          name: string
+          primary_color: string
+          updated_at: string
+          user_id: string
+          website_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accent_color?: string | null
+          company_name: string
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          hide_realdesigns_branding?: boolean
+          id?: string
+          is_default?: boolean
+          logo_url?: string | null
+          name: string
+          primary_color?: string
+          updated_at?: string
+          user_id: string
+          website_url?: string | null
+        }
+        Update: {
+          accent_color?: string | null
+          company_name?: string
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          hide_realdesigns_branding?: boolean
+          id?: string
+          is_default?: boolean
+          logo_url?: string | null
+          name?: string
+          primary_color?: string
+          updated_at?: string
+          user_id?: string
+          website_url?: string | null
+        }
+        Relationships: []
+      }
       change_items: {
         Row: {
           action: string
@@ -1522,6 +1577,7 @@ export type Database = {
         Row: {
           accent: string
           archived: boolean
+          brand_preset_id: string | null
           client_email: string | null
           client_name: string | null
           cover_url: string | null
@@ -1546,6 +1602,7 @@ export type Database = {
         Insert: {
           accent?: string
           archived?: boolean
+          brand_preset_id?: string | null
           client_email?: string | null
           client_name?: string | null
           cover_url?: string | null
@@ -1569,6 +1626,7 @@ export type Database = {
         Update: {
           accent?: string
           archived?: boolean
+          brand_preset_id?: string | null
           client_email?: string | null
           client_name?: string | null
           cover_url?: string | null
@@ -1590,6 +1648,13 @@ export type Database = {
           view_count?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "presentation_packages_brand_preset_id_fkey"
+            columns: ["brand_preset_id"]
+            isOneToOne: false
+            referencedRelation: "brand_presets"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "presentation_packages_property_id_fkey"
             columns: ["property_id"]
@@ -1645,6 +1710,7 @@ export type Database = {
         Row: {
           brand_accent: string | null
           brand_name: string | null
+          brand_preset_id: string | null
           client_email: string | null
           client_name: string | null
           created_at: string
@@ -1666,6 +1732,7 @@ export type Database = {
         Insert: {
           brand_accent?: string | null
           brand_name?: string | null
+          brand_preset_id?: string | null
           client_email?: string | null
           client_name?: string | null
           created_at?: string
@@ -1686,6 +1753,7 @@ export type Database = {
         Update: {
           brand_accent?: string | null
           brand_name?: string | null
+          brand_preset_id?: string | null
           client_email?: string | null
           client_name?: string | null
           created_at?: string
@@ -1704,6 +1772,13 @@ export type Database = {
           view_count?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "presentations_brand_preset_id_fkey"
+            columns: ["brand_preset_id"]
+            isOneToOne: false
+            referencedRelation: "brand_presets"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "presentations_version_id_fkey"
             columns: ["version_id"]

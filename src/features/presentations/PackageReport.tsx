@@ -9,7 +9,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { RealDesignsLogoResponsive, REAL_DESIGNS_HOME } from "@/components/brand/RealDesignsLogo";
-import { resolveShareBranding } from "@/lib/share-branding";
+import type { ShareBranding } from "@/lib/share-branding";
+import {
+  ShareBrandFooter,
+  ShareBrandMark,
+  shareBrandVars,
+  shareBrandingFor,
+} from "./ShareBrand";
 import {
   approvalScopeMessage,
   buildItems,
@@ -29,14 +35,26 @@ import {
 import { commentOnPackage, decideOnPackage } from "@/lib/presentation-packages.functions";
 import "@/styles/rd-share-pkg.css";
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({
+  children,
+  branding,
+}: {
+  children: React.ReactNode;
+  /** Verified sender branding, when the link resolved far enough to know it. */
+  branding?: ShareBranding | undefined;
+}) {
+  const b = branding ?? shareBrandingFor(null, null);
   return (
-    <main className="sp-wrap">
+    <main className="sp-wrap" style={shareBrandVars(b, "sp")}>
       <header className="sp-head">
-        <RealDesignsLogoResponsive href={REAL_DESIGNS_HOME} />
+        {b.kind === "workspace" ? (
+          <ShareBrandMark branding={b} />
+        ) : (
+          <RealDesignsLogoResponsive href={REAL_DESIGNS_HOME} />
+        )}
       </header>
       <div className="sp-card sp-center">{children}</div>
-      <footer className="sp-foot">Shared securely through REAL DESIGNS. No account needed.</footer>
+      <ShareBrandFooter branding={b} className="sp-foot" />
     </main>
   );
 }
@@ -331,9 +349,12 @@ export function PackageReport({
       </>
     );
 
+  // Locked, expired and revoked links still carry the sender's verified brand.
+  const gateBranding = gate.error ? shareBrandingFor(gate.brand_preset ?? null, null) : undefined;
+
   if (gate.error === "code_required" || gate.error === "bad_code") {
     return (
-      <Shell>
+      <Shell branding={gateBranding}>
         <h1 className="sp-title">Enter Your Access Code</h1>
         <p className="sp-sub">
           {gate.error === "bad_code"
@@ -356,20 +377,22 @@ export function PackageReport({
     return (
       <>
         {banner}
-        <Shell>{gateMessage(gate.error)}</Shell>
+        <Shell branding={gateBranding}>{gateMessage(gate.error)}</Shell>
       </>
     );
 
   const pk = gate;
-  const accent = /^#[0-9a-f]{6}$/i.test(pk.accent || "") ? pk.accent : "#CC0000";
+  const legacyAccent = /^#[0-9a-f]{6}$/i.test(pk.accent || "") ? pk.accent : "#CC0000";
   const title = presentationTitle(pk.title);
   const prepared = preparedByLine(pk.settings);
   const settings = (pk.settings ?? {}) as Record<string, unknown>;
-  const branding = resolveShareBranding({
+  // A linked Brand Preset (white-label verified on the server) wins over the
+  // presentation's own legacy branding.
+  const branding = shareBrandingFor(pk.brand_preset ?? null, {
     name: typeof settings["brand_name"] === "string" ? (settings["brand_name"] as string) : null,
     logo_url: pk.logo_url ?? null,
     verified: settings["brand_verified"] === true,
-    accent,
+    accent: legacyAccent,
   });
   const version = presentationVersion(items);
   const shown = perms.mode === "slideshow" ? items.slice(cursor, cursor + 1) : items;
@@ -404,21 +427,10 @@ export function PackageReport({
   return (
     <>
       {banner}
-      <main className="sp-wrap" style={{ "--sp-accent": accent } as Record<string, string>}>
+      <main className="sp-wrap" style={shareBrandVars(branding, "sp")}>
         <header className="sp-head">
           {branding.kind === "workspace" ? (
-            <span className="sp-brand">
-              {branding.logoUrl ? (
-                <img
-                  src={branding.logoUrl}
-                  alt={branding.name ?? "Brand"}
-                  className="sp-brand-logo"
-                />
-              ) : (
-                <span className="sp-brand-name">{branding.name}</span>
-              )}
-              <span className="sp-via">Shared Through REAL DESIGNS</span>
-            </span>
+            <ShareBrandMark branding={branding} />
           ) : (
             <RealDesignsLogoResponsive href={REAL_DESIGNS_HOME} />
           )}
@@ -475,7 +487,7 @@ export function PackageReport({
                     className={
                       perms.mode === "slideshow" && i === cursor ? "sp-thumb on" : "sp-thumb"
                     }
-                    title={`${it.roomName} — ${it.title}`}
+                    title={`${it.roomName}: ${it.title}`}
                     onClick={() => {
                       if (perms.mode === "slideshow") setCursor(i);
                       else
@@ -625,9 +637,7 @@ export function PackageReport({
           </section>
         ) : null}
 
-        <footer className="sp-foot">
-          Shared securely through REAL DESIGNS. No account needed.
-        </footer>
+        <ShareBrandFooter branding={branding} className="sp-foot" />
       </main>
     </>
   );
@@ -637,7 +647,7 @@ function PreviewBanner() {
   return (
     <div className="sp-preview-bar" role="status">
       <span>
-        <b>Owner Preview</b> — this is exactly what your client sees. Nothing here is recorded.
+        <b>Owner Preview:</b> this is exactly what your client sees. Nothing here is recorded.
       </span>
       <a className="sp-btn sp-btn-sm" href="/app#v-present">
         Return To Presentations

@@ -39,6 +39,8 @@ export const pkgSaveSchema = z.object({
     .regex(/^#[0-9a-f]{6}$/i)
     .optional(),
   cover_url: z.string().trim().max(600).nullable().optional(),
+  /** Omit to leave the attached preset alone; null clears it. */
+  brand_preset_id: z.string().uuid().nullable().optional(),
   status: z.enum(["draft", "shared", "viewed", "approved", "changes"]).optional(),
   settings: z.record(z.string(), z.any()).optional(),
   sections: z.array(pkgSectionSchema).max(20).optional(),

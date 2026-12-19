@@ -113,7 +113,7 @@
   text-overflow: ellipsis;
 }
 .sp-thumb.on {
-  border-color: var(--sp-accent);
+  border-color: var(--sp-accent-2, var(--sp-accent));
   box-shadow: 0 0 0 2px rgba(204, 0, 0, 0.12);
 }
 
@@ -175,8 +175,8 @@
   cursor: pointer;
 }
 .sp-chip.on {
-  border-color: var(--sp-accent);
-  color: var(--sp-accent);
+  border-color: var(--sp-accent-2, var(--sp-accent));
+  color: var(--sp-accent-2, var(--sp-accent));
 }
 .sp-stage {
   position: relative;
@@ -302,7 +302,7 @@
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--sp-accent);
+  color: var(--sp-accent-2, var(--sp-accent));
   margin: 16px 0 10px;
 }
 .sp-label {

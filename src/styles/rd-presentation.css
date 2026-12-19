@@ -244,3 +244,114 @@
     padding-right: 0;
   }
 }
+
+/* ============ SHARED BRAND HEADER AND AGENCY CONTACT CARD ============
+   Used by both recipient pages (/pkg/$token and /p/$token). */
+.sb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.sb-logo {
+  height: 38px;
+  width: auto;
+  max-width: 170px;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 auto;
+}
+.sb-brand-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.sb-name {
+  font-weight: 700;
+  font-size: 1.02rem;
+  line-height: 1.2;
+  color: #111;
+  overflow-wrap: anywhere;
+}
+.sb-via {
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
+.sb-foot {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.sb-foot p {
+  margin: 0;
+}
+.sb-contact {
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 18px 20px;
+  border: 1px solid #e6e4e1;
+  border-top: 3px solid var(--sp-accent, var(--pp-accent, #cc0000));
+  border-radius: 12px;
+  background: #fff;
+  font-style: normal;
+  text-align: center;
+  color: #141414;
+}
+.sb-contact-co {
+  font-weight: 700;
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+.sb-contact-name {
+  font-size: 0.86rem;
+  color: #555;
+}
+.sb-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin-top: 4px;
+  font-size: 0.86rem;
+}
+.sb-contact-links a {
+  color: var(--sp-accent, var(--pp-accent, #cc0000));
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sb-contact-links a:hover {
+  text-decoration: underline;
+}
+.sb-powered {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
+@media (max-width: 640px) {
+  .sb-logo {
+    height: 32px;
+    max-width: 120px;
+  }
+  .sb-name {
+    font-size: 0.94rem;
+  }
+  .sb-contact {
+    padding: 16px 14px;
+  }
+  .sb-contact-links {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+}

@@ -8638,7 +8638,7 @@
 .pp-check {
   width: 16px;
   height: 16px;
-  accent-color: var(--pp-accent, #cc0000);
+  accent-color: var(--pp-accent-2, var(--pp-accent, #cc0000));
   cursor: pointer;
 }
 .pp-table tr.is-out td {
@@ -8687,8 +8687,8 @@
   color: var(--pp-accent, #cc0000);
 }
 .pp-note-btn.has-note {
-  border-color: var(--pp-accent, #cc0000);
-  color: var(--pp-accent, #cc0000);
+  border-color: var(--pp-accent-2, var(--pp-accent, #cc0000));
+  color: var(--pp-accent-2, var(--pp-accent, #cc0000));
   font-weight: 600;
 }
 .pp-note-row td {
@@ -8703,7 +8703,7 @@
   font-size: 0.8rem;
   color: #6b6b6b;
   font-style: italic;
-  border-left: 2px solid var(--pp-accent, #cc0000);
+  border-left: 2px solid var(--pp-accent-2, var(--pp-accent, #cc0000));
   padding: 2px 0 2px 10px;
   margin: 0 0 8px;
 }

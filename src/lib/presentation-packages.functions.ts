@@ -169,7 +169,13 @@ export const getOwnerPreviewPackage = createServerFn({ method: "POST" })
     );
     const dec = (d.data ?? [])[0] as any;
 
+    // The preview shows the same verified branding a recipient gets.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { sharedPresetFor } = await import("@/lib/brand-presets.server");
+    const brandPreset = await sharedPresetFor(supabaseAdmin, pkg.brand_preset_id, pkg.user_id);
+
     return {
+      brand_preset: brandPreset,
       package_id: pkg.id,
       title: pkg.title,
       property_label: pkg.property_label,
@@ -209,6 +215,12 @@ export const savePackage = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => pkgSaveSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    // A preset can only be attached by the person who owns it.
+    if (data.brand_preset_id) {
+      const { ownsPreset } = await import("@/lib/brand-presets.server");
+      if (!(await ownsPreset(supabase, userId, data.brand_preset_id)))
+        throw new Error("That Brand Preset Is Not Available On Your Account.");
+    }
     const meta = {
       user_id: userId,
       title: data.title,
@@ -221,6 +233,7 @@ export const savePackage = createServerFn({ method: "POST" })
       logo_url: data.logo_url ?? null,
       accent: data.accent ?? "#CC0000",
       cover_url: data.cover_url ?? null,
+      ...(data.brand_preset_id !== undefined ? { brand_preset_id: data.brand_preset_id } : {}),
       ...(data.status ? { status: data.status } : {}),
       ...(data.settings ? { settings: data.settings } : {}),
     };
@@ -360,7 +373,21 @@ export const getSharedPackage = createServerFn({ method: "POST" })
     } as never);
     if (error) throw new Error(error.message);
     const p = (payload ?? {}) as any;
-    if (p.error) return p as { error: string };
+    const {
+      sharedPresetForPackage,
+      sharedPresetForPackageToken,
+    } = await import("@/lib/brand-presets.server");
+    if (p.error) {
+      // A link that exists but is locked, expired or revoked still shows the
+      // sender's verified branding, so a white-label link never flashes ours.
+      return {
+        error: String(p.error),
+        brand_preset: await sharedPresetForPackageToken(supabaseAdmin, data.token),
+      };
+    }
+    // White-label is decided here from the owner's plan today, not from
+    // anything stored on the presentation or sent by the browser.
+    p.brand_preset = await sharedPresetForPackage(supabaseAdmin, p.package_id);
     const { signRoomPhoto } = await import("@/lib/presentations.server");
     const { isBudgetSectionKey, checkBudgetsAvailable } = await import("@/lib/budget.server");
     const budgetsAvailable = await checkBudgetsAvailable();

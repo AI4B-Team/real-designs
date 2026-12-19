@@ -105,6 +105,12 @@ export const createPresentation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => presentationCreateSchema.parse(input))
   .handler(async ({ data, context }) => {
+    // A preset can only be attached by the person who owns it.
+    if (data.brand_preset_id) {
+      const { ownsPreset } = await import("@/lib/brand-presets.server");
+      if (!(await ownsPreset(context.supabase, context.userId, data.brand_preset_id)))
+        throw new Error("That Brand Preset Is Not Available On Your Account.");
+    }
     const { data: row, error } = await context.supabase
       .from("presentations")
       .insert({
@@ -114,6 +120,7 @@ export const createPresentation = createServerFn({ method: "POST" })
         client_email: data.client_email || null,
         brand_name: data.brand_name || null,
         brand_accent: data.brand_accent || null,
+        brand_preset_id: data.brand_preset_id ?? null,
       })
       .select("id, token")
       .single();
@@ -176,8 +183,14 @@ export const getSharedPresentation = createServerFn({ method: "POST" })
     const { checkBudgetsAvailable } = await import("@/lib/budget.server");
     const budgetsAvailable = await checkBudgetsAvailable();
 
+    // White-label is decided here from the owner's plan today, not from
+    // anything stored on the link or sent by the browser.
+    const { sharedPresetForPresentationToken } = await import("@/lib/brand-presets.server");
+    const brandPreset = await sharedPresetForPresentationToken(client, data.token);
+
     const p = payload as any;
     return {
+      brand_preset: brandPreset,
       title: p.title as string,
       client_name: (p.client_name ?? null) as string | null,
       status: (p.status ?? "sent") as string,

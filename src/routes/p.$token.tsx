@@ -2,7 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import React, { useEffect, useState } from "react";
 
 import { RealDesignsLogoResponsive } from "@/components/brand/RealDesignsLogo";
-import { resolveShareBranding } from "@/lib/share-branding";
+import {
+  ShareBrandFooter,
+  ShareBrandMark,
+  shareBrandVars,
+  shareBrandingFor,
+  shareTitleSuffix,
+} from "@/features/presentations/ShareBrand";
 import { getSharedPresentation, respondToPresentation } from "@/lib/presentations.functions";
 import "@/styles/rd-site.css";
 
@@ -18,11 +24,13 @@ export const Route = createFileRoute("/p/$token")({
     }
   },
   head: ({ loaderData }) => {
+    // Under verified white-label the agency replaces REAL DESIGNS in the title.
+    const suffix = shareTitleSuffix(loaderData?.deck?.brand_preset ?? null);
     const title = loaderData?.deck
-      ? `${loaderData.deck.title} | REAL DESIGNS`
+      ? `${loaderData.deck.title} | ${suffix}`
       : "Design Package | REAL DESIGNS";
     const description = loaderData?.deck
-      ? `${loaderData.deck.room_name} at ${loaderData.deck.address} — before and after design views.`
+      ? `${loaderData.deck.room_name} at ${loaderData.deck.address}: before and after design views.`
       : "A private design package shared with you through REAL DESIGNS.";
     return {
       meta: [
@@ -76,7 +84,7 @@ function SharedPresentation() {
   const [pdfBusy, setPdfBusy] = useState(false);
 
   useEffect(() => {
-    if (deck) document.title = `${deck.title} | REAL DESIGNS`;
+    if (deck) document.title = `${deck.title} | ${shareTitleSuffix(deck.brand_preset)}`;
   }, [deck]);
 
   if (!deck)
@@ -122,17 +130,20 @@ function SharedPresentation() {
     }
   }
 
-  const accent = /^#[0-9a-f]{6}$/i.test(deck.brand_accent || "")
+  const legacyAccent = /^#[0-9a-f]{6}$/i.test(deck.brand_accent || "")
     ? (deck.brand_accent as string)
     : "#CC0000";
-  const brandName = (deck.brand_name || "").trim();
-  // A workspace name only appears when it was captured from a verified brand
-  // kit at creation time; otherwise the canonical REAL DESIGNS mark is shown.
-  const branding = resolveShareBranding({
-    name: brandName || null,
-    verified: !!brandName,
-    accent,
+  const legacyName = (deck.brand_name || "").trim();
+  // A linked Brand Preset (white-label verified on the server) wins. Without
+  // one, a workspace name only appears when it was captured from a verified
+  // brand kit at creation time; otherwise the REAL DESIGNS mark is shown.
+  const branding = shareBrandingFor(deck.brand_preset, {
+    name: legacyName || null,
+    verified: !!legacyName,
+    accent: legacyAccent,
   });
+  const accent = branding.accent;
+  const brandName = branding.kind === "workspace" ? (branding.name ?? "") : "";
 
   async function downloadCopy() {
     setPdfBusy(true);
@@ -203,14 +214,11 @@ function SharedPresentation() {
   }
 
   return (
-    <main className="pp-wrap" style={{ "--pp-accent": accent } as Record<string, string>}>
+    <main className="pp-wrap" style={shareBrandVars(branding, "pp")}>
       <header className="pp-head">
         <span className="pp-brand">
           {branding.kind === "workspace" ? (
-            <>
-              <span className="pp-brand-name">{branding.name}</span>
-              <span className="pp-via">Shared Through REAL DESIGNS</span>
-            </>
+            <ShareBrandMark branding={branding} />
           ) : (
             <RealDesignsLogoResponsive />
           )}
@@ -471,7 +479,7 @@ function SharedPresentation() {
         )}
       </section>
 
-      <footer className="pp-foot">Shared securely through REAL DESIGNS. No account needed.</footer>
+      <ShareBrandFooter branding={branding} className="pp-foot" />
 
       {!decided ? (
         <div className="pp-sticky">

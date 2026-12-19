@@ -1,4 +1,4 @@
-// REAL DESIGNS — Presentations. Property-centered client packages: build from
+// REAL DESIGNS: Presentations. Property-centered client packages: build from
 // existing designs, photos, videos and budgets, share a branded client link,
 // track activity and export a print-ready PDF.
 /* eslint-disable */
@@ -21,6 +21,8 @@ import {
   createPackageLink,
   revokePackageLink,
 } from "@/lib/presentation-packages.functions";
+import { listBrandPresets } from "@/lib/brand-presets.functions";
+import { BRAND_PRESETS_CHANGED_EVENT } from "@/lib/brand-presets";
 
 const paint = () => {
   try {
@@ -201,6 +203,36 @@ async function refresh() {
 
 /* ======================= SOURCES ======================= */
 
+/** Saved Brand Presets for the builder's picker. Cached until they change. */
+async function loadPresets(force) {
+  if (S.presets && !force) return S.presets;
+  try {
+    const res = await listBrandPresets();
+    S.presets = res.presets || [];
+  } catch (_) {
+    S.presets = S.presets || [];
+  }
+  return S.presets;
+}
+
+function defaultPresetId() {
+  const def = (S.presets || []).find((p) => p.is_default);
+  return def ? def.id : "";
+}
+
+function presetOptions(selected) {
+  const list = S.presets || [];
+  return (
+    `<option value="">None, Use The Colors Below</option>` +
+    list
+      .map(
+        (p) =>
+          `<option value="${esc(p.id)}"${selected === p.id ? " selected" : ""}>${esc(p.name)}${p.is_default ? " (Default)" : ""}${p.hide_realdesigns_branding ? " · White-Label" : ""}</option>`,
+      )
+      .join("")
+  );
+}
+
 async function loadSources() {
   if (S.sources) return S.sources;
   const [tree, estimates, media, videos] = await Promise.all([
@@ -295,6 +327,7 @@ function newDraft() {
     intro: "",
     accent: "#CC0000",
     logo_url: "",
+    brand_preset_id: "",
     settings: { allow_comments: true, allow_approve: true, allow_changes: true },
     sections: visibleSections().map((s, i) => ({ ...s, hidden: false, sort_order: i })),
     picked: {},
@@ -411,6 +444,15 @@ function step4() {
   const d = S.draft;
   const st = d.settings;
   return `<div class="pk-form">
+    <label class="pk-f"><span>Brand Preset</span>
+      <select id="pkPreset">${presetOptions(d.brand_preset_id || "")}</select></label>
+    <p class="pk-note pk-preset-note">${
+      d.brand_preset_id
+        ? "This preset supplies the logo, colors and contact card your client sees."
+        : (S.presets || []).length
+          ? "Pick a preset to show your company, colors and contact card."
+          : "No Brand Presets Yet. Create one under Brand Presets to show your company on client links."
+    }</p>
     <div class="pk-two">
       <label class="pk-f"><span>Accent Color</span><input id="pkAccent" type="color" value="${esc(d.accent)}"></label>
       <label class="pk-f"><span>Logo URL</span><input id="pkLogo" value="${esc(d.logo_url)}" placeholder="https://"></label>
@@ -484,6 +526,7 @@ function readStep() {
     });
   }
   if (S.step === 4) {
+    d.brand_preset_id = v("pkPreset") || "";
     d.accent = v("pkAccent") || "#CC0000";
     d.logo_url = v("pkLogo").trim();
     d.access_code = v("pkCode").trim();
@@ -498,9 +541,13 @@ async function openBuilder(id) {
   S.draft = newDraft();
   S.step = 1;
   renderBuilder();
-  await loadSources();
+  await Promise.all([loadSources(), loadPresets()]);
   // Sources can take a moment; keep anything typed into step one meanwhile.
-  if (!id) readStep();
+  if (!id) {
+    readStep();
+    // A new presentation starts on the workspace's default Brand Preset.
+    S.draft.brand_preset_id = defaultPresetId();
+  }
 
   if (id) {
     try {
@@ -515,6 +562,7 @@ async function openBuilder(id) {
       d.intro = p.package.intro || "";
       d.accent = p.package.accent || "#CC0000";
       d.logo_url = p.package.logo_url || "";
+      d.brand_preset_id = p.package.brand_preset_id || "";
       d.settings = Object.assign(
         { allow_comments: true, allow_approve: true, allow_changes: true },
         p.package.settings || {},
@@ -581,6 +629,7 @@ async function saveDraft() {
         intro: d.intro || null,
         logo_url: d.logo_url || null,
         accent: d.accent,
+        brand_preset_id: d.brand_preset_id || null,
         settings: d.settings,
         sections: d.sections
           .filter((s) => budgetsLive() || s.key !== "budget")
@@ -850,6 +899,7 @@ async function duplicatePresentation(id) {
         intro: p.package.intro,
         logo_url: p.package.logo_url,
         accent: p.package.accent || "#CC0000",
+        brand_preset_id: p.package.brand_preset_id || null,
         settings: p.package.settings || {},
         sections: (p.sections || []).map((s, i) => ({
           section_key: s.section_key,
@@ -902,6 +952,17 @@ export function mountPresent() {
     wired = true;
     document.addEventListener("click", onClick);
     document.addEventListener("change", onChange);
+    // Presets edited in the Brand Presets panel show up in the builder's picker.
+    window.addEventListener(BRAND_PRESETS_CHANGED_EVENT, () => {
+      loadPresets(true).then(() => {
+        const d = S.draft;
+        if (!d) return;
+        if (d.brand_preset_id && !(S.presets || []).some((p) => p.id === d.brand_preset_id))
+          d.brand_preset_id = "";
+        const sel = document.getElementById("pkPreset");
+        if (sel) sel.innerHTML = presetOptions(d.brand_preset_id || "");
+      });
+    });
     document.addEventListener("keydown", (e: any) => {
       if (e.key !== "Escape") return;
       const m = document.getElementById("pkModal");
@@ -928,6 +989,16 @@ async function onClick(e) {
   const row = e.target.closest(".pk-row");
   const id = t.getAttribute("data-id") || (row ? row.getAttribute("data-id") : null);
   const a = t.getAttribute("data-pk");
+
+  if (a === "brand-presets") {
+    const panel = document.getElementById("brandPresetsPresent");
+    if (panel) {
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      const btn = panel.querySelector("button");
+      if (btn) btn.focus({ preventScroll: true });
+    }
+    return;
+  }
 
   if (
     !S.draft &&

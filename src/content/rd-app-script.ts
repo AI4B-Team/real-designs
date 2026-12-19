@@ -318,6 +318,8 @@ import {
   listShareableVersions,
 } from "@/lib/presentations.functions";
 import { mountPresentationList } from "@/features/presentations/mount";
+import { mountBrandPresets } from "@/features/presentations/brand-presets-mount";
+import { listBrandPresets } from "@/lib/brand-presets.functions";
 import {
   presentationHistoryWhen,
   presentationLink,
@@ -9754,6 +9756,7 @@ ${picks
           '<div class="field"><label>Title</label><input id="plTitle" type="text" placeholder="Kitchen Design Review"></div>' +
           '<div class="field"><label>Client Name (Optional)</label><input id="plName" type="text" placeholder="Keisha C."></div>' +
           '<div class="field"><label>Client Email (Optional)</label><input id="plMail" type="email" placeholder="client@email.com"></div>' +
+          '<div class="field"><label>Brand Preset</label><select id="plPreset"><option value="">None, Use Workspace Branding</option></select></div>' +
           '<p class="pl-brand" id="plBrand"></p>' +
           '<div id="plErr" style="display:none;font-size:.78rem;color:var(--red);margin-bottom:8px"></div>' +
           '<div id="plOut" style="display:none;margin-bottom:10px"><div class="pl-out"><b>Approval Link Created</b>' +
@@ -9815,6 +9818,7 @@ ${picks
                 client_email: (m.querySelector("#plMail").value || "").trim() || undefined,
                 brand_name: brand.kind === "workspace" ? brand.name : undefined,
                 brand_accent: brand.accent,
+                brand_preset_id: (m.querySelector("#plPreset") || {}).value || null,
               },
             });
             PL_STATE = { phase: "created", url: presentationLink(res.token), token: res.token };
@@ -9870,6 +9874,7 @@ ${picks
       renderPlState();
       renderPlPreview();
       lucide.createIcons();
+      fillPresetPicker();
       (async () => {
         let versions = [];
         try {
@@ -9916,6 +9921,41 @@ ${picks
 
     const newLinkBtn = document.getElementById("newLinkBtn");
     if (newLinkBtn) newLinkBtn.addEventListener("click", presModal);
+
+    /* Brand Preset picker in the quick approval modal. A new link starts on
+       the default preset; the server re-checks ownership when it is attached. */
+    async function fillPresetPicker() {
+      const sel = document.querySelector("#presModal #plPreset");
+      if (!sel) return;
+      try {
+        const res = await listBrandPresets();
+        const def = (res.presets || []).find((p) => p.is_default);
+        sel.innerHTML =
+          '<option value="">None, Use Workspace Branding</option>' +
+          (res.presets || [])
+            .map(
+              (p) =>
+                `<option value="${p.id}"${def && def.id === p.id ? " selected" : ""}>${esc(p.name)}${p.is_default ? " (Default)" : ""}</option>`,
+            )
+            .join("");
+      } catch (_) {}
+    }
+
+    /* Brand Presets manager: one React root in Presentations and one in
+       Account Brand. They keep each other in sync through a window event. */
+    ["brandPresetsPresent", "brandPresetsAccount"].forEach((hostId) => {
+      const host = document.getElementById(hostId);
+      if (!host) return;
+      let mounted = null;
+      try {
+        mounted = mountBrandPresets(host);
+      } catch (_) {}
+      cleanups.push(() => {
+        try {
+          if (mounted) mounted.destroy();
+        } catch (_) {}
+      });
+    });
 
     /* The client-link list is a React feature module. It owns the whole
        #linkList region; this runtime only supplies data access and the

@@ -25,6 +25,7 @@ export const presentationCreateSchema = z.object({
     .trim()
     .regex(/^#[0-9a-f]{6}$/i)
     .optional(),
+  brand_preset_id: z.string().uuid().nullable().optional(),
 });
 
 export const presentationIdSchema = z.object({ id: z.string().uuid() });

@@ -76,3 +76,59 @@ describe("PackageReport", () => {
     );
   });
 });
+
+describe("brand preset on the recipient view", () => {
+  const preset = {
+    company_name: "Harbor Homes",
+    logo_url: "https://agency.test/logo.png",
+    primary_color: "#1a2b3c",
+    accent_color: "#ffaa00",
+    contact_name: "Dana Reyes",
+    contact_email: "dana@agency.test",
+    contact_phone: "813-555-0142",
+    website_url: "https://agency.test/",
+    white_label: false,
+  };
+
+  it("shows the agency header, colors and contact card with the powered-by line", async () => {
+    const text = await draw(<PackageReport token="abc" pack={{ ...pack, brand_preset: preset }} />);
+    expect(text).toContain("Harbor Homes");
+    expect(text).toContain("Powered by REAL DESIGNS");
+    const wrap = host!.querySelector(".sp-wrap") as HTMLElement;
+    expect(wrap.style.getPropertyValue("--sp-accent")).toBe("#1a2b3c");
+    expect(wrap.style.getPropertyValue("--sp-accent-2")).toBe("#ffaa00");
+    expect(host!.querySelector(".sb-logo")?.getAttribute("src")).toBe("https://agency.test/logo.png");
+    expect(host!.querySelector('a[href="mailto:dana@agency.test"]')).not.toBeNull();
+    expect(host!.querySelector('a[href="tel:8135550142"]')).not.toBeNull();
+    const site = host!.querySelector('a[href="https://agency.test/"]');
+    expect(site?.getAttribute("rel")).toContain("noopener");
+  });
+
+  it("removes every REAL DESIGNS mark under verified white-label", async () => {
+    const text = await draw(
+      <PackageReport token="abc" pack={{ ...pack, brand_preset: { ...preset, white_label: true } }} />,
+    );
+    expect(text).toContain("Harbor Homes");
+    expect(text).toContain("dana@agency.test");
+    expect(text.toLowerCase()).not.toContain("real designs");
+    expect(text.toLowerCase()).not.toContain("powered by");
+  });
+
+  it("keeps the agency brand on a locked link", async () => {
+    const text = await draw(
+      <PackageReport
+        token="abc"
+        pack={{ error: "code_required", brand_preset: { ...preset, white_label: true } }}
+      />,
+    );
+    expect(text).toContain("Harbor Homes");
+    expect(text.toLowerCase()).not.toContain("real designs");
+  });
+
+  it("keeps the official branding when no preset is linked", async () => {
+    const text = await draw(<PackageReport token="abc" pack={pack} />);
+    expect(text).toContain("Shared securely through REAL DESIGNS");
+    expect(text).not.toContain("Powered by REAL DESIGNS");
+  });
+});
+
