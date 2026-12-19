@@ -188,7 +188,7 @@ export const ORDER_BUMP_OFFER: AddonOffer = {
   bullets: [
     "+100 non-expiring bonus credits added immediately",
     "4K ultra-sharp commercial export unlocked on all renders",
-    "Normally $49 — available only during checkout",
+    "Normally $49, available only during checkout",
   ],
 };
 

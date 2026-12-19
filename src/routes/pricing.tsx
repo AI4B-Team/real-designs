@@ -15,7 +15,7 @@ import { absoluteUrl } from "@/lib/site";
 import "@/styles/rd-site.css";
 import "@/styles/rd-checkout.css";
 
-const TITLE = "Pricing & Credit Bundles — REAL DESIGNS";
+const TITLE = "Pricing & Credit Bundles | REAL DESIGNS";
 const DESC =
   "Start free with 5 designs a day. Simple plans and one-time credit bundles for homeowners, real estate agents, investors and staging teams.";
 
@@ -179,7 +179,7 @@ const FAQ: [string, string][] = [
   ],
   [
     "Can I Buy Credits Without Subscribing?",
-    "Yes. Pick any One-Time Credit Bundle below — credits never expire and unlock instantly after checkout.",
+    "Yes. Pick any One-Time Credit Bundle below. Credits never expire and unlock instantly after checkout.",
   ],
   [
     "Can I Switch Or Cancel Anytime?",
@@ -325,7 +325,7 @@ function PricingPage() {
                   data-testid={`buy-${b.sku}`}
                 >
                   <Sparkles size={15} />
-                  Buy {b.credits.toLocaleString()} Credits &mdash; {formatUsd(b.priceCents)}
+                  Buy {b.credits.toLocaleString()} Credits: {formatUsd(b.priceCents)}
                 </button>
               </div>
             ))}

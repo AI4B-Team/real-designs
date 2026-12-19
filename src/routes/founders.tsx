@@ -7,7 +7,7 @@ import { FOUNDERS_FAQ as FAQ } from "@/content/founders-faq";
 import { absoluteUrl } from "@/lib/site";
 import "@/styles/rd-site.css";
 
-const TITLE = "Founding Member Pricing — First 500 Accounts | REAL DESIGNS";
+const TITLE = "Founding Member Pricing: First 500 Accounts | REAL DESIGNS";
 const DESC =
   "The first 500 REAL DESIGNS accounts lock launch pricing for life and get the Renovation Planning Pack included. See the offer, the terms and the live remaining count.";
 
