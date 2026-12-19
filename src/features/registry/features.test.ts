@@ -39,7 +39,9 @@ describe("feature registry shape", () => {
   });
 
   it("keeps suppressed features off the server too", () => {
-    expect(featureServerEnabled("budget")).toBe(false);
+    expect(featureServerEnabled("budget")).toBe(true);
+    expect(featureServerEnabled("contractor_scope")).toBe(false);
+    expect(featureServerEnabled("checkout")).toBe(false);
     expect(featureServerEnabled("api_white_label")).toBe(false);
     expect(featureServerEnabled("media")).toBe(true);
   });
@@ -48,7 +50,7 @@ describe("feature registry shape", () => {
 describe("suppressed features", () => {
   it("is never visible or available in any context", () => {
     for (const ctx of ALL) {
-      for (const id of ["budget", "checkout", "api_white_label", "contractor_scope"] as const) {
+      for (const id of ["checkout", "api_white_label", "contractor_scope"] as const) {
         const v = evaluateFeature(id, ctx);
         expect(v.available).toBe(false);
         expect(v.visibleInNav).toBe(false);
@@ -56,26 +58,47 @@ describe("suppressed features", () => {
     }
   });
 
-  it("keeps Budget out of expanded and collapsed navigation identically", () => {
+  it("never gives a suppressed feature a navigation destination", () => {
     for (const ctx of ALL) {
+      const features = navigationFor(ctx).flatMap((s) => s.items.map((i) => i.feature));
+      for (const id of ["checkout", "api_white_label", "contractor_scope"]) {
+        expect(features).not.toContain(id);
+      }
+    }
+  });
+
+  it("explains itself honestly", () => {
+    expect(unavailableReason("contractor_scope")).toMatch(/Contractor Scope/);
+    expect(unavailableReason("checkout")).toMatch(/Checkout/);
+  });
+});
+
+describe("Project Budget", () => {
+  it("is an active feature that owns the scope view", () => {
+    expect(FEATURE_BY_ID.budget).toMatchObject({
+      name: "Project Budget",
+      state: "active",
+      view: "scope",
+      nav: true,
+      server: true,
+      badge: null,
+    });
+  });
+
+  it("is available to every signed-in plan and listed in both rails identically", () => {
+    for (const ctx of ALL.filter((c) => c.signedIn)) {
+      expect(evaluateFeature("budget", ctx)).toMatchObject({ available: true, visibleInNav: true });
       const views = navigationViews(ctx);
-      expect(views).not.toContain("scope");
+      expect(views).toContain("scope");
       /* One registry drives both rails, so the two lists cannot diverge. */
       expect(navigationViews(ctx)).toEqual(views);
     }
   });
 
-  it("redirects a direct route instead of showing partial UI", () => {
+  it("opens from a direct link instead of redirecting", () => {
     for (const ctx of ALL) {
-      const r = resolveDirectRoute("scope", ctx);
-      expect(r.action).toBe("redirect");
-      expect(r.to).toBe("dash");
-      expect(r.reason).toBeTruthy();
+      expect(resolveDirectRoute("scope", ctx).action).toBe("open");
     }
-  });
-
-  it("explains itself honestly", () => {
-    expect(unavailableReason("budget")).toMatch(/Budget/);
   });
 });
 
@@ -162,7 +185,8 @@ describe("intentional consolidations stay consolidated", () => {
 
 describe("legacy shell adapter agrees with the registry", () => {
   it("hides deferred surfaces and keeps live ones", () => {
-    expect(isFeatureVisible("budget")).toBe(false);
+    expect(isFeatureVisible("budget")).toBe(true);
+    expect(isFeatureVisible("contractor_scope")).toBe(false);
     expect(isFeatureVisible("checkout")).toBe(false);
     expect(isFeatureVisible("api_white_label")).toBe(false);
     expect(featureState("products")).toBe("live");

@@ -68,8 +68,7 @@ const DESTINATIONS: NavSection[] = [
   {
     title: "Plan",
     items: [
-      /* Budget is suppressed in the feature registry, so it has no entry here
-         and none is filtered in later. */
+      { feature: "budget", view: "scope", label: "Project Budget", icon: "calculator" },
       { feature: "products", view: "products", label: "Products", icon: "shopping-bag" },
       { feature: "reports", view: "reports", label: "Reports", icon: "bar-chart-3" },
     ],

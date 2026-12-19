@@ -6,10 +6,13 @@ import { NAV_GROUPS, SEARCH_SCOPES } from "./nav-items";
 const views = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.view));
 
 describe("app shell navigation policy", () => {
-  it("never advertises Budget in the sidebar", () => {
-    expect(featureState("budget")).toBe("hidden");
-    expect(views).not.toContain("scope");
-    expect(NAV_GROUPS.flatMap((g) => g.items).some((i) => /budget/i.test(i.label))).toBe(false);
+  it("lists Project Budget once, under Plan, with a calculator icon", () => {
+    expect(featureState("budget")).not.toBe("hidden");
+    expect(views.filter((v) => v === "scope")).toHaveLength(1);
+    const plan = NAV_GROUPS.find((g) => g.title === "Plan");
+    const item = plan?.items.find((i) => i.view === "scope");
+    expect(item).toMatchObject({ feature: "budget", label: "Project Budget", icon: "calculator" });
+    expect(item?.badge ?? null).toBeNull();
   });
 
   it("never offers a Budget search scope", () => {
@@ -17,13 +20,14 @@ describe("app shell navigation policy", () => {
   });
 
   it("keeps every shipped destination in the sidebar regardless of workspace data", () => {
-    for (const view of ["dash", "studio", "explore", "props", "designs", "media", "listings", "products", "reports", "present"]) {
+    for (const view of ["dash", "studio", "explore", "props", "designs", "media", "listings", "scope", "products", "reports", "present"]) {
       expect(views).toContain(view);
     }
   });
 
   it("hides deferred surfaces and keeps live ones", () => {
-    expect(isFeatureVisible("budget")).toBe(false);
+    expect(isFeatureVisible("budget")).toBe(true);
+    expect(isFeatureVisible("contractor_scope")).toBe(false);
     expect(isFeatureVisible("api_white_label")).toBe(false);
     expect(isFeatureVisible("checkout")).toBe(false);
     expect(isFeatureVisible("products")).toBe(true);

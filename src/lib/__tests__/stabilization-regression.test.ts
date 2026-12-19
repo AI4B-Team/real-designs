@@ -731,7 +731,7 @@ describe("regression: feature suppression", () => {
   const loading = featureContext({ signedIn: true, planStatus: "loading" });
 
   it("suppressed features are unavailable, hidden from nav and refused by the server", () => {
-    for (const id of ["budget", "checkout", "api_white_label"] as const) {
+    for (const id of ["contractor_scope", "checkout", "api_white_label"] as const) {
       const v = evaluateFeature(id, ready);
       expect(v.available, id).toBe(false);
       expect(v.visibleInNav, id).toBe(false);
@@ -739,18 +739,18 @@ describe("regression: feature suppression", () => {
     }
   });
 
-  it("a direct route to the suppressed Budget view redirects with no partial UI", () => {
+  it("a direct route to Project Budget opens the tracker, on the server too", () => {
     const verdict = resolveDirectRoute("scope", ready);
     expect(verdict.feature).toBe("budget");
-    expect(verdict.action).toBe("redirect");
-    expect(verdict.to).toBe("dash");
+    expect(verdict.action).toBe("open");
+    expect(featureServerEnabled("budget")).toBe(true);
   });
 
   it("markup for suppressed features is stripped before it reaches the DOM", () => {
     const html = gateFeatureMarkup(
-      `<div id="v-scope"><span id="kpiBudget">secret</span></div><div id="v-dash">ok</div>`,
+      `<div id="v-scope"><span id="kpiBudget">secret</span><div id="projectBudgetRoot"></div></div><div id="v-dash">ok</div>`,
     );
-    expect(html).not.toContain("v-scope");
+    expect(html).toContain("projectBudgetRoot");
     expect(html).not.toContain("kpiBudget");
     expect(html).toContain("v-dash");
   });

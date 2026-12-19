@@ -67,7 +67,9 @@ export const FEATURES: FeatureDef[] = [
     name: "Budget",
     inBeta: false,
     offMode: "coming_soon",
-    view: "scope",
+    /* No `view`: this is the priced budget. The #v-scope view now belongs to
+       the Project Budget tracker, which holds only amounts the owner enters
+       and ships to everyone, so it must stay in the sidebar. */
     reason: "Budgets are not priced for your market yet, so we do not show numbers.",
   },
   {

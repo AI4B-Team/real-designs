@@ -10,8 +10,9 @@
   padding: 0 20px;
 }
 
+/* Side padding matches .dir-wrap so the intro lines up with the card grid. */
 .rd-dir .dir-intro {
-  padding: 64px 0 26px;
+  padding: 64px 20px 26px;
 }
 .rd-dir .dir-intro .eyebrow {
   display: inline-block;
@@ -34,7 +35,8 @@
   font-size: 1rem;
   line-height: 1.6;
   color: var(--mute, #5a5a5e);
-  max-width: 62ch;
+  max-width: 100%;
+  text-wrap: pretty;
 }
 .rd-dir .dir-intro .dir-cta {
   display: flex;
@@ -426,7 +428,7 @@
     gap: 16px;
   }
   .rd-dir .dir-intro {
-    padding: 40px 0 20px;
+    padding: 40px 20px 20px;
   }
   .rd-dir .dir-intro h1 {
     white-space: normal;

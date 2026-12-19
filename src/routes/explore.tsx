@@ -136,10 +136,8 @@ function ExplorePage() {
           <span className="eyebrow">Design Style Library</span>
           <h1>Find The Style That Feels Like You.</h1>
           <p>
-            Explore curated directions for interiors, exteriors and landscapes.
-            <br />
-            Start with one you love, then customize the materials and colors around your actual
-            space.
+            Explore curated directions for interiors, exteriors and landscapes. Start with one you
+            love, then customize the materials and colors around your actual space.
           </p>
           <div className="dir-cta">
             <UploadSpaceLink className="btn btn-primary">

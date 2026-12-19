@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { gateFeatureMarkup, removeElement } from "./feature-markup-gate";
+import { gateFeatureMarkup, hiddenMarkers, removeElement } from "./feature-markup-gate";
 import { overlaysHtml, viewsHtml } from "./rd-app-html";
 
 describe("removeElement", () => {
@@ -15,7 +15,7 @@ describe("removeElement", () => {
   });
 
   it("removes every occurrence of a marker", () => {
-    const html = '<a data-goto="scope">1</a><a data-goto="scope">2</a><a>3</a>';
+    const html = '<a data-tool="Budget">1</a><a data-tool="Budget">2</a><a>3</a>';
     expect(gateFeatureMarkup(html)).toBe("<a>3</a>");
   });
 });
@@ -24,14 +24,28 @@ describe("gated app markup", () => {
   const views = gateFeatureMarkup(viewsHtml);
   const overlays = gateFeatureMarkup(overlaysHtml);
 
-  it("never ships Budget markup to the DOM", () => {
+  it("ships the Project Budget view as a clean mount host", () => {
+    expect(hiddenMarkers()).not.toContain('id="v-scope"');
+    expect(views).toContain('id="v-scope"');
+    expect(views).toContain('id="projectBudgetRoot"');
+    const start = views.indexOf('id="v-scope"');
+    const view = views.slice(start, views.indexOf("<!-- ====", start));
+    for (const legacy of ["scopeGrid", "scopeCtl", "scBrief", "scSend", "bandList"]) {
+      expect(view).not.toContain(legacy);
+    }
+  });
+
+  it("never ships priced estimate markup while Contractor Scope is suppressed", () => {
     for (const marker of [
       'id="kpiBudget"',
       'id="budgetVsEstimateCard"',
       'id="toolrowBudget"',
-      'id="v-scope"',
-      'data-goto="scope"',
-      'data-v="scope"',
+      'id="studioBuildBudget"',
+      'id="dfMarketField"',
+      'id="dfBandField"',
+      'data-tool="Budget"',
+      "Build Budget",
+      "Budget Versus Estimate",
     ]) {
       expect(views + overlays).not.toContain(marker);
     }

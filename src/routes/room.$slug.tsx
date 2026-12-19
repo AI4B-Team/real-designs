@@ -292,7 +292,6 @@ function ShopRoomPage() {
       <section className="alt" id="shop">
         <div className="wrap">
           <div className="sec-head">
-            <span className="eyebrow">The Pieces</span>
             <h2>Shop Every Piece In This Room</h2>
             {total > 0 ? <p className="lede">Listed pieces total {money(total)}.</p> : null}
           </div>

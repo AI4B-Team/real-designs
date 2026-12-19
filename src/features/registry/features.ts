@@ -133,17 +133,10 @@ export const FEATURES: FeatureDefinition[] = [
   def({ id: "presentations", name: "Presentations", state: "active", view: "present" }),
   def({ id: "account", name: "Account", state: "active", nav: false, view: "account" }),
 
-  /* Suppressed on purpose. Budget stays out of the shell until verified local
-     cost data exists, because we will not show an invented number. */
-  def({
-    id: "budget",
-    name: "Budget",
-    state: "suppressed",
-    view: "scope",
-    redirectTo: "dash",
-    comingSoon: "waitlist",
-    reason: "Budgets turn on once verified local cost data is licensed for your market.",
-  }),
+  /* Project Budget is a tracker for amounts the owner enters. It never shows a
+     number we produced; priced scopes stay suppressed below until verified
+     local cost data exists. */
+  def({ id: "budget", name: "Project Budget", state: "active", view: "scope", nav: true, server: true }),
   def({
     id: "contractor_scope",
     name: "Contractor Scope",

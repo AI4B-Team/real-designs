@@ -36,7 +36,17 @@
   }
 }
 .rd-site .sr-head {
-  max-width: 820px;
+  max-width: 100%;
+}
+/* Sub-descriptions run the full width of their container, never a narrow column. */
+.rd-site.sr-page .sr-head .lede,
+.rd-site.sr-page .sec-head .lede {
+  max-width: 100%;
+}
+/* The shop heading stands alone, so it gets even space above and below. */
+.rd-site.sr-page #shop .sec-head {
+  padding-top: 28px;
+  margin-bottom: 40px;
 }
 .rd-site .sr-meta {
   display: flex;
@@ -298,7 +308,7 @@
   font-size: 0.85rem;
   color: var(--mute);
   line-height: 1.6;
-  max-width: 820px;
+  max-width: 100%;
 }
 .rd-site .sr-note a {
   text-decoration: underline;

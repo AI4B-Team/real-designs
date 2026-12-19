@@ -1788,6 +1788,66 @@ export type Database = {
           },
         ]
       }
+      project_budget_items: {
+        Row: {
+          actual_cents: number | null
+          category: string
+          created_at: string
+          estimated_cents: number
+          id: string
+          item_name: string
+          notes: string | null
+          property_id: string
+          room_name: string
+          sort_order: number
+          status: string
+          updated_at: string
+          user_id: string
+          vendor: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actual_cents?: number | null
+          category?: string
+          created_at?: string
+          estimated_cents?: number
+          id?: string
+          item_name: string
+          notes?: string | null
+          property_id: string
+          room_name?: string
+          sort_order?: number
+          status?: string
+          updated_at?: string
+          user_id: string
+          vendor?: string | null
+        }
+        Update: {
+          actual_cents?: number | null
+          category?: string
+          created_at?: string
+          estimated_cents?: number
+          id?: string
+          item_name?: string
+          notes?: string | null
+          property_id?: string
+          room_name?: string
+          sort_order?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+          vendor?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_budget_items_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_drafts: {
         Row: {
           assets: NonNullable<Json>

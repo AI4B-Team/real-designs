@@ -310,22 +310,25 @@ describe("characterization: public presentation access", () => {
 
 /* 16. Suppressed-feature visibility ---------------------------------------- */
 describe("characterization: suppressed features", () => {
-  it("keeps Budget, checkout and white-label out of the shell", () => {
-    expect(featureState("budget")).toBe("hidden");
-    expect(isFeatureVisible("budget")).toBe(false);
+  it("keeps priced scope, checkout and white-label out of the shell", () => {
+    expect(featureState("contractor_scope")).toBe("hidden");
+    expect(isFeatureVisible("contractor_scope")).toBe(false);
     expect(isFeatureVisible("checkout")).toBe(false);
     expect(isFeatureVisible("api_white_label")).toBe(false);
   });
 
   it("keeps the shipped surfaces visible", () => {
-    for (const key of ["batch", "products", "reports", "presentations", "media", "explore"] as const)
+    for (const key of ["budget", "batch", "products", "reports", "presentations", "media", "explore"] as const)
       expect(isFeatureVisible(key)).toBe(true);
   });
 
   it("removes suppressed markup before it can reach the DOM", () => {
-    const html = '<div id="app"><section id="v-scope">Budget</section><main id="keep"></main></div>';
+    const html =
+      '<div id="app"><section id="v-scope"><div id="projectBudgetRoot"></div></section>' +
+      '<div id="budgetVsEstimateCard">Priced</div><main id="keep"></main></div>';
     const out = gateFeatureMarkup(html);
-    expect(out).not.toContain('id="v-scope"');
+    expect(out).not.toContain('id="budgetVsEstimateCard"');
+    expect(out).toContain('id="projectBudgetRoot"');
     expect(out).toContain('id="keep"');
   });
 });

@@ -319,6 +319,7 @@ import {
 } from "@/lib/presentations.functions";
 import { mountPresentationList } from "@/features/presentations/mount";
 import { mountBrandPresets } from "@/features/presentations/brand-presets-mount";
+import { mountProjectBudget } from "@/features/budget/mount";
 import { listBrandPresets } from "@/lib/brand-presets.functions";
 import {
   presentationHistoryWhen,
@@ -601,7 +602,7 @@ export function initApp(): () => void {
       ],
       designs: ["Designs", "Saved versions across your properties"],
       listings: ["Listing Batch", "Stage a whole property in one direction"],
-      scope: ["Budget", "Planning estimates from approved designs"],
+      scope: ["Project Budget", "Estimated and actual costs by property"],
       products: ["Products", "Shop the design, three price tiers per item"],
       present: ["Presentations", "Client ready packages and approval links"],
       reports: ["Reports", "Portfolio rollup and credit spend"],
@@ -2440,6 +2441,9 @@ export function initApp(): () => void {
     async function paintBudgetGate() {
       const view = document.getElementById("v-scope");
       if (!view) return;
+      /* The Project Budget tracker owns this view; the coming soon block only
+         ever belonged to the priced estimate that used to live here. */
+      if (document.getElementById("projectBudgetRoot")) return;
       const grid = document.getElementById("scopeGrid");
       let host = document.getElementById("budgetSoon");
       if (!host) {
@@ -2463,8 +2467,8 @@ export function initApp(): () => void {
         progressiveNav();
       } catch (_) {}
     }
-    /* Budget has no sidebar entry to gate: the registry keeps it out of the
-   navigation model entirely, and go() redirects any stale #v-scope link. */
+    /* Project Budget is listed by the navigation registry and needs no gating
+   here. The priced estimate surfaces below stay off until budgets are live. */
 
 
 
@@ -9956,6 +9960,20 @@ ${picks
         } catch (_) {}
       });
     });
+
+    /* Project Budget: one React root that owns the whole #v-scope view. */
+    const projectBudgetHost = document.getElementById("projectBudgetRoot");
+    if (projectBudgetHost) {
+      let mountedBudget = null;
+      try {
+        mountedBudget = mountProjectBudget(projectBudgetHost);
+      } catch (_) {}
+      cleanups.push(() => {
+        try {
+          if (mountedBudget) mountedBudget.destroy();
+        } catch (_) {}
+      });
+    }
 
     /* The client-link list is a React feature module. It owns the whole
        #linkList region; this runtime only supplies data access and the

@@ -3,24 +3,29 @@
  *
  * A hidden feature is not "hidden": its markup never enters the document at
  * all. Everything that used to run after mount — nav gating, `hidden = true`,
- * "Coming Soon" relabelling — depended on initialization succeeding, so any
- * unrelated startup failure brought Budget straight back. This module cuts the
+ * "Coming Soon" relabelling, depended on initialization succeeding, so any
+ * unrelated startup failure brought a held-back feature straight back. This module cuts the
  * markup out of the HTML string before it is ever handed to the DOM, so the
- * only way Budget can reappear is by flipping the feature registry.
+ * only way a held-back feature can appear is by flipping the feature registry.
  */
 import { isFeatureVisible } from "@/features/app-shell/feature-availability";
 
 /** Substrings that identify a start tag whose whole element must go. */
-const BUDGET_MARKERS = [
+const BUDGET_MARKERS = ['id="v-scope"', 'data-goto="scope"', 'data-v="scope"'];
+
+/**
+ * Legacy priced-estimate surfaces. They belong to Contractor Scope, which
+ * stays suppressed until verified cost data exists, so they are cut even
+ * while the Project Budget tracker is active.
+ */
+const PRICED_ESTIMATE_MARKERS = [
   'id="kpiBudget"',
   'id="budgetVsEstimateCard"',
   'id="toolrowBudget"',
-  'id="v-scope"',
+  'id="studioBuildBudget"',
   'id="dfMarketField"',
   'id="dfBandField"',
   'id="budgetSoon"',
-  'data-goto="scope"',
-  'data-v="scope"',
   'data-tool="Budget"',
 ];
 
@@ -94,6 +99,7 @@ export function removeElement(html: string, marker: string): string {
 /** Markers whose elements must not be rendered, given the feature registry. */
 export function hiddenMarkers(): string[] {
   const markers = isFeatureVisible("budget") ? [] : [...BUDGET_MARKERS];
+  if (!isFeatureVisible("contractor_scope")) markers.push(...PRICED_ESTIMATE_MARKERS);
   if (!isFeatureVisible("api_white_label")) markers.push(...API_WHITE_LABEL_MARKERS);
   return markers;
 }

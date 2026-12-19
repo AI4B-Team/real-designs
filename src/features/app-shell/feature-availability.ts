@@ -23,6 +23,7 @@ export type FeatureState =
 /** Legacy shell keys, mapped onto canonical feature ids. */
 const ALIAS: Record<string, FeatureId> = {
   budget: "budget",
+  contractor_scope: "contractor_scope",
   batch: "batch",
   products: "products",
   reports: "reports",

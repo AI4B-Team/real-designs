@@ -33,6 +33,7 @@
 }
 .rd-site.wb-page .lede {
   margin-top: 14px;
+  max-width: 100%;
 }
 .rd-site.wb-page .wb-badge {
   display: inline-flex;
