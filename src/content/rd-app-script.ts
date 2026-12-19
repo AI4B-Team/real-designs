@@ -13098,10 +13098,11 @@ ${picks
           );
           return false;
         }
-        if ((CREDITS.remainingToday ?? 0) <= 0) {
+        /* Daily designs first, then any credit balance (such as bonus credits). */
+        if ((CREDITS.remainingToday ?? 0) <= 0 && (CREDITS.balance ?? 0) < cost) {
           upgradeModal(
             "You Have Used Today\u2019s Free Designs",
-            "Free designs reset at midnight. A paid plan adds a credit balance you can spend on any tool.",
+            "You have no credits left. Free designs reset at midnight. A paid plan adds a credit balance you can spend on any tool.",
           );
           return false;
         }

@@ -679,9 +679,16 @@ export function mountStudioStart(ctx: StudioStartCtx) {
     return typeof c.remainingToday === "number" ? c.remainingToday : null;
   }
 
+  /** Credits a free plan can fall back on once the daily designs are used. */
+  function freeCredits() {
+    const c = state.credits;
+    return c && typeof c.balance === "number" && c.balance > 0 ? c.balance : 0;
+  }
+
+  /** Out of daily designs AND out of credits: nothing left to spend. */
   function outOfFree() {
     const left = freeLeft();
-    return left !== null && left <= 0;
+    return left !== null && left <= 0 && freeCredits() < 1;
   }
 
   /** Continue label carries the real cost, in DM Mono. */
@@ -690,7 +697,7 @@ export function mountStudioStart(ctx: StudioStartCtx) {
     if (!c) return "Continue";
     if (outOfFree()) return "Add Credits To Continue";
     const left = freeLeft();
-    if (left !== null) {
+    if (left !== null && left > 0) {
       return (
         'Continue &middot; <span class="mono">1</span> Of <span class="mono">' +
         left +
@@ -702,7 +709,10 @@ export function mountStudioStart(ctx: StudioStartCtx) {
 
   function costNote() {
     if (outOfFree()) {
-      return "You've used all 5 free designs for today. They reset tomorrow, or upgrade for a credit balance.";
+      return "You've used all 5 free designs for today and have no credits left. They reset tomorrow, or upgrade for a credit balance.";
+    }
+    if (freeLeft() === 0) {
+      return "Today's free designs are used, so this design uses 1 of your " + freeCredits() + " credits. Nothing generates until you continue.";
     }
     return "Nothing generates and no credits are used until you continue.";
   }

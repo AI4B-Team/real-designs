@@ -5,8 +5,9 @@
  * path can never drift. Every paid action calls charge() BEFORE doing the
  * work, and refund() if the work then fails.
  *
- * Free plan does not consume balance: it gets 5 designs per day and nothing
- * else. That rule is enforced inside spend_credits, not here.
+ * Free plan gets 5 designs per day; once those are used, a design is paid for
+ * from the credit balance (for example bonus credits). Nothing else is
+ * available on Free. That rule is enforced inside spend_credits, not here.
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { AppError } from "@/lib/errors/app-error";
@@ -27,6 +28,8 @@ export type ChargeResult =
       reason: "insufficient_credits" | "daily_limit" | "plan_required";
       cost: number;
       balance?: number;
+      /** Present (0) only when a free plan is out of daily designs too. */
+      remaining_today?: number;
     };
 
 /** Human wording for a refusal, safe to surface in the UI. */
@@ -37,6 +40,10 @@ export function chargeErrorMessage(result: Extract<ChargeResult, { ok: false }>)
     case "plan_required":
       return "This action needs a paid plan. The free plan covers 5 designs a day.";
     default:
+      /* Free plan: the daily designs and the credit balance are both used up. */
+      if (result.remaining_today === 0 && (result.balance ?? 0) < result.cost) {
+        return "You've used all 5 free designs for today and have no credits left. They reset tomorrow, or upgrade for a credit balance.";
+      }
       return `Not enough credits. This costs ${result.cost} and you have ${result.balance ?? 0}.`;
   }
 }

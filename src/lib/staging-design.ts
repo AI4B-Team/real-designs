@@ -307,6 +307,23 @@ export function clearCategoryStyle(model, space) {
 
 
 /**
+ * Why a free plan cannot cover a run: daily designs and credits are both short.
+ * `over` is how many photos have to go.
+ */
+export function freeShortMessage(remainingToday, credits, over) {
+  const photos = `${over} photo${over === 1 ? "" : "s"}`;
+  if (remainingToday <= 0 && credits <= 0) {
+    return "You've used all 5 free designs for today and have no credits left. They reset tomorrow, or upgrade for a credit balance.";
+  }
+  const parts = [];
+  if (remainingToday > 0) {
+    parts.push(`${remainingToday} free design${remainingToday === 1 ? "" : "s"} left today`);
+  }
+  if (credits > 0) parts.push(`${credits} credit${credits === 1 ? "" : "s"}`);
+  return `Only ${parts.join(" and ")}. Remove ${photos} or upgrade.`;
+}
+
+/**
  * Everything that keeps the final Generate action disabled. Every entry is
  * shown beside the button, so a disabled state is never unexplained.
  */
@@ -318,15 +335,15 @@ export function reviewBlockers(input) {
   });
   if (uploading) out.push("Wait for every upload to finish.");
   const cost = creditCost(items);
-  /* The free plan spends a daily design allowance, not the credit balance, so
-     a zero balance is not a blocker there — running out of the day's designs is. */
+  /* The free plan spends its daily design allowance first, then any credit
+     balance (for example bonus credits). It is blocked only when both together
+     cannot cover the cost. A missing balance counts as 0. */
   if (plan === "free") {
-    if (typeof remainingToday === "number" && remainingToday < cost) {
-      out.push(
-        remainingToday > 0
-          ? `Only ${remainingToday} free design${remainingToday === 1 ? "" : "s"} left today. Remove ${cost - remainingToday} photo${cost - remainingToday === 1 ? "" : "s"} or upgrade.`
-          : "You've used all 5 free designs for today. They reset tomorrow, or upgrade for a credit balance.",
-      );
+    const credits = typeof balance === "number" && balance > 0 ? balance : 0;
+    if (typeof remainingToday === "number" && remainingToday + credits < cost) {
+      const have = remainingToday + credits;
+      const over = cost - have;
+      out.push(freeShortMessage(remainingToday, credits, over));
     }
   } else if (typeof balance === "number" && balance < cost) {
     const short = cost - balance;

@@ -104,6 +104,33 @@ describe("multi-photo design model", () => {
     expect(none.join(" ")).toContain("used all 5 free designs");
   });
 
+  it("lets the free plan spend its credit balance once the daily designs run out", () => {
+    const model = newDesignModel() as any;
+    model.styleBySpace.interior = interiorStyle.id;
+    model.styleBySpace.exterior = exteriorStyle.id;
+    const free = (balance: number | undefined, remainingToday: number) =>
+      reviewBlockers({
+        items: photos,
+        model,
+        plan: "free",
+        remainingToday,
+        ...(balance === undefined ? {} : { balance }),
+      });
+    // 3 photos: daily designs used up, 25 bonus credits cover them.
+    expect(free(25, 0)).toEqual([]);
+    // Daily designs and credits add up: 2 + 1 covers 3.
+    expect(free(1, 2)).toEqual([]);
+    // 1 + 1 does not cover 3.
+    expect(free(1, 1).join(" ")).toContain(
+      "Only 1 free design left today and 1 credit. Remove 1 photo or upgrade.",
+    );
+    // Credits only, not enough of them.
+    expect(free(2, 0).join(" ")).toContain("Only 2 credits. Remove 1 photo or upgrade.");
+    // A missing balance counts as 0.
+    expect(free(undefined, 0).join(" ")).toContain("have no credits left");
+    expect(free(undefined, 3)).toEqual([]);
+  });
+
 
   it("sends every chosen style to the render payload", () => {
     const model = normalizeDesignModel({

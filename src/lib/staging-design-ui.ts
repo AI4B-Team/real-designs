@@ -18,6 +18,7 @@ import {
   FINISH_GRADES,
   compatibleStyles,
   creditCost,
+  freeShortMessage,
   designBlockers,
   assertDesignState,
   readDesignSelection,
@@ -410,10 +411,11 @@ export function reviewStepHtml(ctx) {
   const balance = typeof ctx.balance === "number" ? ctx.balance : null;
   const freePlan = ctx.plan === "free";
   const remainingToday = typeof ctx.remainingToday === "number" ? ctx.remainingToday : null;
-  /* Free plan draws on the daily design allowance, not the credit balance. */
+  /* Free plan draws on the daily design allowance first, then the credit balance. */
+  const freeCredits = balance !== null && balance > 0 ? balance : 0;
   const short = freePlan
-    ? remainingToday !== null && remainingToday < cost
-      ? cost - remainingToday
+    ? remainingToday !== null && remainingToday + freeCredits < cost
+      ? cost - remainingToday - freeCredits
       : 0
     : balance !== null && balance < cost
       ? cost - balance
@@ -453,7 +455,7 @@ export function reviewStepHtml(ctx) {
       short
         ? `<p class="rdd-short"><i data-lucide="alert-circle"></i>${
             freePlan
-              ? `You have ${remainingToday ?? 0} free design${remainingToday === 1 ? "" : "s"} left today and these need ${cost}. Remove ${short} photo${short === 1 ? "" : "s"} or upgrade.`
+              ? freeShortMessage(remainingToday ?? 0, freeCredits, short)
               : `You need ${short} more credit${short === 1 ? "" : "s"} to generate these ${items.length} design${items.length === 1 ? "" : "s"}.`
           }</p>`
         : ""
