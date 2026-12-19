@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { track } from "@/lib/analytics";
 import { requestPasswordReset } from "@/lib/email/password-reset.functions";
+import { REFERRAL_STORAGE_KEY, sanitizeRef } from "@/lib/shop-room";
 
 const title = "Sign In | REAL DESIGNS";
 const description =
@@ -23,12 +24,33 @@ export const Route = createFileRoute("/auth")({
       { name: "robots", content: "noindex" },
     ],
   }),
+  // Both optional: ?mode=signup opens on Create Your Account, ?ref= credits a creator.
+  validateSearch: (search: Record<string, unknown>): { mode?: "signup"; ref?: string } => {
+    const out: { mode?: "signup"; ref?: string } = {};
+    if (search["mode"] === "signup") out.mode = "signup";
+    const ref = sanitizeRef(search["ref"]);
+    if (ref) out.ref = ref;
+    return out;
+  },
   component: AuthPage,
 });
 
+/** The creator handle this visitor arrived with, from the link or an earlier visit. */
+function readReferral(fromLink: string | undefined): string | undefined {
+  if (fromLink) return fromLink;
+  try {
+    return sanitizeRef(window.localStorage.getItem(REFERRAL_STORAGE_KEY));
+  } catch {
+    return undefined;
+  }
+}
+
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const search = Route.useSearch();
+  const [mode, setMode] = useState<"signin" | "signup">(
+    search.mode === "signup" ? "signup" : "signin",
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -47,19 +69,33 @@ function AuthPage() {
     return () => sub.subscription.unsubscribe();
   }, [navigate]);
 
+  // Keep the handle across the email-confirmation round trip and later visits.
+  useEffect(() => {
+    if (!search.ref) return;
+    try {
+      window.localStorage.setItem(REFERRAL_STORAGE_KEY, search.ref);
+    } catch {
+      // Storage can be blocked; the handle on this link is still used below.
+    }
+  }, [search.ref]);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
     try {
       if (mode === "signup") {
+        const referralCode = readReferral(search.ref);
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin + "/welcome" },
+          options: {
+            emailRedirectTo: window.location.origin + "/welcome",
+            ...(referralCode ? { data: { referred_by: referralCode } } : {}),
+          },
         });
         if (error) throw error;
-        track("signed_up", { method: "email" });
+        track("signed_up", { method: "email", referred: !!referralCode });
         if (!data.session) {
           setMsg("Check your email to confirm the address, then sign in.");
           setMode("signin");

@@ -41,6 +41,7 @@ import {
 } from "@/lib/project-products";
 import { track } from "@/lib/analytics";
 import { decorateAffiliateLinks } from "@/lib/affiliate-links";
+import { buildShopRoomUrl, DEFAULT_SHOP_ROOM_SLUG, sanitizeRef } from "@/lib/shop-room";
 
 const money = (n) =>
   n == null
@@ -82,6 +83,7 @@ function shell() {
       <button class="btn btn-dark btn-xs" id="shopDraw"><i data-lucide="square-dashed-mouse-pointer"></i>Add Object</button>
       <button class="btn btn-ghost btn-xs" id="shopDetect"><i data-lucide="scan-search"></i>Re-Scan Objects<em class="shop-cost">1 Credit</em></button>
       <button class="btn btn-ghost btn-xs" id="shopDots"><i data-lucide="eye"></i>Hide Dots</button>
+      <button class="btn btn-ghost btn-xs" id="shopShareRoom"><i data-lucide="link"></i>Copy Shoppable Room Link</button>
       <span class="shop-hint" id="shopHint">Tap Any Dot To Shop That Item</span>
     </div>
     <div class="shop-stage" id="shopStage">
@@ -1369,6 +1371,33 @@ function mount(ctx) {
   $("shopSelBtn").addEventListener("click", openSelected);
   $("shopCompareBtn").addEventListener("click", openCompare);
   $("shopDraw").addEventListener("click", () => setDrawing(!drawing));
+  $("shopShareRoom").addEventListener("click", async () => {
+    const url = buildShopRoomUrl({
+      slug: ctx.shareSlug || DEFAULT_SHOP_ROOM_SLUG,
+      ref: sanitizeRef(ctx.shareRef),
+      origin: window.location.origin,
+    });
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch (_) {
+      // No async clipboard (older browser or blocked permission).
+      const box = document.createElement("textarea");
+      box.value = url;
+      box.setAttribute("readonly", "");
+      box.style.position = "fixed";
+      box.style.opacity = "0";
+      document.body.appendChild(box);
+      box.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (_) {}
+      box.remove();
+      if (!ok) return toast("That Link Could Not Be Copied");
+    }
+    toast("Shoppable Room Link Copied");
+    track("shop_copy_room_link", { slug: ctx.shareSlug || DEFAULT_SHOP_ROOM_SLUG });
+  });
   $("shopDots").addEventListener("click", () => {
     dotsOn = !dotsOn;
     $("shopDotLayer").classList.toggle("hide", !dotsOn);

@@ -47,6 +47,7 @@ import { Route as PTokenRouteImport } from './routes/p.$token'
 import { Route as PkgTokenRouteImport } from './routes/pkg.$token'
 import { Route as PricingCompareRouteImport } from './routes/pricing_.compare'
 import { Route as PricingCreditsRouteImport } from './routes/pricing_.credits'
+import { Route as RoomSlugRouteImport } from './routes/room.$slug'
 import { Route as VSlugRouteImport } from './routes/v.$slug'
 import { Route as ApiPublicFoundingRouteImport } from './routes/api/public/founding'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
@@ -243,6 +244,11 @@ const PricingCreditsRoute = PricingCreditsRouteImport.update({
   path: '/pricing/credits',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RoomSlugRoute = RoomSlugRouteImport.update({
+  id: '/room/$slug',
+  path: '/room/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VSlugRoute = VSlugRouteImport.update({
   id: '/v/$slug',
   path: '/v/$slug',
@@ -313,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/pkg/$token': typeof PkgTokenRoute
   '/pricing/compare': typeof PricingCompareRoute
   '/pricing/credits': typeof PricingCreditsRoute
+  '/room/$slug': typeof RoomSlugRoute
   '/v/$slug': typeof VSlugRoute
   '/free/': typeof FreeIndexRoute
   '/api/public/founding': typeof ApiPublicFoundingRoute
@@ -358,6 +365,7 @@ export interface FileRoutesByTo {
   '/pkg/$token': typeof PkgTokenRoute
   '/pricing/compare': typeof PricingCompareRoute
   '/pricing/credits': typeof PricingCreditsRoute
+  '/room/$slug': typeof RoomSlugRoute
   '/v/$slug': typeof VSlugRoute
   '/free': typeof FreeIndexRoute
   '/api/public/founding': typeof ApiPublicFoundingRoute
@@ -405,6 +413,7 @@ export interface FileRoutesById {
   '/pkg/$token': typeof PkgTokenRoute
   '/pricing_/compare': typeof PricingCompareRoute
   '/pricing_/credits': typeof PricingCreditsRoute
+  '/room/$slug': typeof RoomSlugRoute
   '/v/$slug': typeof VSlugRoute
   '/free/': typeof FreeIndexRoute
   '/api/public/founding': typeof ApiPublicFoundingRoute
@@ -452,6 +461,7 @@ export interface FileRouteTypes {
     | '/pkg/$token'
     | '/pricing/compare'
     | '/pricing/credits'
+    | '/room/$slug'
     | '/v/$slug'
     | '/free/'
     | '/api/public/founding'
@@ -497,6 +507,7 @@ export interface FileRouteTypes {
     | '/pkg/$token'
     | '/pricing/compare'
     | '/pricing/credits'
+    | '/room/$slug'
     | '/v/$slug'
     | '/free'
     | '/api/public/founding'
@@ -543,6 +554,7 @@ export interface FileRouteTypes {
     | '/pkg/$token'
     | '/pricing_/compare'
     | '/pricing_/credits'
+    | '/room/$slug'
     | '/v/$slug'
     | '/free/'
     | '/api/public/founding'
@@ -588,6 +600,7 @@ export interface RootRouteChildren {
   PkgTokenRoute: typeof PkgTokenRoute
   PricingCompareRoute: typeof PricingCompareRoute
   PricingCreditsRoute: typeof PricingCreditsRoute
+  RoomSlugRoute: typeof RoomSlugRoute
   VSlugRoute: typeof VSlugRoute
   FreeIndexRoute: typeof FreeIndexRoute
   ApiPublicFoundingRoute: typeof ApiPublicFoundingRoute
@@ -863,6 +876,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingCreditsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/room/$slug': {
+      id: '/room/$slug'
+      path: '/room/$slug'
+      fullPath: '/room/$slug'
+      preLoaderRoute: typeof RoomSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/v/$slug': {
       id: '/v/$slug'
       path: '/v/$slug'
@@ -962,6 +982,7 @@ const rootRouteChildren: RootRouteChildren = {
   PkgTokenRoute: PkgTokenRoute,
   PricingCompareRoute: PricingCompareRoute,
   PricingCreditsRoute: PricingCreditsRoute,
+  RoomSlugRoute: RoomSlugRoute,
   VSlugRoute: VSlugRoute,
   FreeIndexRoute: FreeIndexRoute,
   ApiPublicFoundingRoute: ApiPublicFoundingRoute,
