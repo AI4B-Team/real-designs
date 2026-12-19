@@ -3,7 +3,8 @@
  * the demo room, and the link builders shared by the page, the Shop the Design
  * tool and sign-up attribution. Client-safe: no secrets, no server imports.
  */
-import { PHOTOS } from "@/content/rd-photos";
+import beforeImage from "@/assets/shop-room/modern-organic-before.jpg.asset.json";
+import afterImage from "@/assets/shop-room/modern-organic-after.jpg.asset.json";
 import { SITE_URL } from "@/lib/site";
 
 export interface ShopRoomProduct {
@@ -91,13 +92,13 @@ export const DEMO_SHOP_ROOMS: Record<string, ShopRoomShowcase> = {
     style: "Modern Organic",
     roomType: "Living Room",
     description:
-      "An empty living room redesigned in a modern organic style: a green linen sofa, walnut coffee table, arc floor lamp, round jute rug, abstract wall art and an olive tree, with the walls, window and floor left as they were.",
-    beforeImage: PHOTOS.before,
-    afterImage: PHOTOS.after,
+      "A living room redesigned in a modern organic style: a cream boucle curved sofa, round stone coffee table, textured rug, sculptural floor lamp, abstract plaster framed art and an olive tree.",
+    beforeImage: beforeImage.url,
+    afterImage: afterImage.url,
     beforeWidth: 1280,
-    beforeHeight: 800,
-    afterWidth: 1264,
-    afterHeight: 848,
+    beforeHeight: 720,
+    afterWidth: 1280,
+    afterHeight: 720,
     linkNote:
       "Each link opens that retailer's current results for a similar piece. Prices and availability are set by the retailer.",
     products: [
@@ -108,8 +109,8 @@ export const DEMO_SHOP_ROOMS: Record<string, ShopRoomShowcase> = {
         category: "Sofa",
         merchant: "Wayfair",
         productUrl: "https://www.wayfair.com/keyword.php?keyword=green+linen+sofa",
-        x: 44.3,
-        y: 59,
+        x: 41,
+        y: 66,
       },
       {
         id: "coffee-table",
@@ -118,8 +119,8 @@ export const DEMO_SHOP_ROOMS: Record<string, ShopRoomShowcase> = {
         category: "Coffee Table",
         merchant: "Amazon",
         productUrl: "https://www.amazon.com/s?k=walnut+rectangular+coffee+table",
-        x: 55.4,
-        y: 68.6,
+        x: 51,
+        y: 77,
       },
       {
         id: "floor-lamp",
@@ -128,8 +129,8 @@ export const DEMO_SHOP_ROOMS: Record<string, ShopRoomShowcase> = {
         category: "Lighting",
         merchant: "Target",
         productUrl: "https://www.target.com/s?searchTerm=black+arc+floor+lamp",
-        x: 36.6,
-        y: 43.9,
+        x: 22,
+        y: 50,
       },
       {
         id: "rug",
@@ -138,8 +139,8 @@ export const DEMO_SHOP_ROOMS: Record<string, ShopRoomShowcase> = {
         category: "Rug",
         merchant: "IKEA",
         productUrl: "https://www.ikea.com/us/en/search/?q=round%20jute%20rug",
-        x: 49.8,
-        y: 81.4,
+        x: 60,
+        y: 86,
       },
       {
         id: "wall-art",
@@ -148,8 +149,8 @@ export const DEMO_SHOP_ROOMS: Record<string, ShopRoomShowcase> = {
         category: "Wall Art",
         merchant: "Etsy",
         productUrl: "https://www.etsy.com/search?q=framed+abstract+neutral+wall+art",
-        x: 18.6,
-        y: 41.9,
+        x: 41,
+        y: 37,
       },
       {
         id: "olive-tree",
@@ -158,8 +159,8 @@ export const DEMO_SHOP_ROOMS: Record<string, ShopRoomShowcase> = {
         category: "Plants & Decor",
         merchant: "Amazon",
         productUrl: "https://www.amazon.com/s?k=faux+olive+tree+ceramic+pot",
-        x: 69.6,
-        y: 50.7,
+        x: 61,
+        y: 44,
       },
     ],
   },

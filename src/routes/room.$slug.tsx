@@ -194,7 +194,7 @@ function ShopRoomPage() {
     <div className="rd-site rd-lp sr-page">
       <SiteHeader />
 
-      <section style={{ paddingTop: 44 }}>
+      <section>
         <div className="wrap">
           <div className="sr-head">
             <span className="eyebrow">Shop This Room</span>
