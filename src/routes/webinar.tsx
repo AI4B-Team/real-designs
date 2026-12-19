@@ -362,7 +362,7 @@ function WebinarPage() {
                 <img src={hostsThumb.url} alt="Dolmar and Keisha Cross" width={52} height={52} />
                 <div>
                   <strong>Hosted by Dolmar & Keisha Cross</strong>
-                  <span>Free Training, No Credit Card Required</span>
+                  <span>A&E Reality TV Stars: Zombie House Flipping</span>
                 </div>
               </div>
               <div className="reg-trust">
