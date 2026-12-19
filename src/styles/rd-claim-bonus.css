@@ -1,4 +1,10 @@
 /* /claim/webinar-bonus only. Every rule is scoped to .rd-site.wb-page. */
+.rd-site.wb-page main {
+  padding-bottom: 120px;
+}
+.rd-site.wb-page main:has(.wb-bundle) {
+  padding-bottom: 76px;
+}
 .rd-site.wb-page section {
   padding: 28px 0;
 }
@@ -272,6 +278,12 @@
   gap: 8px;
 }
 @media (max-width: 780px) {
+  .rd-site.wb-page main {
+    padding-bottom: 98px;
+  }
+  .rd-site.wb-page main:has(.wb-bundle) {
+    padding-bottom: 64px;
+  }
   .rd-site.wb-page section {
     padding-top: 22px !important;
     padding-bottom: 22px !important;
@@ -297,6 +309,10 @@
 
 /* Print: the bundle only, on a clean white page. */
 @media print {
+  .rd-site.wb-page main,
+  .rd-site.wb-page main:has(.wb-bundle) {
+    padding-bottom: 0;
+  }
   .rd-site.wb-page > header,
   .rd-site.wb-page > footer,
   .rd-site.wb-page > :not(main),
