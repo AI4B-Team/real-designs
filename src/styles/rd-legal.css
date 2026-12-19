@@ -2,7 +2,7 @@
 .rd-legal {
   background: #fff;
 }
-.rd-legal-main {
+.rd-site.rd-legal main.rd-legal-main {
   max-width: 1120px;
   margin: 0 auto;
   padding: 62px 24px 120px;
@@ -120,12 +120,13 @@
   font-size: 0.9rem;
   color: #6d6d75;
 }
-.rd-legal-toc {
+.rd-site.rd-legal .rd-legal-toc {
   order: 2;
   position: sticky;
   top: 92px;
-  max-height: calc(100vh - 140px);
+  max-height: calc(100vh - 180px);
   overflow-y: auto;
+  padding-bottom: 24px;
   border-left: 1px solid #e7e7ea;
   padding-left: 20px;
 }
@@ -171,7 +172,7 @@
     grid-template-columns: 1fr;
     gap: 28px;
   }
-  .rd-legal-toc {
+  .rd-site.rd-legal .rd-legal-toc {
     position: static;
     order: 0;
     border-left: 0;
