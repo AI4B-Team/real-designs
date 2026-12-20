@@ -3311,3 +3311,20 @@
   width: 100%;
   justify-content: center;
 }
+
+@media (max-width: 720px) {
+  .rd-app .studio.rdw #canvasCard > .card-b {
+    grid-template-rows: auto auto auto;
+  }
+  .rd-app .studio.rdw .rdw-stage {
+    width: 100%;
+    height: auto;
+    min-height: 240px;
+    aspect-ratio: var(--rd-canvas-ar, 3 / 2);
+  }
+  .rd-app .studio.rdw #rdwStage #canvas {
+    width: 100%;
+    height: 100%;
+    align-self: stretch;
+  }
+}
