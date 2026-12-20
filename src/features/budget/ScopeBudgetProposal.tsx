@@ -8,7 +8,7 @@
 import type { ReactNode } from "react";
 import { ExternalLink, Home, Images, Package, Pencil, Plus, Printer, Trash2 } from "lucide-react";
 
-import { formatWholeDollars, type BudgetProposal, type ProposalLine, type ProposalRoom } from "./budget-math";
+import { budgetSummaryFormatter, formatWholeDollars, type BudgetProposal, type ProposalLine, type ProposalRoom } from "./budget-math";
 import "@/styles/rd-budget.css";
 
 export interface ScopeBudgetProposalProps {
@@ -110,7 +110,18 @@ function RoomCard({ room, p }: { room: ProposalRoom; p: ScopeBudgetProposalProps
 
       {room.products.length ? (
         <div className="sbp-products">
-          <table className="sbp-table">
+          <table className={"sbp-table" + (editable ? " sbp-table-editable" : "")}>
+            <colgroup>
+              <col className="sbp-col-img" />
+              <col className="sbp-col-name" />
+              <col className="sbp-col-category" />
+              <col className="sbp-col-retailer" />
+              <col className="sbp-col-qty" />
+              <col className="sbp-col-unit" />
+              <col className="sbp-col-total" />
+              <col className="sbp-col-link" />
+              {editable ? <col className="sbp-col-acts sbp-noprint" /> : null}
+            </colgroup>
             <thead>
               <tr>
                 <th scope="col">Product</th>
@@ -126,9 +137,9 @@ function RoomCard({ room, p }: { room: ProposalRoom; p: ScopeBudgetProposalProps
                 <th scope="col" className="sbp-num">
                   Line Total
                 </th>
-                <th scope="col">Link</th>
+                <th scope="col" className="sbp-c-link">Link</th>
                 {editable ? (
-                  <th scope="col" className="sbp-noprint">
+                  <th scope="col" className="sbp-c-acts sbp-noprint">
                     <span className="sbp-sr">Actions</span>
                   </th>
                 ) : null}
@@ -168,7 +179,7 @@ function RoomCard({ room, p }: { room: ProposalRoom; p: ScopeBudgetProposalProps
                   <td data-label="Line Total" className="sbp-num sbp-strong">
                     <span className="sbp-val">{formatWholeDollars(line.totalCents)}</span>
                   </td>
-                  <td data-label="Link" className={line.shopUrl ? "" : "sbp-c-empty"}>
+                  <td data-label="Link" className={"sbp-c-link" + (line.shopUrl ? "" : " sbp-c-empty")}>
                     {line.shopUrl ? (
                       <a className="sbp-shop" href={line.shopUrl} target="_blank" rel="noopener noreferrer">
                         Shop Link
@@ -250,6 +261,13 @@ export function ScopeBudgetProposal(p: ScopeBudgetProposalProps) {
   const { proposal, mode } = p;
   const meta = proposal.meta;
   const client = mode === "client";
+  const formatSummary = budgetSummaryFormatter([
+    proposal.productsTotalCents,
+    proposal.laborTotalCents,
+    proposal.subtotalCents,
+    proposal.contingencyCents,
+    proposal.grandTotalCents,
+  ]);
   const metaLine = [
     meta.preparedFor ? `Prepared For: ${meta.preparedFor}` : "",
     `Proposal Date: ${meta.proposalDate}`,
@@ -300,8 +318,10 @@ export function ScopeBudgetProposal(p: ScopeBudgetProposalProps) {
       <div className="sbp-kpis">
         <div className="sbp-kpi sbp-kpi-dark">
           <span>Total Estimated Budget</span>
-          <b>{formatWholeDollars(proposal.subtotalCents)}</b>
-          <small>Products, Materials & Labor</small>
+          <b>{formatWholeDollars(proposal.grandTotalCents)}</b>
+          <small>{proposal.contingencyPct > 0
+            ? `Products, Labor & ${proposal.contingencyPct}% Contingency`
+            : "Products, Materials & Labor"}</small>
         </div>
         <div className="sbp-kpi">
           <span>Products & Materials</span>
@@ -360,23 +380,23 @@ export function ScopeBudgetProposal(p: ScopeBudgetProposalProps) {
           <dl>
             <div>
               <dt>Materials Subtotal</dt>
-              <dd>{formatWholeDollars(proposal.productsTotalCents)}</dd>
+              <dd>{formatSummary(proposal.productsTotalCents)}</dd>
             </div>
             <div>
               <dt>Estimated Labor</dt>
-              <dd>{formatWholeDollars(proposal.laborTotalCents)}</dd>
+              <dd>{formatSummary(proposal.laborTotalCents)}</dd>
             </div>
             <div>
               <dt>Subtotal</dt>
-              <dd>{formatWholeDollars(proposal.subtotalCents)}</dd>
+              <dd>{formatSummary(proposal.subtotalCents)}</dd>
             </div>
             <div>
               <dt>Contingency ({proposal.contingencyPct}%)</dt>
-              <dd>{formatWholeDollars(proposal.contingencyCents)}</dd>
+              <dd>{formatSummary(proposal.contingencyCents)}</dd>
             </div>
             <div className="sbp-grand">
               <dt>Grand Total</dt>
-              <dd>{formatWholeDollars(proposal.grandTotalCents)}</dd>
+              <dd>{formatSummary(proposal.grandTotalCents)}</dd>
             </div>
           </dl>
           {client && (p.onApprove || p.onRequestRevisions) ? (

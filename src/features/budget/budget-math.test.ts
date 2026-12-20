@@ -7,6 +7,7 @@ import {
   budgetRooms,
   budgetToCsv,
   buildBudgetProposal,
+  budgetSummaryFormatter,
   centsToInput,
   decodeBudgetItemNotes,
   defaultProposalMeta,
@@ -21,6 +22,7 @@ import {
   parseCurrencyToCents,
   sanitizeProposalMeta,
   summarizeBudget,
+  syncedUnitPriceCents,
   validateBudgetItem,
   type BudgetItem,
   type BudgetItemInput,
@@ -207,6 +209,28 @@ describe("validateBudgetItem", () => {
     const r = validateBudgetItem({ ...base, item_name: "x".repeat(500), notes: "n".repeat(5000) });
     expect(r.ok && r.value.item_name.length).toBe(120);
     expect(r.ok && r.value.notes?.length).toBe(2000);
+  });
+
+  it("re-syncs stale product prices without changing the entered total or note", () => {
+    const notes = encodeBudgetItemNotes("Keep this note.", { lineType: "product", quantity: 3, unitPriceCents: 10000 });
+    const r = validateBudgetItem({ ...base, estimated_cents: 45000, notes });
+    expect(r.ok && r.value.estimated_cents).toBe(45000);
+    expect(r.ok && decodeBudgetItemNotes(r.value.notes)).toEqual({
+      note: "Keep this note.", meta: { lineType: "product", quantity: 3, unitPriceCents: 15000 },
+    });
+  });
+
+  it("leaves matching, metadata-free and labor notes alone", () => {
+    for (const notes of [
+      "Plain written note.", null,
+      encodeBudgetItemNotes("Matching", { lineType: "product", quantity: 3, unitPriceCents: 150000 }),
+      encodeBudgetItemNotes("No unit price", { lineType: "product", quantity: 3 }),
+      encodeBudgetItemNotes("Labor", { lineType: "labor", quantity: 3, unitPriceCents: 100 }),
+    ]) {
+      const r = validateBudgetItem({ ...base, notes });
+      expect(r.ok && r.value.notes).toBe(notes);
+      expect(r.ok && r.value.estimated_cents).toBe(base.estimated_cents);
+    }
   });
 });
 
@@ -487,5 +511,55 @@ describe("buildBudgetProposal", () => {
     expect(p.rooms).toEqual([]);
     expect(p.grandTotalCents).toBe(0);
     expect(p.totalItemCount).toBe(0);
+  });
+
+  it("uses the synced unit price while preserving product and labor totals", () => {
+    const p = buildBudgetProposal([
+      item({ estimated_cents: 45000, notes: encodeBudgetItemNotes("", { lineType: "product", quantity: 3, unitPriceCents: 10000 }) }),
+      item({ category: "Labor & Permits", estimated_cents: 30000 }),
+    ]);
+    expect(p.rooms[0]?.products[0]?.unitPriceCents).toBe(15000);
+    expect(p.productsTotalCents).toBe(45000);
+    expect(p.laborTotalCents).toBe(30000);
+  });
+});
+
+describe("budgetSummaryFormatter", () => {
+  it("shows cents for all five amounts when contingency introduces cents", () => {
+    const amounts = [378400, 317000, 695400, 69540, 764940];
+    expect(amounts.map(budgetSummaryFormatter(amounts))).toEqual([
+      "$3,784.00", "$3,170.00", "$6,954.00", "$695.40", "$7,649.40",
+    ]);
+  });
+
+  it("keeps whole dollars when all five amounts are whole", () => {
+    const amounts = [300000, 200000, 500000, 50000, 550000];
+    expect(amounts.map(budgetSummaryFormatter(amounts))).toEqual(["$3,000", "$2,000", "$5,000", "$500", "$5,500"]);
+  });
+
+  it("checks every summary amount after rounding to a cent", () => {
+    for (let index = 0; index < 5; index++) {
+      const amounts = [10000, 10000, 10000, 10000, 10000];
+      amounts[index] = 10000.6;
+      expect(budgetSummaryFormatter(amounts)(10000)).toBe("$100.00");
+    }
+    expect(budgetSummaryFormatter([10000.4])(10000)).toBe("$100");
+  });
+});
+
+describe("syncedUnitPriceCents", () => {
+  it("recomputes when the estimated amount changes", () => {
+    expect(syncedUnitPriceCents(45000, 3, 10000)).toBe(15000);
+  });
+  it("recomputes when quantity changes", () => {
+    expect(syncedUnitPriceCents(30000, 2, 10000)).toBe(15000);
+  });
+  it("preserves an already matching price including rounded fractional quantities", () => {
+    expect(syncedUnitPriceCents(30000, 3, 10000)).toBe(10000);
+    expect(syncedUnitPriceCents(100, 1.5, 67)).toBe(67);
+  });
+  it("derives a missing price and safely handles invalid quantities", () => {
+    expect(syncedUnitPriceCents(10000, 3)).toBe(3333);
+    expect(syncedUnitPriceCents(10000, 0)).toBe(10000);
   });
 });

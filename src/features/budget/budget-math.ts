@@ -230,6 +230,16 @@ export function validateBudgetItem(input: BudgetItemInput): BudgetValidation {
   const act = input.actual_cents;
   if (act !== null && (!Number.isInteger(act) || act < 0 || act > BUDGET_LIMITS.cents))
     return { ok: false, error: "Enter A Valid Actual Amount." };
+  let notes = capBudgetItemNotes(input.notes);
+  const stored = splitNotes(notes);
+  if (stored.meta) {
+    const meta = decodeBudgetItemNotes(notes, input.category).meta;
+    if (meta.lineType === "product" && meta.unitPriceCents !== undefined) {
+      const unitPriceCents = syncedUnitPriceCents(est, meta.quantity ?? 1, meta.unitPriceCents);
+      if (unitPriceCents !== meta.unitPriceCents)
+        notes = encodeBudgetItemNotes(stored.note, { ...meta, unitPriceCents });
+    }
+  }
   return {
     ok: true,
     value: {
@@ -241,7 +251,7 @@ export function validateBudgetItem(input: BudgetItemInput): BudgetValidation {
       actual_cents: act,
       vendor: clean(input.vendor, BUDGET_LIMITS.vendor) || null,
       status: input.status,
-      notes: capBudgetItemNotes(input.notes),
+      notes,
     },
   };
 }
@@ -551,6 +561,19 @@ export function formatWholeDollars(cents: number | null | undefined): string {
   return full.endsWith(".00") ? full.slice(0, -3) : full;
 }
 
+/** Use the same decimal precision for every amount in a summary. */
+export function budgetSummaryFormatter(amounts: readonly number[]): (cents: number) => string {
+  return amounts.some((cents) => Math.round(cents) % 100 !== 0) ? formatCents : formatWholeDollars;
+}
+
+/** Keep the entered line total authoritative when quantity or price is stale. */
+export function syncedUnitPriceCents(estimatedCents: number, quantity: number, unitPriceCents?: number): number {
+  const qty = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
+  return unitPriceCents !== undefined && Math.round(unitPriceCents * qty) === estimatedCents
+    ? unitPriceCents
+    : Math.round(estimatedCents / qty);
+}
+
 export interface ProposalLine {
   id: string;
   lineType: ProposalLineType;
@@ -647,7 +670,7 @@ export function buildBudgetProposal(
       spec: m.spec ?? "",
       placement: m.placement ?? "",
       quantity,
-      unitPriceCents: m.unitPriceCents ?? Math.round(it.estimated_cents / quantity),
+      unitPriceCents: syncedUnitPriceCents(it.estimated_cents, quantity, m.unitPriceCents),
       // The line total is always the amount the owner entered.
       totalCents: it.estimated_cents,
       imageUrl: m.imageUrl ?? null,
