@@ -33,6 +33,13 @@ export const PROPERTY_OPS = {
   lens: "Lens Correction",
   noise: "Noise Reduction",
   sharpen: "Sharpening",
+  enhance_quality: "Enhance Photo Quality",
+  change_season: "Changing Seasons",
+  rain_to_shine: "Rain To Shine",
+  add_pool_water: "Add Water To Empty Pool",
+  pool_enhance: "Pool Water Enhancement",
+  lawn_replace: "Lawn Replacement",
+  night_to_day: "Night To Day",
 } as const;
 
 export const DESIGN_OPS = {
@@ -55,7 +62,58 @@ const DESIGN_CLASS: Record<string, string> = {
   renovation: "Renovation Visualization",
 };
 
-const HEAVY_PROPERTY_OPS = new Set(["object_removal", "declutter", "dusk", "fireplace", "tv_off"]);
+const HEAVY_PROPERTY_OPS = new Set([
+  "object_removal",
+  "declutter",
+  "dusk",
+  "fireplace",
+  "tv_off",
+  "change_season",
+  "rain_to_shine",
+  "add_pool_water",
+  "pool_enhance",
+  "lawn_replace",
+  "night_to_day",
+]);
+
+/**
+ * Property operations that need their own brief. The generic property prompt
+ * forbids touching landscaping, weather or light, which is exactly what these
+ * are asked to change. Each one still keeps the camera and the home itself.
+ */
+const PROPERTY_OP_KEEP =
+  "Keep the camera position, focal length, framing and the home's architecture exactly as shot. The result must read as photorealistic real estate photography.";
+
+const PROPERTY_OP_PROMPTS: Record<string, string> = {
+  enhance_quality:
+    "Perform a true AI photo quality enhancement and upscale: remove noise, grain, blur and compression artifacts; sharpen fine architectural and interior details naturally; balance exposure, dynamic range, white balance and clarity for a crisp high-resolution result. Do not add or remove any object.",
+  change_season:
+    "Transform this exterior property photograph into the requested season. Spring: flowering blooms and fresh green budding foliage. Summer: lush green landscaping and bright warm sun. Autumn: rich amber, gold and crimson fall foliage with natural fallen leaves. Winter: realistic snow covering the ground, roof and tree branches with crisp winter light. Preserve the exact home architecture, siding, windows, doors and framing.",
+  rain_to_shine:
+    "Convert this rainy, wet, overcast or stormy exterior property photograph into bright, sunny, clear-sky midday daylight with dry driveways, roofs and pavement, a blue sky with soft clouds, and natural sunlight and shadows.",
+  add_pool_water:
+    "Fill the empty, drained or dry swimming pool with realistic, sparkling, crystal-clear turquoise-blue water up to the natural waterline, with subtle ripples, sunlight caustics and natural reflections. Preserve the pool shape, coping, deck and surroundings.",
+  pool_enhance:
+    "Transform green, murky, cloudy, algae-filled or dull swimming pool water into clean, crystal-clear resort-blue water with natural clarity and reflections. Preserve the pool shape, coping, deck and house.",
+  lawn_replace:
+    "Completely replace dead, brown, patchy, bare-dirt or weed-filled lawns and yards with lush, thick, healthy, evenly manicured green grass that matches the natural light, shadows and hardscape edges.",
+  night_to_day:
+    "Convert this dark nighttime, dusk or evening exterior photograph into bright, natural midday daylight with a clear blue sky, natural sunlight, realistic daytime shadows and naturally balanced exterior and window lighting. Preserve the exact architecture and landscaping.",
+};
+
+function propertyOpPrompt(d: { op: string; room: string; instruction?: string | null | undefined }): string | null {
+  const brief = PROPERTY_OP_PROMPTS[d.op];
+  if (!brief) return null;
+  const head = `You are editing a real estate photograph of a ${d.room}. ${PROPERTY_OP_KEEP} Output one image at the same aspect ratio.`;
+  if (d.op === "change_season") {
+    const season = d.instruction
+      ? ` Requested season: ${d.instruction}`
+      : " No season was specified, so use Summer.";
+    return `${head} ${brief}${season}`;
+  }
+  const extra = d.instruction ? ` Additional instruction from the user: ${d.instruction}.` : "";
+  return `${head} ${brief}${extra}`;
+}
 
 const Input = z.object({
   family: z.enum(["property", "design"]),
@@ -72,6 +130,8 @@ function prompt(d: z.infer<typeof Input>, label: string): string {
   const base = `You are editing a real estate photograph of a ${d.room}. Keep the camera position, focal length and framing exactly as shot. Output one photorealistic image at the same aspect ratio.`;
   const extra = d.instruction ? ` Additional instruction from the user: ${d.instruction}.` : "";
   if (d.family === "property") {
+    const dedicated = propertyOpPrompt(d);
+    if (dedicated) return dedicated;
     return `${base} Apply this correction only: ${label}. Do not add, remove, restyle or replace furniture, fixtures, finishes, structure or landscaping. Do not change what the property actually is — this must remain a truthful photograph of the space.${extra}`;
   }
   return `${base} Produce a ${label} visualization in a ${d.direction} direction. Preserve the room architecture, window and door positions, ceiling height and permanent structure. It is acceptable to change furnishings, décor, finishes or landscaping as required by the requested visualization.${extra}`;

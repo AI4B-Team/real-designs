@@ -11,6 +11,7 @@ import {
   photoEnhancements,
   primarySaveLabel,
   PANEL_SECTIONS,
+  SEASON_OPTIONS,
 } from "@/lib/photo-editor-context";
 
 describe("photo editor context", () => {
@@ -83,6 +84,64 @@ describe("photo editor context", () => {
 
   it("opens only Auto Enhance by default", () => {
     expect(defaultOpenSections()).toEqual(["auto"]);
+  });
+
+  const NEW_OPS = [
+    "enhance_quality",
+    "change_season",
+    "rain_to_shine",
+    "add_pool_water",
+    "pool_enhance",
+    "lawn_replace",
+    "night_to_day",
+  ];
+  const EXTERIOR_POOL_OPS = [
+    "sky",
+    "lawn",
+    "lawn_replace",
+    "change_season",
+    "rain_to_shine",
+    "add_pool_water",
+    "pool_enhance",
+  ];
+
+  it("registers the seven new tools at one credit each", () => {
+    for (const op of NEW_OPS) expect(enhancementByOp(op)?.credits, op).toBe(1);
+    expect(enhancementByOp("enhance_quality")?.label).toBe("Enhance Photo Quality");
+    expect(enhancementByOp("add_pool_water")?.label).toBe("Add Water To Empty Pool");
+  });
+
+  it("always offers quality, dusk and night to day", () => {
+    for (const room of ["Kitchen", "Walk-In Closet", "Front Exterior", "Pool"]) {
+      const ops = photoEnhancements(detectPhotoTraits({ room })).map((o) => o.op);
+      expect(ops, room).toEqual(expect.arrayContaining(["enhance_quality", "dusk", "night_to_day"]));
+    }
+  });
+
+  it("offers exterior and pool tools on an exterior photograph", () => {
+    const ops = photoEnhancements(detectPhotoTraits({ room: "Backyard Pool" })).map((o) => o.op);
+    expect(ops).toEqual(expect.arrayContaining(EXTERIOR_POOL_OPS));
+  });
+
+  it("hides exterior and pool tools on a kitchen until they are asked for", () => {
+    const traits = detectPhotoTraits({ room: "Kitchen" });
+    const hidden = photoEnhancements(traits).map((o) => o.op);
+    for (const op of EXTERIOR_POOL_OPS) expect(hidden, op).not.toContain(op);
+    expect(photoEnhancements(traits, { includeExterior: false }).map((o) => o.op)).toEqual(hidden);
+
+    const shown = photoEnhancements(traits, { includeExterior: true }).map((o) => o.op);
+    expect(shown).toEqual(expect.arrayContaining(EXTERIOR_POOL_OPS));
+    /* The interior cleanup tools are still there. */
+    expect(shown).toEqual(expect.arrayContaining(["window_balance", "fireplace", "tv_off", "reflection"]));
+  });
+
+  it("offers the four seasons, each with a brief for the server", () => {
+    expect(SEASON_OPTIONS.map((s) => s.label)).toEqual(["Spring", "Summer", "Autumn", "Winter"]);
+    expect(SEASON_OPTIONS.map((s) => s.id)).toEqual(["spring", "summer", "autumn", "winter"]);
+    for (const s of SEASON_OPTIONS) {
+      expect(s.prompt).toContain(`into ${s.label}`);
+      expect(s.prompt).not.toContain("\u2014");
+    }
   });
 
   it("knows the cost of every operation it can run", () => {

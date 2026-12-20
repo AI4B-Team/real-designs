@@ -89,13 +89,61 @@ export type EnhancementDef = {
  * Object removal is NOT here either — Object Edit owns the one implementation.
  */
 const PHOTO_ENHANCEMENTS: EnhancementDef[] = [
+  { op: "enhance_quality", label: "Enhance Photo Quality", icon: "sparkles", credits: 1 },
   { op: "window_balance", label: "Window Balance", icon: "panel-top", credits: 1 },
   { op: "sky", label: "Sky Enhancement", icon: "cloud-sun", credits: 1 },
   { op: "lawn", label: "Lawn Enhancement", icon: "trees", credits: 1 },
+  { op: "lawn_replace", label: "Lawn Replacement", icon: "sprout", credits: 1 },
   { op: "dusk", label: "Day To Dusk", icon: "moon", credits: 1 },
+  { op: "night_to_day", label: "Night To Day", icon: "sunrise", credits: 1 },
+  { op: "change_season", label: "Changing Seasons", icon: "leaf", credits: 1 },
+  { op: "rain_to_shine", label: "Rain To Shine", icon: "sun", credits: 1 },
+  { op: "add_pool_water", label: "Add Water To Empty Pool", icon: "waves", credits: 1 },
+  { op: "pool_enhance", label: "Pool Water Enhancement", icon: "droplets", credits: 1 },
   { op: "reflection", label: "Reflection Removal", icon: "sparkle", credits: 1, requiresTarget: true },
   { op: "tv_off", label: "TV Screen Cleanup", icon: "tv", credits: 1, requiresTarget: true },
   { op: "fireplace", label: "Fireplace Enhancement", icon: "flame", credits: 1, requiresTarget: true },
+];
+
+/** Outdoor-only operations: exterior, yard and pool work. */
+const EXTERIOR_OPS = new Set([
+  "sky",
+  "lawn",
+  "lawn_replace",
+  "change_season",
+  "rain_to_shine",
+  "add_pool_water",
+  "pool_enhance",
+]);
+
+export type SeasonOption = { id: string; label: string; prompt: string };
+
+/** The four seasons Changing Seasons can produce, with the brief sent to the server. */
+export const SEASON_OPTIONS: SeasonOption[] = [
+  {
+    id: "spring",
+    label: "Spring",
+    prompt:
+      "Transform the exterior into Spring with fresh flowering blooms, vibrant budding green trees and landscaping, crisp bright spring daylight, and a clear mild sky.",
+  },
+  {
+    id: "summer",
+    label: "Summer",
+    prompt:
+      "Transform the exterior into Summer with lush full green trees and landscaping, bright warm midday summer sunlight, and a clear blue sky with soft white clouds.",
+  },
+  {
+    id: "autumn",
+    label: "Autumn",
+    prompt:
+      "Transform the exterior into Autumn with rich amber, gold, and crimson fall foliage on trees, natural fallen leaves on the ground, and warm crisp autumn sunlight.",
+  },
+  {
+    id: "winter",
+    label: "Winter",
+    prompt:
+      "Transform the exterior into Winter with realistic natural snow covering the lawn, roof, walkways edges, and tree branches, winter trees, and crisp clear winter daylight.",
+  },
 ];
 
 /** What Privacy Blur is allowed to obscure. Manual is always available. */
@@ -122,10 +170,13 @@ export function privacyInstruction(targets: string[]): string {
 }
 
 /** Photo Enhancements available for this photograph. Context aware. */
-export function photoEnhancements(traits: PhotoTraits): EnhancementDef[] {
+export function photoEnhancements(
+  traits: PhotoTraits,
+  opts?: { includeExterior?: boolean },
+): EnhancementDef[] {
+  const exterior = !traits.interior || opts?.includeExterior === true;
   return PHOTO_ENHANCEMENTS.filter((e) => {
-    if (e.op === "lawn") return !traits.interior;
-    if (e.op === "sky") return traits.hasSky;
+    if (EXTERIOR_OPS.has(e.op)) return exterior;
     if (e.op === "window_balance") return traits.hasWindows;
     if (e.op === "fireplace" || e.op === "tv_off" || e.op === "reflection") return traits.interior;
     return true;

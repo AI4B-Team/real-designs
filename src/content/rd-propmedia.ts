@@ -861,6 +861,13 @@ function openScope(cfg) {
     ["privacy_blur", "Privacy Blur"],
     ["declutter", "Declutter"],
     ["hdr_merge", "HDR Merge"],
+    ["enhance_quality", "Enhance Photo Quality"],
+    ["change_season", "Changing Seasons"],
+    ["rain_to_shine", "Rain To Shine"],
+    ["add_pool_water", "Add Water To Empty Pool"],
+    ["pool_enhance", "Pool Water Enhancement"],
+    ["lawn_replace", "Lawn Replacement"],
+    ["night_to_day", "Night To Day"],
   ];
 
   function targets() {

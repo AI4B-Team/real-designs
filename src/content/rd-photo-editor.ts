@@ -46,6 +46,13 @@ const PROPERTY_AI = [
   ["reflection", "Remove Camera Reflection"],
   ["tv_off", "Turn Off TV"],
   ["fireplace", "Add Fire To Fireplace"],
+  ["enhance_quality", "Enhance Photo Quality"],
+  ["change_season", "Changing Seasons"],
+  ["rain_to_shine", "Rain To Shine"],
+  ["add_pool_water", "Add Water To Empty Pool"],
+  ["pool_enhance", "Pool Water Enhancement"],
+  ["lawn_replace", "Lawn Replacement"],
+  ["night_to_day", "Night To Day"],
 ];
 
 const DESIGN_AI = [

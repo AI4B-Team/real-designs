@@ -1616,3 +1616,86 @@ body.rdpe-open {
   border-color: #cc0000;
   color: #cc0000;
 }
+
+/* ------------------------- exterior tools toggle and inline season picker */
+
+.rdpe-ext-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #e6e6e8;
+  background: #fff;
+  color: #111214;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rdpe-ext-toggle:hover,
+.rdpe-ext-toggle[aria-pressed="true"] {
+  border-color: #cc0000;
+}
+.rdpe-ext-toggle i,
+.rdpe-ext-toggle svg {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  color: #cc0000;
+  stroke: currentColor;
+}
+.rdpe-season-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #e6e6e8;
+  background: #f4f4f5;
+  color: #111214;
+}
+.rdpe-season-t {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.rdpe-season-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.rdpe-season-grid .rdpe-chip {
+  min-width: 0;
+  padding: 7px 4px;
+  background: #fff;
+  text-align: center;
+}
+.rdpe-season-grid .rdpe-chip.on {
+  background: #fdecec;
+}
+.rdpe-season-grid .rdpe-chip[disabled],
+.rdpe-season-act .btn[disabled] {
+  opacity: 0.5;
+  cursor: progress;
+}
+.rdpe-season-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rdpe-season-act .btn {
+  flex: 1 1 100%;
+  min-width: 0;
+  justify-content: center;
+}
+@media (max-width: 420px) {
+  .rdpe-season-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

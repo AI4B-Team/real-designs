@@ -31,6 +31,7 @@ import {
   enhancementByOp,
   footerLayout,
   photoEnhancements,
+  SEASON_OPTIONS,
   primarySaveLabel,
 } from "@/lib/photo-editor-context";
 import {
@@ -554,6 +555,11 @@ export async function openPhotoEditor(opts: {
   let previewAdj: Adj | null = null;
   let aiPreview: { op: string; label: string; image: string } | null = null;
   let aiBusy = "";
+  /* Exterior and pool tools can be revealed on a photo filed under a generic room label. */
+  let showAllExteriorAi = false;
+  /* Changing Seasons picks its season inline before anything is charged. */
+  let seasonOpen = false;
+  let seasonId = "summer";
   let saveFailed = false;
   /* Detail and lens run as a real pixel pass; the preview shows that pass. */
   let detailPreview: { key: string; url: string } | null = null;
@@ -1786,7 +1792,32 @@ export async function openPhotoEditor(opts: {
   function paintPanel() {
     const s = st();
     const traits = detectPhotoTraits(cur());
-    const ops = photoEnhancements(traits);
+    const ops = photoEnhancements(traits, { includeExterior: showAllExteriorAi });
+    const seasonCard =
+      seasonOpen && ops.some((o) => o.op === "change_season")
+        ? `<div class="rdpe-season-picker">
+             <b class="rdpe-season-t">Select Season</b>
+             <div class="rdpe-season-grid" role="group" aria-label="Select Season">${SEASON_OPTIONS.map(
+               (o) =>
+                 `<button type="button" class="rdpe-chip ${o.id === seasonId ? "on" : ""}" data-season="${o.id}" aria-pressed="${
+                   o.id === seasonId ? "true" : "false"
+                 }" ${aiBusy ? "disabled" : ""}>${esc(o.label)}</button>`,
+             ).join("")}</div>
+             <div class="rdpe-season-act">
+               <button type="button" class="btn btn-primary btn-sm" data-act="runseason" ${aiBusy ? "disabled" : ""}>${
+                 aiBusy === "change_season" ? "Working…" : "Run Changing Seasons (1 Credit)"
+               }</button>
+               <button type="button" class="btn btn-ghost btn-sm" data-act="cancelseason" ${aiBusy ? "disabled" : ""}>Cancel</button>
+             </div>
+           </div>`
+        : "";
+    const extToggle = traits.interior
+      ? `<button type="button" class="rdpe-ext-toggle" data-act="toggleextai" aria-pressed="${
+          showAllExteriorAi ? "true" : "false"
+        }"><i data-lucide="${showAllExteriorAi ? "eye-off" : "trees"}"></i><span>${
+          showAllExteriorAi ? "Hide Exterior &amp; Pool Tools" : "Show Exterior &amp; Pool Tools"
+        }</span></button>`
+      : "";
     const opBtn = (o: { op: string; label: string; icon: string; credits: number }) =>
       `<button type="button" class="rdpe-aiop ${s.aiOps.includes(o.op) ? "on" : ""} ${
         aiBusy === o.op ? "busy" : ""
@@ -1895,6 +1926,8 @@ export async function openPhotoEditor(opts: {
         "sparkles",
         `<p class="rdpe-note">Real Estate Corrections That Run On The Server. Nothing Runs Automatically, And Every Result Is Saved As A New Version.</p>
          <div class="rdpe-ai">${ops.map(opBtn).join("")}</div>
+         ${seasonCard}
+         ${extToggle}
          <button type="button" class="rdpe-cont" data-continue="object">
            <i data-lucide="mouse-pointer-square-dashed"></i>
            <span><b>Continue In Object Edit</b><em>Select, remove, replace, or modify a specific object.</em></span>
@@ -2376,8 +2409,13 @@ export async function openPhotoEditor(opts: {
 
   /* ------------------------------------------------------------ AI edits */
 
-  async function runAi(op: string) {
+  async function runAi(op: string, preset?: { instruction: string; label: string }) {
     if (aiBusy) return;
+    /* Changing Seasons needs a season first: the inline picker is its confirmation step. */
+    if (op === "change_season" && !preset) {
+      seasonOpen = true;
+      return paintPanel();
+    }
     /* Privacy Blur is a local, free tool — it never reaches the credit path. */
     if (op === "privacy_blur") {
       pv().open = true;
@@ -2386,7 +2424,7 @@ export async function openPhotoEditor(opts: {
     const meta = enhancementByOp(op);
     if (!meta) return;
     /* Nothing that spends a credit or rewrites the scene runs from one click. */
-    const ok = await confirmDialog({
+    const ok = preset ? true : await confirmDialog({
       title: meta.requiresTarget ? `Confirm ${meta.label}` : `Run ${meta.label}?`,
       body: meta.requiresTarget
         ? `${meta.label} Works On The Area Currently In View. Confirm The Target Before It Runs. Your Current Image Is Kept If Anything Fails.`
@@ -2395,7 +2433,8 @@ export async function openPhotoEditor(opts: {
       confirmLabel: `Use ${meta.credits} Credit${meta.credits === 1 ? "" : "s"}`,
     });
     if (!ok) return;
-    let instruction = "";
+    const instruction = preset?.instruction ?? "";
+    const label = preset?.label ?? meta.label;
     aiBusy = op;
     paint();
     try {
@@ -2410,8 +2449,9 @@ export async function openPhotoEditor(opts: {
           ...(instruction ? { instruction } : {}),
         },
       });
-      aiPreview = { op, label: meta.label, image: res.image };
-      rdToast(`${meta.label} Preview Ready. Apply Or Discard.`);
+      aiPreview = { op, label, image: res.image };
+      if (op === "change_season") seasonOpen = false;
+      rdToast(`${label} Preview Ready. Apply Or Discard.`);
     } catch (err: any) {
       rdToast(err?.message || "That Edit Could Not Be Completed.", "error");
     } finally {
@@ -2996,6 +3036,7 @@ export async function openPhotoEditor(opts: {
     if (i < 0 || i >= photos.length || i === index) return;
     if ((await guardUnsaved("Moving To Another Photo")) === "stay") return;
     aiPreview = null;
+    seasonOpen = false;
     cropMode = false;
     cropView = null;
     index = i;
@@ -3077,6 +3118,11 @@ export async function openPhotoEditor(opts: {
     if (cont) return void continueWith(cont.getAttribute("data-continue") as string);
     const ai = t.closest("[data-ai]");
     if (ai) return void runAi(ai.getAttribute("data-ai") as string);
+    const season = t.closest("[data-season]");
+    if (season) {
+      seasonId = season.getAttribute("data-season") as string;
+      return paintPanel();
+    }
     const pdel = t.closest("[data-preset-del]");
     if (pdel) {
       removePreset(pdel.getAttribute("data-preset-del") as string);
@@ -3107,6 +3153,23 @@ export async function openPhotoEditor(opts: {
     if (act === "panel") {
       host.classList.toggle("rdpe-panel-off");
       return void paintCropBox();
+    }
+    if (act === "toggleextai") {
+      showAllExteriorAi = !showAllExteriorAi;
+      if (!showAllExteriorAi) seasonOpen = false;
+      return paintPanel();
+    }
+    if (act === "cancelseason") {
+      seasonOpen = false;
+      return paintPanel();
+    }
+    if (act === "runseason") {
+      const pick = SEASON_OPTIONS.find((o) => o.id === seasonId) ?? SEASON_OPTIONS[0];
+      if (!pick) return;
+      return void runAi("change_season", {
+        instruction: pick.prompt,
+        label: `Changing Seasons (${pick.label})`,
+      });
     }
     if (act === "aiapply") return applyAi();
     if (act === "aicancel") {
