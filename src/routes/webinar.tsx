@@ -25,7 +25,7 @@ import { registerForWebinar } from "@/lib/webinar.functions";
 import "@/styles/rd-webinar.css";
 
 const TITLE =
-  "Free Online Training: How to Get Paid to Virtually Stage Homes | RealDesigns with Dolmar & Keisha Cross";
+  "Free Online Training: How To Get Paid To Virtually Stage Homes | RealDesigns With Dolmar & Keisha Cross";
 const DESC =
   "Free online training with Dolmar & Keisha Cross: how to start a virtual staging and shoppable room design service with RealDesigns. Reserve your free seat.";
 
@@ -251,7 +251,7 @@ function WebinarPage() {
   return (
     <div className="rd-webinar">
       <div className="top-strip">
-        <span>Free Online Training with Dolmar & Keisha Cross. New Sessions Every 15 Minutes.</span>
+        <span>Free Online Training With Dolmar & Keisha Cross. New Sessions Every 15 Minutes.</span>
       </div>
 
       <header className="site-header">
@@ -271,10 +271,10 @@ function WebinarPage() {
         <section className="hero" id="register">
           <div className="wrap hero-grid">
             <div>
-              <span className="eyebrow">Free Online Training: How to Get Paid Staging Homes</span>
+              <span className="eyebrow">Free Online Training: How To Get Paid Staging Homes</span>
               <h1 style={{ marginTop: 12 }}>
-                How to <span style={{ color: "var(--red)" }}>Get Paid</span> to Virtually Stage Homes
-                & Share Shoppable Room Designs in{" "}
+                How To <span style={{ color: "var(--red)" }}>Get Paid</span> To Virtually Stage Homes
+                & Share Shoppable Room Designs In{" "}
                 <span style={{ color: "var(--red)" }}>Under 60 Seconds</span>
               </h1>
               <p className="hero-sub">
@@ -376,7 +376,7 @@ function WebinarPage() {
           <div className="wrap metrics-grid">
             <div className="metric">
               <div className="metric-val red">60 Sec</div>
-              <div className="metric-lbl">Photo to Client Presentation</div>
+              <div className="metric-lbl">Photo To Client Presentation</div>
             </div>
             <div className="metric">
               <div className="metric-val">+247%</div>
@@ -435,7 +435,7 @@ function WebinarPage() {
             <div className="section-head">
               <span className="eyebrow">Inside This Free Online Training</span>
               <h2 className="oneline" style={{ marginTop: 8 }}>
-                3 Steps to Your First Paid Staging Client
+                3 Steps To Your First Paid Staging Client
               </h2>
               <p>
                 Watch us take one raw phone photo from a vacant listing and turn it into a paid
@@ -531,7 +531,7 @@ function WebinarPage() {
             <div className="bonus-box">
               <div>
                 <span className="eyebrow">
-                  Unlocked Automatically When You Finish the Training ($497 Value)
+                  Unlocked Automatically When You Finish The Training ($497 Value)
                 </span>
                 <h2 className="oneline" style={{ marginTop: 8 }}>
                   Claim Your Free First-Client Launch Bundle + 25 HD Credits
@@ -570,7 +570,7 @@ function WebinarPage() {
           <span className="footer-links">
             <Link to="/privacy">Privacy Policy</Link>
             <span aria-hidden="true">·</span>
-            <Link to="/terms">Terms of Service</Link>
+            <Link to="/terms">Terms Of Service</Link>
             <span aria-hidden="true">·</span>
             <span>Results Vary By Effort & Market</span>
           </span>

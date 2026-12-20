@@ -11,7 +11,7 @@ export const CreditSummary = memo(function CreditSummary() {
     <div className="credit-box">
       <div className="lab">
         <span>Credits</span>
-        <b id="credLab">&mdash;</b>
+        <b id="credLab">-</b>
       </div>
       <div className="meter">
         <i style={{ width: "0%" }} />

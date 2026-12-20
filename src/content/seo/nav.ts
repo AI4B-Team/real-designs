@@ -65,7 +65,6 @@ export const FOOTER_GROUPS: NavGroup[] = [
   {
     heading: "Planning",
     links: [
-      { href: "/rehab-cost-calculator", label: "Rehab Calculator" },
       { href: "/arv-calculator", label: "ARV Calculator" },
       { href: "/rehab-cost-calculator", label: "Rehab Cost Calculator" },
       { href: "/pricing", label: "Pricing" },
@@ -118,7 +117,6 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { href: null, label: "Shopping Lists" },
       { href: "/rehab-cost-calculator", label: "Rehab Cost Calculator" },
-      { href: "/rehab-cost-calculator", label: "Rehab Calculator" },
       { href: "/arv-calculator", label: "ARV Calculator" },
       { href: "/pricing", label: "Pricing" },
     ],

@@ -126,23 +126,23 @@ function FreeStagingTool() {
       ]}
       faqs={[
         {
-          q: "Do I have to disclose that the staging is virtual?",
+          q: "Do I Have To Disclose That The Staging Is Virtual?",
           a: "Assume yes. Most MLSs and many state licensing bodies require images with virtual furnishings to be identified as such, and requirements vary and change. Confirm the exact wording and placement with your MLS and your state body. Labeling costs you nothing and removes an entire category of complaint.",
         },
         {
-          q: "Can you stage a room that still has furniture in it?",
+          q: "Can You Stage A Room That Still Has Furniture In It?",
           a: "Yes. The existing furniture is removed first and the room is restaged, which is often better than photographing around a tenant's belongings. What cannot be removed is anything permanent or anything hiding a defect, because that crosses from presentation into misrepresentation.",
         },
         {
-          q: "Will the furniture be the right size for the room?",
+          q: "Will The Furniture Be The Right Size For The Room?",
           a: "Scale is derived from the geometry in the photo rather than pasted from a catalogue, so pieces are placed against the real dimensions of the space. Shoot from a corner at chest height and keep the camera level, since a tilted camera distorts the room and anything placed inside it.",
         },
         {
-          q: "How many photos can I stage for free?",
+          q: "How Many Photos Can I Stage For Free?",
           a: "Your first image is free with no account. A free account adds a small daily allowance, and agents staging full galleries every week are better served by a paid plan. There is no card required to try it and nothing starts billing on its own.",
         },
         {
-          q: "Can I use these images for print and social as well as the MLS?",
+          q: "Can I Use These Images For Print And Social As Well As The MLS?",
           a: "Yes, subject to the same disclosure rules and to your brokerage advertising policy. Keep the disclosure with the image wherever it travels, because a staged photo reposted to social without its caption is the exact situation the rules were written for.",
         },
       ]}

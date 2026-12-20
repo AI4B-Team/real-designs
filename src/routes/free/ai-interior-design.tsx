@@ -127,23 +127,23 @@ function FreeInteriorTool() {
       ]}
       faqs={[
         {
-          q: "Is this actually free?",
+          q: "Is This Actually Free?",
           a: "Your first design costs nothing and requires no account. After that a free account gives you a small daily allowance, and paid plans exist for people running many properties or client projects. There is no card required to see your first result and no trial that quietly starts billing.",
         },
         {
-          q: "Do you keep or train on my photos?",
+          q: "Do You Keep Or Train On My Photos?",
           a: "Photos are processed to produce your design and are attached to your project if you create an account. You can delete a project and its images at any time. Do not upload photos containing other people's private information, since a listing photo and a personal photo are not the same thing.",
         },
         {
-          q: "Do you show what the work will cost?",
+          q: "Do You Show What The Work Will Cost?",
           a: "Not yet. Budget and contractor scope are coming soon and will only switch on in markets with verified local cost data behind them. Until then REAL DESIGNS shows you the design and stays quiet about the price rather than guessing.",
         },
         {
-          q: "Can I use the images in a listing or an advertisement?",
+          q: "Can I Use The Images In A Listing Or An Advertisement?",
           a: "Any image showing furniture or finishes that do not exist must be labeled as a virtual rendering wherever your market requires it, and most do. Rules vary by state and by individual MLS. Confirm the wording with your brokerage and your MLS before publishing, and never present a redesign as the current condition of a property.",
         },
         {
-          q: "Will the design move my walls?",
+          q: "Will The Design Move My Walls?",
           a: "Not unless you choose the Reimagine intensity, which explicitly puts layout in play. At every other setting Reality Lock treats walls, window openings, door openings and ceiling height as fixed, so the room you get back is the room you photographed with different finishes in it.",
         },
       ]}

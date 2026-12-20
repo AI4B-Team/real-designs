@@ -117,23 +117,23 @@ function FreeRehabTool() {
       ]}
       faqs={[
         {
-          q: "Do I need a photo or an account to use this?",
+          q: "Do I Need A Photo Or An Account To Use This?",
           a: "Neither. The calculator runs entirely on room type, size and finish grade, so you can use it standing in a driveway before you own anything. An account only matters when you want to save scenarios or attach them to a photo based design.",
         },
         {
-          q: "Where do the unit rates come from?",
+          q: "Where Do The Unit Rates Come From?",
           a: "They are published national unit rates for materials and labor by trade, applied to the quantities your inputs imply and then spread into a low and high band. They are not sourced from your local subcontractors, which is exactly why the output is a planning range and not a bid.",
         },
         {
-          q: "Should I use this to underwrite a purchase?",
+          q: "Should I Use This To Underwrite A Purchase?",
           a: "Use it to screen deals and to size an initial offer, then verify with real bids before you remove contingencies. Use the high end of the range. Add holding costs, closing costs and a contingency, since a rehab budget that ignores time is not a budget.",
         },
         {
-          q: "Why is my contractor's quote higher than the range?",
+          q: "Why Is My Contractor's Quote Higher Than The Range?",
           a: "Common reasons are local labor rates well above national averages, hidden conditions found on site, permit and inspection requirements, difficult access, and scope you described loosely but they priced completely. Ask for the line items and compare them to yours before assuming anyone is wrong.",
         },
         {
-          q: "Does it handle a whole house or only one room?",
+          q: "Does It Handle A Whole House Or Only One Room?",
           a: "Add as many rooms as the project contains and the totals accumulate. For a whole house, remember to include the items that do not belong to a single room, such as exterior work, systems and flooring in circulation space, since those are easy to forget and rarely cheap.",
         },
       ]}
@@ -143,7 +143,7 @@ function FreeRehabTool() {
         "/renovation-cost-estimator",
         "/rental-grade-vs-retail-grade",
         "/ai-design-for-house-flippers",
-        "/renovation-cost-estimator",
+        "/kitchen-remodel-cost",
       ]}
       ctaTitle="Price The Rehab Before You Make The Offer."
       ctaBody="Room by room, grade by grade, with a range you can take into a negotiation."

@@ -1,5 +1,5 @@
 /* ============================================================
-   ResultSummaryPanel — the single white "result summary" tray
+   ResultSummaryPanel, the single white "result summary" tray
    used across the marketing site and the application.
    Do not fork this. Change it here and it changes everywhere.
    ============================================================ */
@@ -204,5 +204,16 @@
 
   .rsp-value {
     font-size: 13px;
+  }
+}
+@media (max-width: 640px) {
+  .rd-site.rd-lp .calc .rsp .rsp-lead {
+    grid-column: 1 / -1;
+    padding: 16px 18px;
+    border-left: 0;
+  }
+  .rd-site.rd-lp .calc .rsp .rsp-primary,
+  .rd-site.rd-lp .calc .rsp-compact .rsp-primary {
+    font-size: clamp(1rem, 4.5vw, 1.35rem);
   }
 }

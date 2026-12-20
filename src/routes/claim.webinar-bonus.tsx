@@ -178,7 +178,7 @@ function GuestHero() {
           search={{ mode: "signup", next: WEBINAR_BONUS_PATH }}
           className="btn btn-primary btn-lg wb-cta"
         >
-          Sign In or Create Free Account to Unlock Your 25 Free HD Credits & Launch Bundle
+          Claim 25 Free Credits & Bundle
         </Link>
       </div>
       <p className="wb-fine">Free to start. No credit card required.</p>

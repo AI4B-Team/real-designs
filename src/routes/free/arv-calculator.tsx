@@ -117,23 +117,23 @@ function FreeArvTool() {
       ]}
       faqs={[
         {
-          q: "Is this an appraisal?",
+          q: "Is This An Appraisal?",
           a: "No. It is a planning calculator that applies arithmetic to numbers you supply. An appraisal is performed by a licensed appraiser who inspects the property and defends the comparables. Lenders will require one, and it can disagree with your model for reasons the model cannot see.",
         },
         {
-          q: "What percentage should I actually use?",
+          q: "What Percentage Should I Actually Use?",
           a: "Seventy percent is the common default and a fair starting point. Tighten toward sixty five in slow or falling markets, on unfamiliar neighborhoods, or on properties older than fifty years where hidden conditions are likely. Loosen only when your rehab costs are genuinely predictable and your sale timeline is short.",
         },
         {
-          q: "Does the rule work for a rental instead of a flip?",
+          q: "Does The Rule Work For A Rental Instead Of A Flip?",
           a: "Not really. Rentals are underwritten on cash flow, cap rate and debt service coverage rather than resale margin, so ARV matters mainly for refinancing. If you plan to refinance out, ARV still sets your ceiling, but the seventy percent screen is the wrong test for a hold.",
         },
         {
-          q: "How do I get the rehab number to put into this?",
+          q: "How Do I Get The Rehab Number To Put Into This?",
           a: "Use the free rehab cost calculator to build a room by room planning range, then enter the high end here rather than the low end. Deals should survive the pessimistic version of the budget, because the pessimistic version is the one that tends to happen.",
         },
         {
-          q: "Can I trust the profit figure?",
+          q: "Can I Trust The Profit Figure?",
           a: "Treat it as a screen, not a forecast. It reflects the inputs you gave it and cannot know your financing terms, your actual holding period, concessions at closing or what an inspection will turn up. Deals that look thin here are almost always thinner in reality.",
         },
       ]}

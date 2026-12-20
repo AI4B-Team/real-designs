@@ -53,7 +53,7 @@ const SECTIONS = [
 
 function AboutPage() {
   return (
-    <div className="rd-site rd-legal">
+    <div className="rd-site rd-legal rd-about">
       <SiteHeader />
 
       <main className="rd-legal-main">

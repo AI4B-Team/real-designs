@@ -181,9 +181,9 @@ function AuthPage() {
           </span>
         </a>
         <h2>
-          Redesign any space with AI.
+          Redesign Any Space With AI.
           <br />
-          See the design. Share it in minutes.
+          See The Design. Share It In Minutes.
         </h2>
 
         <p className="sub">
@@ -225,7 +225,7 @@ function AuthPage() {
               </i>
             </span>
           </a>
-          <h2>Redesign any space with AI.</h2>
+          <h2>Redesign Any Space With AI.</h2>
           <p>Free to start · 5 designs daily · No credit card required</p>
         </div>
 

@@ -157,6 +157,12 @@
   margin: 0 auto 44px;
   text-align: center;
 }
+@media (min-width: 641px) {
+  .rd-site.rd-lp .dark .sec-head,
+  .rd-site.rd-lp .dark .sec-head h2 {
+    max-width: none;
+  }
+}
 
 .rd-site .sec-head h2 + p {
   margin-top: 15px;
