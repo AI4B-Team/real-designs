@@ -472,7 +472,10 @@ export function lastCheckedLabel(iso?: string | null): string {
   const t = Date.parse(iso);
   if (!isFinite(t)) return "Price And Availability Not Checked Yet";
   const mins = Math.max(0, Math.round((Date.now() - t) / 60000));
-  if (mins < 60) return `Price Checked ${mins || 1} Minute${mins === 1 ? "" : "s"} Ago`;
+  if (mins < 60) {
+    const m = mins || 1;
+    return `Price Checked ${m} Minute${m === 1 ? "" : "s"} Ago`;
+  }
   const hrs = Math.round(mins / 60);
   if (hrs < 24) return `Price Checked ${hrs} Hour${hrs === 1 ? "" : "s"} Ago`;
   const days = Math.round(hrs / 24);

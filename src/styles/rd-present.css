@@ -78,8 +78,8 @@
   overflow: hidden;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
 }
-/* The app-wide reset (.rd-app * { padding: 0 }) has the same weight as a
-   single class, so these carry the dialog too and never depend on file order. */
+/* Keep dialog selectors explicit so modal padding remains stable alongside
+   the other app styles. */
 .pk-box > .pk-head,
 [role="dialog"] .pk-head {
   display: flex;
@@ -399,6 +399,23 @@
   margin-left: auto;
 }
 
+@media (max-width: 640px) {
+  .pk-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .pk-row-t {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .pk-row > .pill {
+    flex-shrink: 0;
+  }
+  .pk-row-a {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}
 
 /* Overflow menu on a presentation row: labelled actions, never bare icons. */
 .pk-more { position: relative; }

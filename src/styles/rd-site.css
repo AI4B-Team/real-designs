@@ -22,8 +22,7 @@
   --sh-lg: 0 2px 4px rgba(17, 17, 19, 0.06), 0 24px 60px rgba(17, 17, 19, 0.12);
 }
 
-.rd-site,
-.rd-site * {
+:where(.rd-site, .rd-site *) {
   box-sizing: border-box;
   margin: 0;
   padding: 0;

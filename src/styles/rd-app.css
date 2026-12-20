@@ -33,8 +33,7 @@
   --sh: var(--rd-shadow-2);
 }
 
-.rd-app,
-.rd-app * {
+:where(.rd-app, .rd-app *) {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
