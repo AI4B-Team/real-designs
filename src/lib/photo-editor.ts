@@ -1663,7 +1663,7 @@ export async function openPhotoEditor(opts: {
       const on = compareEnabled(edited) && showCompareControl(edited);
       hold.hidden = !on;
       hold.toggleAttribute("disabled", !on);
-      hold.title = "Hold To Compare With The Editor Original";
+      hold.title = "Hold To Compare";
     }
     /* The badge names the image on screen, never the selected tool. */
     applyCanvasBadge(
@@ -3706,7 +3706,7 @@ function embeddedShellHtml(label: string): string {
         <span class="rdpe-badge">Original</span>
       </div>
       <div class="rdpe-underbar">
-        <button type="button" class="rdpe-hold" id="rdpeHold" data-hold><i data-lucide="eye"></i>Hold To Compare</button>
+        <button type="button" class="rdpe-hold" id="rdpeHold" data-hold title="Hold To Compare" aria-label="Hold To Compare"><i data-lucide="eye"></i>Compare</button>
         <span class="rdpe-prov" id="rdpeProv"></span>
       </div>
     </section>
@@ -3762,7 +3762,7 @@ function shellHtml(back: string): string {
         <span class="rdpe-badge">Original</span>
       </div>
       <div class="rdpe-underbar">
-        <button type="button" class="rdpe-hold" id="rdpeHold" data-hold><i data-lucide="eye"></i>Hold To Compare</button>
+        <button type="button" class="rdpe-hold" id="rdpeHold" data-hold title="Hold To Compare" aria-label="Hold To Compare"><i data-lucide="eye"></i>Compare</button>
         <span class="rdpe-prov" id="rdpeProv"></span>
       </div>
       <div class="rdpe-strip" id="rdpeStrip"></div>

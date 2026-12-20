@@ -3376,3 +3376,25 @@
   .rd-app .rdw-resbar { gap: 7px; }
   .rd-app .rdw-resbar > .insp-actions { margin-top: 0; }
 }
+
+/* Version History controls keep their labels on one line at every width. */
+.rd-app .rdw-vers-h > b,
+.rd-app .rdw-vers-n,
+.rd-app .rdw-vers-a .btn,
+.rd-app .rdw-vers-t,
+.rd-app .rdw-cmp-slot .rdpe-hold {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.rd-app .rdw-cmp-slot,
+.rd-app .rdw-vers-a {
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .rd-app .rdw-vers-h {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+}
