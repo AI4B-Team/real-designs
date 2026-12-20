@@ -3371,3 +3371,8 @@
 
 .rdw-resbar { align-items: center; }
 .rdw-resbar > [data-rda="editmenu"] { align-self: center; flex: 0 0 auto; }
+
+@media (min-width: 721px) {
+  .rdw-resbar { gap: 7px; }
+  .rdw-resbar > .insp-actions { margin-top: 0; }
+}
