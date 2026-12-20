@@ -527,7 +527,7 @@ export function mountStudioResultActions() {
     if (!b) {
       b = document.createElement("button");
       b.setAttribute("type", "button");
-      b.className = "btn btn-ghost btn-sm";
+      b.className = "btn btn-ghost btn-xs";
       b.dataset["rda"] = "editmenu";
       b.innerHTML = '<i data-lucide="pencil"></i>Edit';
       row.insertBefore(b, row.firstChild);

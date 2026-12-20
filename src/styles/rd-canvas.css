@@ -3368,3 +3368,6 @@
     flex: 0 0 auto;
   }
 }
+
+.rdw-resbar { align-items: center; }
+.rdw-resbar > [data-rda="editmenu"] { align-self: center; flex: 0 0 auto; }
