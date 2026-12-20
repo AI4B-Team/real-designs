@@ -1679,18 +1679,18 @@ export function initApp(): () => void {
     window.rdPaintBillingEvents = paintBillingEvents;
 
     const PANE_META = {
-      profile: ["Profile", "How you appear to teammates and clients"],
-      security: ["Security", "Password, two factor and active sessions"],
-      notifs: ["Notifications", "What we email and push to you"],
-      billing: ["Subscription", "Plan, usage and payment method"],
-      invoices: ["Invoices", "Receipts for paid plans and credit top ups"],
-      team: ["Team", "Members, roles and seat usage"],
-      brand: ["Brand Kit", "Applied to exports, decks and client links"],
-      defaults: ["Defaults", "Applied to every new design"],
-      api: ["API & White Label", "Business plan feature"],
-      danger: ["Data & Privacy", "Export or permanently remove your data"],
-      integrations: ["Integrations", "Services you connect, and what the platform provides"],
-      watch: ["Site Watch", "Monitor a listing site you own and prepare videos for new properties"],
+      profile: ["Profile", "How You Appear To Teammates And Clients"],
+      security: ["Security", "Password, Two Factor And Active Sessions"],
+      notifs: ["Notifications", "What We Email And Push To You"],
+      billing: ["Subscription", "Plan, Usage And Payment Method"],
+      invoices: ["Invoices", "Receipts For Paid Plans And Credit Top Ups"],
+      team: ["Team", "Members, Roles And Seat Usage"],
+      brand: ["Brand Kit", "Applied To Exports, Decks And Client Links"],
+      defaults: ["Defaults", "Applied To Every New Design"],
+      api: ["API & White Label", "Business Plan Feature"],
+      danger: ["Data & Privacy", "Export Or Permanently Remove Your Data"],
+      integrations: ["Integrations", "Services You Connect, And What The Platform Provides"],
+      watch: ["Site Watch", "Monitor A Listing Site You Own And Prepare Videos For New Properties"],
     };
     function acctPane(k) {
       if (!PANE_META[k]) k = "profile";
@@ -3944,12 +3944,12 @@ export function initApp(): () => void {
     } catch (_) {}
 
     const gsteps = [
-      "Reading room geometry",
-      "Applying object locks",
-      "Applying design intensity",
-      "Selecting retail grade finishes",
-      "Rendering the space",
-      "Finishing the image",
+      "Reading Room Geometry",
+      "Applying Object Locks",
+      "Applying Design Intensity",
+      "Selecting Retail Grade Finishes",
+      "Rendering The Space",
+      "Finishing The Image",
     ];
     let busy = false,
       lastRender = null,
@@ -5126,34 +5126,34 @@ export function initApp(): () => void {
 
     const ROOM_TOOL_STEPS = {
       stage: [
-        "Reading the empty room",
-        "Choosing furniture that fits",
-        "Placing and lighting the set",
-        "Rendering the staged room",
+        "Reading The Empty Room",
+        "Choosing Furniture That Fits",
+        "Placing And Lighting The Set",
+        "Rendering The Staged Room",
       ],
       declutter: [
-        "Reading the room",
-        "Marking clutter and personal items",
-        "Filling the space naturally",
-        "Rendering the clean room",
+        "Reading The Room",
+        "Marking Clutter And Personal Items",
+        "Filling The Space Naturally",
+        "Rendering The Clean Room",
       ],
       materials: [
-        "Reading surfaces and finishes",
-        "Selecting the new materials",
-        "Matching light and reflection",
-        "Rendering the swap",
+        "Reading Surfaces And Finishes",
+        "Selecting The New Materials",
+        "Matching Light And Reflection",
+        "Rendering The Swap",
       ],
       sketch: [
-        "Reading the sketch lines",
-        "Building the geometry",
-        "Applying real materials",
-        "Rendering the photo",
+        "Reading The Sketch Lines",
+        "Building The Geometry",
+        "Applying Real Materials",
+        "Rendering The Photo",
       ],
       angle: [
-        "Reading room geometry",
-        "Moving the virtual camera",
-        "Keeping the design consistent",
-        "Rendering the new angle",
+        "Reading Room Geometry",
+        "Moving The Virtual Camera",
+        "Keeping The Design Consistent",
+        "Rendering The New Angle",
       ],
     };
 
@@ -8499,10 +8499,10 @@ ${picks
       if (sub)
         sub.textContent = rooms.length
           ? rooms.length +
-            (rooms.length === 1 ? " room" : " rooms") +
-            " on file, " +
+            (rooms.length === 1 ? " Room" : " Rooms") +
+            " On File, " +
             BATCH_ROOMS.length +
-            " with a photo"
+            " With A Photo"
           : "No Rooms On This Property Yet";
       const st = batchStateEl();
       if (st) {
@@ -13620,8 +13620,8 @@ ${picks
       const name = PLAN_NAME[c.plan] || c.plan;
       sub.textContent =
         c.plan === "free"
-          ? "Free plan \u00b7 5 designs a day"
-          : name + " plan \u00b7 billed annually";
+          ? "Free Plan \u00b7 5 Designs A Day"
+          : name + " Plan \u00b7 Billed Annually";
       const st = document.getElementById("billStatus");
       if (st) {
         st.textContent = c.plan === "free" ? "Free" : "Active";
@@ -13804,21 +13804,21 @@ ${picks
         state.className = "pill " + (s.plan === "free" ? "p-ink" : pill[1]);
       }
       if (s.plan === "free") {
-        renew.textContent = "Free plan \u00b7 5 designs a day, no card on file";
+        renew.textContent = "Free Plan \u00b7 5 Designs A Day, No Card On File";
       } else if (s.cancel_at_period_end) {
-        renew.textContent = (PLAN_NAME[s.plan] || s.plan) + " \u00b7 ends " + fmtDate(s.period_end);
+        renew.textContent = (PLAN_NAME[s.plan] || s.plan) + " \u00b7 Ends " + fmtDate(s.period_end);
       } else if (s.status === "past_due") {
         renew.textContent =
-          (PLAN_NAME[s.plan] || s.plan) + " \u00b7 renewal was due " + fmtDate(s.period_end);
+          (PLAN_NAME[s.plan] || s.plan) + " \u00b7 Renewal Was Due " + fmtDate(s.period_end);
       } else {
         renew.textContent =
           (PLAN_NAME[s.plan] || s.plan) +
-          " \u00b7 renews " +
+          " \u00b7 Renews " +
           fmtDate(s.period_end) +
           (s.next_refill_on
-            ? " \u00b7 next " +
+            ? " \u00b7 Next " +
               s.monthly_credits.toLocaleString() +
-              " credits on " +
+              " Credits On " +
               fmtDate(s.next_refill_on)
             : "");
       }

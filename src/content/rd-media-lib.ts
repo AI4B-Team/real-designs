@@ -185,7 +185,7 @@ function shell() {
   </div>
 
   <div class="ml-bar">
-    <label class="ml-search"><i data-lucide="search"></i><input id="mlQ" placeholder="Search property, project, room or filename"></label>
+    <label class="ml-search"><i data-lucide="search"></i><input id="mlQ" placeholder="Search Property, Project, Room Or Filename"></label>
     <label class="ml-sel"><span class="sr-only">Property</span><select id="mlProp">
       <option value="all">All Properties</option>
       <option value="none">Unassigned</option>
@@ -518,6 +518,7 @@ function hoverBar(m, g, proc) {
   if (canEditImage(m) || g === "images") acts.push(["edit", "pencil", "Edit"]);
   acts.push(["dl", "download", "Download"]);
   acts.push(["more", "ellipsis", "More"]);
+  if (!acts.length) return "";
   return `<div class="rda-bar rda-hover">${acts
     .map(
       ([k, icon, label]) =>
