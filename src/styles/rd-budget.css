@@ -730,7 +730,7 @@
 .sbp .sbp-kpis {
   container-type: inline-size;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
 }
 .sbp .sbp-kpi {
@@ -866,6 +866,7 @@
 }
 .sbp .sbp-room-sum > div {
   display: grid;
+  justify-items: center;
   gap: 3px;
 }
 .sbp .sbp-room-sum dt {
@@ -904,29 +905,28 @@
 }
 .sbp .sbp-col-img { width: 6%; }
 .sbp .sbp-col-name { width: 27%; }
-.sbp .sbp-col-category { width: 20%; }
+.sbp .sbp-col-category { width: 18%; }
 .sbp .sbp-col-retailer { width: 14%; }
-.sbp .sbp-col-qty { width: 4%; }
-.sbp .sbp-col-unit { width: 9%; }
-.sbp .sbp-col-total { width: 9%; }
+.sbp .sbp-col-qty { width: 5%; }
+.sbp .sbp-col-unit { width: 9.5%; }
+.sbp .sbp-col-total { width: 9.5%; }
 .sbp .sbp-col-link { width: 11%; }
 .sbp .sbp-table-editable .sbp-col-name { width: 23%; }
-.sbp .sbp-table-editable .sbp-col-category { width: 19%; }
-.sbp .sbp-table-editable .sbp-col-retailer { width: 11%; }
+.sbp .sbp-table-editable .sbp-col-retailer { width: 10%; }
 .sbp .sbp-col-acts { width: 8%; }
 .sbp .sbp-table th {
-  padding: 8px 4px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--sbp-line);
-  font-size: clamp(0.38rem, 0.82cqi, 0.6rem);
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   text-align: left;
   color: #8a867e;
   white-space: nowrap;
 }
 .sbp .sbp-table td {
-  padding: 10px 4px;
+  padding: 10px;
   border-bottom: 1px solid #f3f2ef;
   font-size: 0.84rem;
   vertical-align: middle;
@@ -939,14 +939,11 @@
 .sbp .sbp-table .sbp-num {
   text-align: center;
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .sbp .sbp-table .sbp-c-link,
 .sbp .sbp-table .sbp-c-acts {
   text-align: center;
-}
-.sbp .sbp-table td.sbp-num {
-  font-size: clamp(0.55rem, 1.1cqi, 0.84rem);
 }
 .sbp .sbp-table .sbp-strong {
   font-weight: 800;
@@ -1004,23 +1001,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px;
   white-space: nowrap;
 }
 .sbp .sbp-c-acts {
   text-align: center;
-}
-@media screen and (min-width: 769px) {
-  .sbp .sbp-table .sbp-shop {
-    padding: 0 clamp(3px, 0.8cqi, 11px);
-    gap: 3px;
-    font-size: clamp(0.45rem, 0.95cqi, 0.74rem);
-  }
-  .sbp .sbp-table .sbp-icon {
-    min-width: 24px;
-    padding: 0 3px;
-  }
 }
 .sbp .sbp-icon {
   display: inline-flex;
@@ -1232,6 +1218,9 @@
   }
   .sbp .sbp-kpi-dark {
     grid-column: 1 / -1;
+  }
+  .sbp .sbp-kpi-dark > small {
+    font-size: 0.76rem;
   }
 }
 @media screen and (max-width: 768px) {

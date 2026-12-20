@@ -168,7 +168,7 @@ describe("Scope Of Work & Budget Proposal on the client link", () => {
       <PackageReport token="abcdef0123456789" pack={{ ...pack, budget_proposal: budget }} />,
     );
     expect(text).toContain("Scope Of Work & Budget Proposal");
-    expect(text).toContain("Products, Materials & Labor");
+    expect(text).toContain("Products, Labor & 10% Contingency");
     expect(text).toContain("Approval To Finish");
     expect(text).toContain("Prepared By Harbor Homes");
     expect(text).toContain("Ready For Review");
@@ -176,7 +176,7 @@ describe("Scope Of Work & Budget Proposal on the client link", () => {
     expect(text).toContain("Install Countertops");
     expect(text).toContain("Contingency (10%)");
     // $4,000 products + $1,000 labor, plus 10%.
-    expect(host!.querySelector(".sbp-kpi-dark b")?.textContent).toBe("$5,000");
+    expect(host!.querySelector(".sbp-kpi-dark b")?.textContent).toBe("$5,500");
     expect(host!.querySelector(".sbp-grand dd")?.textContent).toBe("$5,500");
     expect(host!.querySelector(".sbp-room-img")?.getAttribute("src")).toBe("https://cdn.test/kitchen.jpg");
     expect(text).toContain("View Redesigned Rooms");
