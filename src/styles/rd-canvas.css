@@ -3332,7 +3332,9 @@
 @media (max-width: 720px) {
   /* Result action row: Edit stays a normal pill matching the other actions */
   .rd-app .rdw-resbar {
-    align-items: flex-start;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
     gap: 8px;
   }
   .rd-app .rdw-resbar > [data-rda="editmenu"] {
@@ -3351,18 +3353,12 @@
     height: 15px;
   }
   .rd-app .rdw-resbar > .insp-actions {
-    flex: 1 1 auto;
-    min-width: 0;
+    display: contents;
   }
 
-  /* Tool rail: tighter, with a soft right-edge fade as a scroll cue */
+  /* Tool rail: tighter, without fading tools at either scroll end */
   .rd-app .studio.rdw .rdw-rail {
     padding: 8px 6px;
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
-  }
-  .rd-app .studio.rdw .rdw-rail .toollist,
-  .rd-app .studio.rdw .rdw-rail > .toolrow {
-    scroll-margin-right: 28px;
   }
 
   /* Version History header stays on one line */
