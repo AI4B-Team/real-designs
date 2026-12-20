@@ -94,6 +94,13 @@ describe("billing mutation surface", () => {
     expect(accountSide).toContain('go("billing")');
   });
 
+  it("omits unavailable Priced Budgets from Billing and top-up cost lists", () => {
+    expect(script).toContain("function visibleCostRows()");
+    expect(script).toContain("r[0] !== BUDGET_TITLE || BUDGET_LIVE");
+    expect(script).toContain('m.querySelector("#upCosts").innerHTML = visibleCostRows().map(');
+    expect(script).toContain("costs.innerHTML = visibleCostRows().map(");
+  });
+
   it("scopes plan clicks to the Billing panel", () => {
     expect(script).toContain('"#p-billing [data-plan]');
     expect(script).not.toContain('"#planRows [data-plan]');

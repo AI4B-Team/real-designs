@@ -13516,6 +13516,9 @@ ${picks
       ["3D Plan", "6 Credits", "A furnished plan from your photo"],
       ["Video", "40 Credits", "A cinematic walkthrough clip"],
     ];
+    function visibleCostRows() {
+      return COST_ROWS.filter((r) => r[0] !== BUDGET_TITLE || BUDGET_LIVE);
+    }
     const PLAN_NAME = { free: "Free", starter: "Starter", pro: "Pro", studio: "Studio" };
     const PLAN_CAP = { free: 5, starter: 200, pro: 2000, studio: 4000 };
 
@@ -13553,7 +13556,7 @@ ${picks
       }
       m.querySelector("#upTitle").textContent = title;
       m.querySelector("#upBody").textContent = body;
-      m.querySelector("#upCosts").innerHTML = COST_ROWS.map(
+      m.querySelector("#upCosts").innerHTML = visibleCostRows().map(
         (r) => "<div><span>" + r[0] + '</span><b class="mono">' + r[1] + "</b></div>",
       ).join("");
       m.classList.add("on");
@@ -13646,7 +13649,7 @@ ${picks
       }
       const costs = document.getElementById("billCosts");
       if (costs)
-        costs.innerHTML = COST_ROWS.map(
+        costs.innerHTML = visibleCostRows().map(
           (r) =>
             '<div class="rowi"><div class="rowt"><b>' +
             r[0] +

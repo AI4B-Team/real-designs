@@ -404,7 +404,7 @@ export function declutterCostSentence(results: number): string {
     " · " +
     c +
     (c === 1 ? " credit" : " credits") +
-    ". Detecting and selecting items is free — you are only charged when you confirm."
+    ". Detecting and selecting items is free. You are only charged when you confirm."
   );
 }
 
@@ -553,7 +553,7 @@ export function buildDeclutterBrief(input: DeclutterBriefInput): DeclutterBrief 
     warnings.push(
       'You marked "' +
         protectedRemovals.map((d) => d.label).join('", "') +
-        '" for removal. That is furniture or a fixture, not clutter — removing it changes the room.',
+        '" for removal. That is furniture or a fixture, not clutter. Removing it changes the room.',
     );
   if (mode.id === "empty_room") warnings.push(EMPTY_ROOM_WARNING);
   if (!MASK_SUPPORT.native) warnings.push(MASK_SUPPORT.note);
@@ -566,7 +566,7 @@ export function buildDeclutterBrief(input: DeclutterBriefInput): DeclutterBrief 
 
   const lines: Array<{ k: string; v: string }> = [
     { k: "Tool", v: "Declutter" },
-    { k: "Mode", v: mode.label + " — " + mode.blurb },
+    { k: "Mode", v: mode.label + ": " + mode.blurb },
     { k: "Room", v: input.roomType || read?.roomType || "Not Set" },
     {
       k: "Removing",

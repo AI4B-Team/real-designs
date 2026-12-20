@@ -24,7 +24,7 @@ export const Route = createFileRoute("/v/$slug")({
         : "Property Presentation | REAL DESIGNS";
     const description =
       deck && !deck.locked
-        ? `${deck.address ? deck.address + " — " : ""}Video walkthrough plus before and after photos, shared through REAL DESIGNS.`
+        ? `${deck.address ? deck.address + ": " : ""}Video walkthrough plus before and after photos, shared through REAL DESIGNS.`
         : "A private property presentation shared through REAL DESIGNS.";
     return {
       meta: [
@@ -125,10 +125,10 @@ function PresentationPage() {
       });
       setSent(
         kind === "approved"
-          ? "Thank you — your approval was sent."
+          ? "Thank you, your approval was sent."
           : kind === "changes"
-            ? "Thank you — your change request was sent."
-            : "Thank you — your comment was sent.",
+            ? "Thank you, your change request was sent."
+            : "Thank you, your comment was sent.",
       );
       setNote("");
     } catch (e: any) {

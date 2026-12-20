@@ -196,8 +196,8 @@ export function rejectionMessage(c: SourceClassification | null): string | null 
     why +
     detail +
     " Sketch To Render only works from a hand sketch, floor plan, blueprint, elevation, line drawing or annotated" +
-    " concept drawing. If this really is a photo of the space, use Redesign, Virtual Stage or Materials instead —" +
-    " they are built for photographs. If it is a drawing, upload a flatter, higher-contrast scan and try again."
+    " concept drawing. If this really is a photo of the space, use Redesign, Virtual Stage or Materials instead." +
+    " They are built for photographs. If it is a drawing, upload a flatter, higher-contrast scan and try again."
   );
 }
 
@@ -1150,7 +1150,7 @@ export function exportPlanText(
   meta: { kind: SketchKindId; dimensions: DimensionEntry[]; cameras: CameraMarker[]; units: UnitId },
 ): string {
   const lines: string[] = [];
-  lines.push("REAL DESIGNS — INTERPRETED PLAN");
+  lines.push("REAL DESIGNS - INTERPRETED PLAN");
   lines.push(CONCEPT_DISCLAIMER);
   lines.push("Generated " + new Date().toISOString());
   lines.push("");
@@ -1172,7 +1172,7 @@ export function exportPlanText(
           boxSentence(i.box) +
           "]" +
           (i.dimension ? " " + i.dimension : "") +
-          (i.detail ? " — " + i.detail : "") +
+          (i.detail ? ": " + i.detail : "") +
           (i.origin === "user" ? " (user)" : " (" + Math.round(i.confidence * 100) + "% confidence)"),
       ),
     );

@@ -262,7 +262,7 @@ export function materialsCostSentence(results: number): string {
     " \u00b7 " +
     c +
     (c === 1 ? " credit" : " credits") +
-    ". Detecting surfaces and browsing materials is free — you are only charged when you confirm."
+    ". Detecting surfaces and browsing materials is free. You are only charged when you confirm."
   );
 }
 
@@ -288,7 +288,7 @@ export const QUALITY_CHECKS = [
   { id: "bleed", question: "Did the new material bleed past the surface boundary onto walls, trim, furniture or fixtures?" },
   { id: "geometry_drift", question: "Did the room geometry, perspective, edges or object positions shift?" },
   { id: "lighting_mismatch", question: "Do the shadows, highlights and reflections on the new material disagree with the room's light?" },
-  { id: "perspective_texture", question: "Does the material texture fail to follow perspective — wrong scale, flat pattern or no foreshortening?" },
+  { id: "perspective_texture", question: "Does the material texture fail to follow perspective: wrong scale, flat pattern or no foreshortening?" },
   { id: "occlusion_lost", question: "Is the new material drawn over furniture, rugs, appliances or anything that should sit on top of the surface?" },
   { id: "seam_grout", question: "Are the seams, grout lines, planks or joints inconsistent, misaligned or missing?" },
   { id: "not_applied", question: "Is the selected surface unchanged, so the requested material was not applied at all?" },
