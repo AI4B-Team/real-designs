@@ -426,3 +426,181 @@
   color: #141414;
   text-decoration: none;
 }
+
+/* ================================================================
+   Scope Of Work & Budget Proposal on the client link
+   ================================================================ */
+.sp-wrap.sp-proposal {
+  max-width: 1280px;
+  min-height: 100vh;
+  padding: 18px clamp(12px, 2.4vw, 28px) 64px;
+  background: #f7f6f4;
+}
+.sp-proposal .sbp {
+  --sbp-accent: var(--sp-accent, #c92a2a);
+  --sbp-accent-dk: color-mix(in srgb, var(--sp-accent, #c92a2a) 86%, #000);
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.sp-ptop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 12px 16px;
+  margin-bottom: 22px;
+  background: #fff;
+  border: 1px solid #ecebe8;
+  border-radius: 16px;
+}
+.sp-ptop-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  min-width: 0;
+}
+.sp-ptop-by {
+  font-size: 0.82rem;
+  color: #6f6c66;
+  overflow-wrap: anywhere;
+}
+.sp-ptop-a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sp-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #f1efeb;
+  color: #4b4944;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sp-pill.is-ok {
+  background: #e8f4ee;
+  color: #0f7b4f;
+}
+.sp-pill.is-warn {
+  background: #fbf0e2;
+  color: #9a5b00;
+}
+.sp-proposal .sp-pbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 18px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sp-prooms {
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #ecebe8;
+  border-radius: 16px;
+}
+.sp-prooms-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+}
+.sp-prooms-h .sp-title {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+}
+.sp-pform,
+.sp-pdone {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #ecebe8;
+  border-radius: 12px;
+  background: #faf9f7;
+}
+.sp-pform > b,
+.sp-pdone > b {
+  font-size: 0.95rem;
+}
+.sp-pdone {
+  background: #f0f7f2;
+  border-color: #cbe5d6;
+  color: #1f5c3a;
+  font-size: 0.84rem;
+}
+.sp-pform .sp-label,
+.sp-pform .sp-in {
+  margin-bottom: 0;
+}
+.sp-pform-a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.sp-pform-a .sp-btn {
+  flex: 1 1 auto;
+  height: 42px;
+  padding: 0 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sp-pnote {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #6f6c66;
+}
+.sp-proposal .sp-foot {
+  margin-top: 28px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .sp-ptop {
+    padding: 12px;
+  }
+  .sp-ptop-a {
+    width: 100%;
+  }
+  .sp-ptop-a .sp-pbtn {
+    flex: 1 1 auto;
+    padding: 0 12px;
+  }
+  .sp-prooms {
+    padding: 12px;
+  }
+}
+
+@media print {
+  .sp-preview-bar,
+  .sp-ptop-a,
+  .sp-proposal .sp-nav {
+    display: none !important;
+  }
+  .sp-wrap.sp-proposal {
+    max-width: none;
+    padding: 0;
+    background: #fff;
+  }
+  .sp-ptop {
+    border: 0;
+    padding: 0 0 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #ecebe8;
+    border-radius: 0;
+  }
+}

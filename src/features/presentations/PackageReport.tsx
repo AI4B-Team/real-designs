@@ -9,6 +9,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { RealDesignsLogoResponsive, REAL_DESIGNS_HOME } from "@/components/brand/RealDesignsLogo";
+import { ScopeBudgetProposal } from "@/features/budget/ScopeBudgetProposal";
+import { buildBudgetProposal, formatWholeDollars, type BudgetItem } from "@/features/budget/budget-math";
 import type { ShareBranding } from "@/lib/share-branding";
 import {
   ShareBrandFooter,
@@ -288,6 +290,11 @@ export function PackageReport({
     pack?.decision?.decision ? pack.decision : null,
   );
   const [cursor, setCursor] = useState(0);
+  // Scope Of Work & Budget Proposal: which view is open and which form.
+  const [proposalView, setProposalView] = useState<"scope" | "rooms">("scope");
+  const [panel, setPanel] = useState<"approve" | "revise" | null>(null);
+  const [signName, setSignName] = useState("");
+  const [revision, setRevision] = useState("");
 
   const ok = gate && !gate.error;
   const items = useMemo(
@@ -295,6 +302,17 @@ export function PackageReport({
     [ok, gate],
   );
   const perms = permissionsFrom(ok ? gate.settings : null);
+  const budgetItems: BudgetItem[] | null =
+    ok && Array.isArray(gate.budget_proposal?.items) && gate.budget_proposal.items.length > 0
+      ? gate.budget_proposal.items
+      : null;
+  const proposal = useMemo(
+    () =>
+      budgetItems
+        ? buildBudgetProposal(budgetItems, gate.budget_proposal.room_thumbnails ?? {}, gate.budget_proposal.meta ?? {})
+        : null,
+    [budgetItems, gate],
+  );
 
   useEffect(() => {
     if (perms.mode !== "slideshow" || items.length < 2) return;
@@ -397,6 +415,65 @@ export function PackageReport({
   const version = presentationVersion(items);
   const shown = perms.mode === "slideshow" ? items.slice(cursor, cursor + 1) : items;
   const interactive = !preview;
+  const gallery = (
+    <>
+      <nav className="sp-nav" aria-label="Presentation navigation">
+        {perms.mode === "slideshow" ? (
+          <div className="sp-navbar">
+            <button
+              className="sp-btn sp-btn-sm"
+              disabled={cursor === 0}
+              onClick={() => setCursor((c) => Math.max(0, c - 1))}
+            >
+              Previous
+            </button>
+            <span className="sp-count">
+              {cursor + 1} of {items.length}
+            </span>
+            <button
+              className="sp-btn sp-btn-sm"
+              disabled={cursor >= items.length - 1}
+              onClick={() => setCursor((c) => Math.min(items.length - 1, c + 1))}
+            >
+              Next
+            </button>
+          </div>
+        ) : null}
+        <div className="sp-film">
+          {items.map((it, i) => (
+            <button
+              key={it.id}
+              className={
+                perms.mode === "slideshow" && i === cursor ? "sp-thumb on" : "sp-thumb"
+              }
+              title={`${it.roomName}: ${it.title}`}
+              onClick={() => {
+                if (perms.mode === "slideshow") setCursor(i);
+                else
+                  document
+                    .getElementById(`item-${i + 1}`)
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+            >
+              {it.url ? <img src={it.url} alt="" loading="lazy" /> : <span />}
+              <em>{it.roomName}</em>
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      {shown.map((it) => (
+        <ItemView
+          key={it.id}
+          item={it}
+          total={items.length}
+          comments={comments}
+          canComment={interactive && perms.comments}
+          onComment={addComment}
+        />
+      ))}
+    </>
+  );
 
   async function decide(kind: "approved" | "changes") {
     if (!token) return;
@@ -422,6 +499,184 @@ export function PackageReport({
     } finally {
       setBusy(false);
     }
+  }
+
+  async function decideProposal(kind: "approved" | "changes") {
+    if (!token || !proposal) return;
+    const text = revision.trim();
+    if (kind === "changes" && text.length < 3) {
+      setError("Add A Note So The Sender Knows What To Revise.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const stamp = `[Scope Of Work & Budget Proposal, Grand Total ${formatWholeDollars(proposal.grandTotalCents)}]`;
+      const res = await decideOnPackage({
+        data: {
+          token,
+          decision: kind,
+          note: `${kind === "changes" ? `${text}\n\n` : ""}${stamp}`.slice(0, 1000),
+          name: signName.trim() || pk.client_name || undefined,
+        },
+      });
+      if (res && res.ok === false) {
+        setError("This Link Can No Longer Accept A Decision. Ask The Sender For A New Link.");
+        return;
+      }
+      setDecision({ decision: kind, created_at: new Date().toISOString() });
+      setPanel(null);
+    } catch {
+      setError("We Could Not Send That. Check Your Connection And Try Again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (proposal) {
+    const preparedBy =
+      proposal.meta.preparedBy || (prepared ? prepared.replace(/^Prepared by /i, "") : "") || "";
+    const statusLabel =
+      decision?.decision === "approved"
+        ? "Approved"
+        : decision?.decision === "changes"
+          ? "Revisions Requested"
+          : "Ready For Review";
+    const statusClass =
+      decision?.decision === "approved" ? " is-ok" : decision?.decision === "changes" ? " is-warn" : "";
+    const canDecide = interactive && !decision;
+    const openPanel = (next: "approve" | "revise") => {
+      setError(null);
+      setPanel(next);
+      setProposalView("scope");
+      setTimeout(
+        () => document.getElementById("sp-proposal-decide")?.scrollIntoView({ behavior: "smooth", block: "center" }),
+        40,
+      );
+    };
+    const summarySlot = !interactive ? (
+      <p className="sp-pnote">Approval And Revision Actions Are Disabled In Preview.</p>
+    ) : decision ? (
+      <div className="sp-pdone" role="status">
+        <b>{decision.decision === "approved" ? "Scope & Budget Approved" : "Revisions Requested"}</b>
+        <span>
+          {decision.decision === "approved"
+            ? `Your Approval Was Sent On ${formatStamp(decision.created_at)}.`
+            : "Your Revision Request Was Sent."}
+        </span>
+      </div>
+    ) : panel ? (
+      <div className="sp-pform" id="sp-proposal-decide">
+        <b>{panel === "approve" ? "Approve This Scope & Budget" : "Request Revisions"}</b>
+        <label className="sp-label" htmlFor="sp-sign-name">
+          Your Name (Optional)
+        </label>
+        <input
+          id="sp-sign-name"
+          className="sp-in"
+          value={signName}
+          maxLength={120}
+          onChange={(e) => setSignName(e.target.value)}
+          placeholder={pk.client_name || "Full Name"}
+        />
+        {panel === "revise" ? (
+          <>
+            <label className="sp-label" htmlFor="sp-rev-note">
+              What Should Change?
+            </label>
+            <textarea
+              id="sp-rev-note"
+              className="sp-in"
+              rows={3}
+              value={revision}
+              maxLength={800}
+              onChange={(e) => setRevision(e.target.value)}
+              placeholder="List The Products, Quantities Or Labor Tasks To Revise."
+            />
+          </>
+        ) : (
+          <p className="sp-pnote">
+            You Are Approving The Scope Of Work And A Grand Total Of {formatWholeDollars(proposal.grandTotalCents)}.
+          </p>
+        )}
+        <div className="sp-pform-a">
+          <button
+            className="sp-btn sp-btn-primary"
+            disabled={busy || (panel === "revise" && revision.trim().length < 3)}
+            onClick={() => void decideProposal(panel === "approve" ? "approved" : "changes")}
+          >
+            {busy ? "Sending" : panel === "approve" ? "Confirm Approval" : "Send Revision Request"}
+          </button>
+          <button className="sp-btn" disabled={busy} onClick={() => setPanel(null)}>
+            Cancel
+          </button>
+        </div>
+        {error ? <p className="sp-err">{error}</p> : null}
+      </div>
+    ) : null;
+
+    return (
+      <>
+        {banner}
+        <main className="sp-wrap sp-proposal" style={shareBrandVars(branding, "sp")}>
+          <header className="sp-ptop">
+            <div className="sp-ptop-brand">
+              {branding.kind === "workspace" ? (
+                <ShareBrandMark branding={branding} />
+              ) : (
+                <RealDesignsLogoResponsive href={REAL_DESIGNS_HOME} />
+              )}
+              {preparedBy ? <span className="sp-ptop-by">Prepared By {preparedBy}</span> : null}
+            </div>
+            <div className="sp-ptop-a">
+              <span className={"sp-pill" + statusClass}>{statusLabel}</span>
+              <button className="sp-btn sp-pbtn" onClick={() => window.print()}>
+                Export PDF
+              </button>
+              {canDecide && perms.approve ? (
+                <button className="sp-btn sp-btn-primary sp-pbtn" onClick={() => openPanel("approve")}>
+                  Approve Scope & Budget
+                </button>
+              ) : null}
+            </div>
+          </header>
+
+          {proposalView === "rooms" && items.length > 0 ? (
+            <section className="sp-prooms">
+              <div className="sp-prooms-h">
+                <button className="sp-btn sp-pbtn" onClick={() => setProposalView("scope")}>
+                  Back To Scope & Budget
+                </button>
+                <h1 className="sp-title">Redesigned Rooms</h1>
+              </div>
+              {gallery}
+            </section>
+          ) : (
+            <ScopeBudgetProposal
+              propertyTitle={pk.property_label || title}
+              proposal={proposal}
+              mode="client"
+              hasRooms={items.length > 0}
+              onViewRooms={() => {
+                setProposalView("rooms");
+                window.scrollTo({ top: 0 });
+              }}
+              onApprove={canDecide && perms.approve ? () => openPanel("approve") : undefined}
+              onRequestRevisions={canDecide && perms.changes ? () => openPanel("revise") : undefined}
+              summarySlot={summarySlot}
+            />
+          )}
+
+          {branding.kind === "workspace" ? (
+            <ShareBrandFooter branding={branding} className="sp-foot" />
+          ) : (
+            <footer className="sp-foot sb-foot">
+              <p className="sb-secure">Shared Securely Through REAL DESIGNS. No Account Needed.</p>
+            </footer>
+          )}
+        </main>
+      </>
+    );
   }
 
   return (
@@ -458,61 +713,7 @@ export function PackageReport({
           </section>
         ) : (
           <>
-            <nav className="sp-nav" aria-label="Presentation navigation">
-              {perms.mode === "slideshow" ? (
-                <div className="sp-navbar">
-                  <button
-                    className="sp-btn sp-btn-sm"
-                    disabled={cursor === 0}
-                    onClick={() => setCursor((c) => Math.max(0, c - 1))}
-                  >
-                    Previous
-                  </button>
-                  <span className="sp-count">
-                    {cursor + 1} of {items.length}
-                  </span>
-                  <button
-                    className="sp-btn sp-btn-sm"
-                    disabled={cursor >= items.length - 1}
-                    onClick={() => setCursor((c) => Math.min(items.length - 1, c + 1))}
-                  >
-                    Next
-                  </button>
-                </div>
-              ) : null}
-              <div className="sp-film">
-                {items.map((it, i) => (
-                  <button
-                    key={it.id}
-                    className={
-                      perms.mode === "slideshow" && i === cursor ? "sp-thumb on" : "sp-thumb"
-                    }
-                    title={`${it.roomName}: ${it.title}`}
-                    onClick={() => {
-                      if (perms.mode === "slideshow") setCursor(i);
-                      else
-                        document
-                          .getElementById(`item-${i + 1}`)
-                          ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                  >
-                    {it.url ? <img src={it.url} alt="" loading="lazy" /> : <span />}
-                    <em>{it.roomName}</em>
-                  </button>
-                ))}
-              </div>
-            </nav>
-
-            {shown.map((it) => (
-              <ItemView
-                key={it.id}
-                item={it}
-                total={items.length}
-                comments={comments}
-                canComment={interactive && perms.comments}
-                onComment={addComment}
-              />
-            ))}
+            {gallery}
           </>
         )}
 

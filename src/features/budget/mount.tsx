@@ -4,14 +4,17 @@ import {
   deleteBudgetItem,
   listBudgetItems,
   listBudgetProperties,
+  listBudgetRoomThumbnails,
   seedBudgetStarterTemplate,
+  shareBudgetProposal,
   upsertBudgetItem,
 } from "@/lib/project-budget.functions";
+import { listProducts } from "@/lib/project-products";
 
 import { ProjectBudgetView, type ProjectBudgetDeps } from "./ProjectBudgetView";
 
 /**
- * Mount adapter for the Project Budget screen. The legacy runtime calls this
+ * Mount adapter for the Budget screen. The legacy runtime calls this
  * once for the #projectBudgetRoot host; the screen owns its own React root.
  */
 export interface MountedProjectBudget {
@@ -24,6 +27,9 @@ export const defaultProjectBudgetDeps: ProjectBudgetDeps = {
   save: (input) => upsertBudgetItem({ data: input }),
   remove: (id) => deleteBudgetItem({ data: { id } }),
   seed: (property_id) => seedBudgetStarterTemplate({ data: { property_id } }),
+  loadThumbnails: (property_id) => listBudgetRoomThumbnails({ data: { property_id } }),
+  share: (input) => shareBudgetProposal({ data: input }),
+  savedProducts: () => listProducts(),
 };
 
 export function mountProjectBudget(
