@@ -1989,6 +1989,23 @@
   padding: 22px;
   box-shadow: 0 30px 70px rgba(20, 18, 15, 0.3);
 }
+.rd-app #toolGateModal .rd-modal-card {
+  max-width: 440px;
+  padding: 26px;
+}
+.rd-app #toolGateTitle {
+  margin: 0;
+  padding-right: 30px;
+  font-size: 1.2rem;
+}
+.rd-app #toolGateDesc {
+  max-width: 100%;
+  margin: 10px 0 20px;
+  line-height: 1.6;
+}
+.rd-app #toolGateModal .btn {
+  white-space: nowrap;
+}
 .rd-app .rd-modal-x {
   position: absolute;
   top: 12px;

@@ -66,6 +66,20 @@ describe("studio tool access attributes", () => {
   });
 });
 
+describe("studio tool activation", () => {
+  it("checks tier access before activating a locked tool", () => {
+    const handler = script.slice(
+      script.indexOf('toolRows.forEach((r) =>\n      r.addEventListener("click"'),
+      script.indexOf("/* ---------- studio: canvas surround"),
+    );
+    const gate = handler.indexOf("if (need && !planAllows(window.__rdPlan, need))");
+    const activation = handler.indexOf('r.classList.add("on")');
+    expect(gate).toBeGreaterThan(-1);
+    expect(activation).toBeGreaterThan(gate);
+    expect(handler.slice(gate, activation)).toContain("showToolGate(r, name, need);\n          return;");
+  });
+});
+
 describe("billing mutation surface", () => {
   it("scopes plan clicks to the Billing panel", () => {
     expect(script).toContain('"#p-billing [data-plan]');

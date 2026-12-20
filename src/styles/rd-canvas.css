@@ -158,6 +158,9 @@
   opacity: 0.9;
   line-height: 1.2;
 }
+.rd-app .rdw-rail .toolrow .plan-pill[hidden] {
+  display: none;
+}
 .rd-app .rdw-rail .toolrow:hover {
   background: var(--bg, #faf9f7);
   color: var(--ink);
@@ -3358,7 +3361,10 @@
 
   /* Tool rail: tighter, without fading tools at either scroll end */
   .rd-app .studio.rdw .rdw-rail {
-    padding: 8px 6px;
+    padding: 12px 8px 8px;
+  }
+  .rd-app .studio.rdw .rdw-rail .toolrow {
+    padding-top: 14px;
   }
 
   /* Version History header stays on one line */
@@ -3400,5 +3406,44 @@
   .rd-app .rdw-vers-h:has(#rdpeHold:not([hidden])) {
     flex-wrap: wrap;
     row-gap: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  .rd-app .rdw-vers {
+    box-sizing: border-box;
+    min-width: 0;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+  .rd-app .rdw-vers-h {
+    width: 100%;
+    min-width: 0;
+    gap: 4px;
+  }
+  .rd-app .rdw-vers-h > b {
+    font-size: 0.7rem;
+  }
+  .rd-app .rdw-vers-n {
+    font-size: 0.64rem;
+  }
+  .rd-app .rdw-vers-a {
+    min-width: 0;
+    gap: 4px;
+  }
+  .rd-app .rdw-vers-a #stSaveRoom {
+    min-width: 0;
+    gap: 4px;
+    padding: 5px 8px;
+    font-size: 0.66rem;
+  }
+  .rd-app .rdw-vers-a #stSaveRoom svg {
+    width: 12px;
+    height: 12px;
+  }
+  .rd-app .rdw-vers-a .rdw-vers-chev {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
   }
 }

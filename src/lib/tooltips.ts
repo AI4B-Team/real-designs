@@ -22,6 +22,12 @@ function ensureBubble(): HTMLDivElement {
 }
 
 function place(el: Element, text: string) {
+  const rail = el.closest(".rdw-rail");
+  const horizontalRail = !!rail && getComputedStyle(rail).flexDirection === "row";
+  if (horizontalRail && window.innerWidth <= 900) {
+    hide();
+    return;
+  }
   const b = ensureBubble();
   b.textContent = text;
   b.classList.toggle("short", text.length <= 34);
@@ -34,18 +40,17 @@ function place(el: Element, text: string) {
   let left = r.left + r.width / 2 - bw / 2;
   left = Math.max(pad, Math.min(left, window.innerWidth - bw - pad));
   let top = r.top - bh - 8;
-  if (top < pad) top = r.bottom + 8;
   /* A vertical tool rail shows its hints beside the tool, never above it,
      where a centered bubble would spill across the sidebar on its left. */
-  const rail = el.closest(".rdw-rail");
-  const sideways = !!rail && getComputedStyle(rail).flexDirection !== "row";
+  const sideways = !!rail && !horizontalRail;
   b.classList.toggle("rail-tip", sideways);
-  if (sideways) {
+  if (sideways && rail) {
     const w = b.offsetWidth;
     const h = b.offsetHeight;
     left = Math.min(r.right + 10, window.innerWidth - w - pad);
     top = Math.max(pad, Math.min(r.top + r.height / 2 - h / 2, window.innerHeight - h - pad));
   }
+  if (top < 64) top = r.bottom + 8;
   b.style.left = `${Math.round(left)}px`;
   b.style.top = `${Math.round(top)}px`;
 }
@@ -90,17 +95,10 @@ function show(node: EventTarget | null) {
 }
 
 let bound = false;
-let lastPointer = "mouse";
 function bindBubble() {
   if (bound) return;
   bound = true;
-  document.addEventListener(
-    "pointerdown",
-    (e) => {
-      lastPointer = (e as PointerEvent).pointerType || "mouse";
-    },
-    true,
-  );
+  document.addEventListener("pointerdown", hide, true);
   document.addEventListener("pointerover", (e) => show(e.target), true);
   document.addEventListener(
     "pointerout",
@@ -122,21 +120,8 @@ function bindBubble() {
   );
   window.addEventListener("scroll", hide, true);
   window.addEventListener("resize", hide);
-  // Touch: tap an inline help icon to reveal, tap anywhere to dismiss. A mouse
-  // click always dismisses, so a hint can never linger over the new UI state.
-  document.addEventListener(
-    "click",
-    (e) => {
-      const el = targetFor(e.target);
-      if (el && lastPointer === "touch") {
-        current = null;
-        show(e.target);
-        window.clearTimeout(hideTimer);
-        hideTimer = window.setTimeout(hide, 3200);
-      } else hide();
-    },
-    true,
-  );
+  // A click always dismisses, so a hint cannot linger over the new UI state.
+  document.addEventListener("click", hide, true);
 }
 
 export function initTooltips(root: ParentNode = document): () => void {

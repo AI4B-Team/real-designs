@@ -12525,26 +12525,66 @@ ${picks
     function requiredPlanFor(row) {
       return normalizePlan(row && row.getAttribute("data-required-plan"));
     }
+    const toolGateModal = document.getElementById("toolGateModal");
+    let toolGateLastFocus = null;
+    function closeToolGate() {
+      if (!toolGateModal) return;
+      toolGateModal.classList.remove("on");
+      try {
+        if (toolGateLastFocus && document.contains(toolGateLastFocus)) toolGateLastFocus.focus();
+      } catch (_) {}
+    }
     function showToolGate(row, name, need) {
-      if (!toolInfo) {
+      if (!toolGateModal) {
         window.rdToast && window.rdToast(name + " Is On The " + planName(need) + " Plan");
         return;
       }
-      document.getElementById("toolInfoName").textContent =
-        name + " is on the " + planName(need) + " plan";
+      const displayName =
+        (row.querySelector("b") && row.querySelector("b").textContent) ||
+        row.getAttribute("data-tt") ||
+        name;
       const cst = TOOL_COST[name];
-      document.getElementById("toolInfoDesc").textContent =
+      toolGateLastFocus = document.activeElement;
+      document.getElementById("toolGateTitle").textContent =
+        "Unlock " + displayName + " With " + planName(need);
+      document.getElementById("toolGateDesc").textContent =
         (row.getAttribute("data-desc") || "") +
         (cst ? " Costs " + cst + " credit" + (cst > 1 ? "s" : "") + " per run." : "") +
-        " Upgrade from Billing to unlock it.";
-      toolInfo.hidden = false;
+        " Upgrading to " + planName(need) + " unlocks this tool.";
+      toolGateModal.classList.add("on");
+      lucide.createIcons();
+      setTimeout(() => document.getElementById("toolGateClose")?.focus(), 0);
     }
+    function syncToolPlanBadges() {
+      document.querySelectorAll("#fTool .toolrow[data-required-plan]").forEach((row) => {
+        const pill = row.querySelector(".plan-pill");
+        if (pill) pill.hidden = planAllows(window.__rdPlan, requiredPlanFor(row));
+      });
+    }
+    document.getElementById("toolGateClose")?.addEventListener("click", closeToolGate);
+    document.getElementById("toolGateCloseX")?.addEventListener("click", closeToolGate);
+    document.getElementById("toolGateUpgrade")?.addEventListener("click", () => {
+      closeToolGate();
+      go("billing");
+    });
+    toolGateModal?.addEventListener("click", (e) => {
+      if (e.target === toolGateModal) closeToolGate();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && toolGateModal?.classList.contains("on")) closeToolGate();
+    });
     toolRows.forEach((r) =>
       r.addEventListener("click", () => {
         const nm0 = r.getAttribute("data-tool") || "";
         /* Budget never selects, never checks credits and never generates. */
         if (nm0 === "Budget" && !budgetsLive()) {
           openBudgetPopover(r as HTMLElement);
+          return;
+        }
+        const name = r.getAttribute("data-tool");
+        const need = requiredPlanFor(r);
+        if (need && !planAllows(window.__rdPlan, need)) {
+          showToolGate(r, name, need);
           return;
         }
         const sup = toolSupport(nm0, currentSpace());
@@ -12555,16 +12595,10 @@ ${picks
         toolRows.forEach((x) => x.classList.remove("on"));
         r.classList.add("on");
         paintSpaceTools();
-        const name = r.getAttribute("data-tool");
-        const need = requiredPlanFor(r);
         try {
           CANVAS_STYLE && CANVAS_STYLE.refresh();
         } catch (_) {}
         paintGenGate();
-        if (need && !planAllows(window.__rdPlan, need)) {
-          showToolGate(r, name, need);
-          return;
-        }
         /* Selecting a tool NEVER generates and NEVER spends a credit. It only
            activates the tool, opens its settings and, when the tool needs a
            direction, points at the style cards. Generation happens exclusively
@@ -12579,6 +12613,8 @@ ${picks
         if (toolInfo) toolInfo.hidden = true;
       }),
     );
+    syncToolPlanBadges();
+    window.addEventListener("rd:credits-changed", syncToolPlanBadges);
 
     /* ---------- studio: canvas surround (dark, fixed) ---------- */
 
@@ -13831,6 +13867,7 @@ ${picks
         SUB = await getSubscription();
         /* Feature gating elsewhere in the app reads the normalised tier. */
         window.__rdPlan = resolveSubscriptionPlan(SUB && SUB.plan);
+        syncToolPlanBadges();
         /* The plan can resolve after a tool was picked: clear an upgrade note
            that the plan now covers. */
         try {
