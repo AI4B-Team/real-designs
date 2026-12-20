@@ -6,12 +6,20 @@ import {
   budgetCsvFilename,
   budgetRooms,
   budgetToCsv,
+  buildBudgetProposal,
   centsToInput,
+  decodeBudgetItemNotes,
+  defaultProposalMeta,
+  DEFAULT_PROPOSAL_NOTES,
+  encodeBudgetItemNotes,
+  BUDGET_LIMITS,
   filterBudgetItems,
   formatCents,
+  formatWholeDollars,
   isBudgetCategory,
   itemVariance,
   parseCurrencyToCents,
+  sanitizeProposalMeta,
   summarizeBudget,
   validateBudgetItem,
   type BudgetItem,
@@ -198,7 +206,7 @@ describe("validateBudgetItem", () => {
   it("caps long text", () => {
     const r = validateBudgetItem({ ...base, item_name: "x".repeat(500), notes: "n".repeat(5000) });
     expect(r.ok && r.value.item_name.length).toBe(120);
-    expect(r.ok && r.value.notes?.length).toBe(1000);
+    expect(r.ok && r.value.notes?.length).toBe(2000);
   });
 });
 
@@ -246,5 +254,238 @@ describe("CSV export", () => {
     expect(budgetCsvFilename("  Café #7 / Unit B ")).toBe("cafe-7-unit-b-budget.csv");
     expect(budgetCsvFilename("")).toBe("project-budget.csv");
     expect(budgetCsvFilename("../../etc")).toBe("etc-budget.csv");
+  });
+});
+
+describe("proposal details stored in notes", () => {
+  it("reads plain notes back unchanged with default details", () => {
+    const plainNote = "Call before delivery.\nGate code 4411.";
+    expect(decodeBudgetItemNotes(plainNote, "Kitchen")).toEqual({
+      note: plainNote,
+      meta: { lineType: "product", quantity: 1 },
+    });
+    expect(decodeBudgetItemNotes(plainNote, "Labor & Permits").meta.lineType).toBe("labor");
+    expect(decodeBudgetItemNotes(null)).toEqual({ note: "", meta: { lineType: "product", quantity: 1 } });
+    expect(encodeBudgetItemNotes("  Call first.  ")).toBe("Call first.");
+    expect(encodeBudgetItemNotes("", null)).toBeNull();
+  });
+
+  it("round trips a note with product details", () => {
+    const meta = {
+      lineType: "product" as const,
+      spec: "Matte Black, 36 Inch",
+      placement: "Above Island",
+      quantity: 3,
+      unitPriceCents: 12999,
+      imageUrl: "https://cdn.test/pendant.jpg",
+      shopUrl: "https://shop.test/pendant?id=7",
+    };
+    const stored = encodeBudgetItemNotes("Owner prefers warm bulbs.", meta)!;
+    expect(stored.startsWith("Owner prefers warm bulbs.\n[[rd-meta:")).toBe(true);
+    expect(decodeBudgetItemNotes(stored, "Lighting")).toEqual({ note: "Owner prefers warm bulbs.", meta });
+  });
+
+  it("stores details alone when there is no written note", () => {
+    const stored = encodeBudgetItemNotes(null, { lineType: "labor", quantity: 2 })!;
+    expect(stored.startsWith("[[rd-meta:")).toBe(true);
+    expect(decodeBudgetItemNotes(stored, "Kitchen")).toEqual({ note: "", meta: { lineType: "labor", quantity: 2 } });
+    expect(decodeBudgetItemNotes('{"lineType":"labor","quantity":4}', "Kitchen")).toEqual({
+      note: "",
+      meta: { lineType: "labor", quantity: 4 },
+    });
+  });
+
+  it("keeps the stored line type over the category default", () => {
+    const stored = encodeBudgetItemNotes("", { lineType: "product" });
+    expect(decodeBudgetItemNotes(stored, "Labor & Permits").meta.lineType).toBe("product");
+  });
+
+  it("re-encoding replaces the old details instead of stacking them", () => {
+    const first = encodeBudgetItemNotes("Note.", { lineType: "product", quantity: 1 });
+    const second = encodeBudgetItemNotes(first, { lineType: "labor", quantity: 5 })!;
+    expect(second.match(/\[\[rd-meta:/g)).toHaveLength(1);
+    expect(decodeBudgetItemNotes(second)).toEqual({ note: "Note.", meta: { lineType: "labor", quantity: 5 } });
+  });
+
+  it("drops unsafe links and impossible numbers", () => {
+    const stored = encodeBudgetItemNotes("", {
+      lineType: "product",
+      quantity: -2,
+      unitPriceCents: 10.5,
+      imageUrl: "javascript:alert(1)",
+      shopUrl: "data:text/html,x",
+    });
+    expect(decodeBudgetItemNotes(stored)).toEqual({ note: "", meta: { lineType: "product", quantity: 1 } });
+  });
+
+  it("treats a broken marker as plain text", () => {
+    const broken = "Note.\n[[rd-meta:{not json}]]";
+    expect(decodeBudgetItemNotes(broken, "Bath")).toEqual({
+      note: broken,
+      meta: { lineType: "product", quantity: 1 },
+    });
+  });
+
+  it("shortens a long note rather than cutting the details", () => {
+    const meta = { lineType: "product" as const, spec: "Oak", quantity: 2 };
+    const stored = encodeBudgetItemNotes("n".repeat(5000), meta)!;
+    expect(stored.length).toBeLessThanOrEqual(BUDGET_LIMITS.notes);
+    expect(decodeBudgetItemNotes(stored).meta).toEqual(meta);
+
+    const oversized = "n".repeat(5000) + '\n[[rd-meta:{"lineType":"labor","quantity":3}]]';
+    const saved = validateBudgetItem({
+      property_id: PROPERTY,
+      room_name: "Kitchen",
+      category: "Kitchen",
+      item_name: "Install",
+      estimated_cents: 100,
+      actual_cents: null,
+      vendor: null,
+      status: "planned",
+      notes: oversized,
+    });
+    expect(saved.ok && saved.value.notes!.length).toBeLessThanOrEqual(BUDGET_LIMITS.notes);
+    expect(saved.ok && decodeBudgetItemNotes(saved.value.notes).meta).toEqual({ lineType: "labor", quantity: 3 });
+  });
+
+  it("exports only the written note to CSV", () => {
+    const csv = budgetToCsv([
+      item({ item_name: "Pendant", notes: encodeBudgetItemNotes("Warm bulbs", { lineType: "product", quantity: 3 }) }),
+    ]);
+    expect(csv).toContain("Warm bulbs");
+    expect(csv).not.toContain("rd-meta");
+  });
+});
+
+describe("proposal settings", () => {
+  const NOW = new Date(2026, 11, 20, 12);
+
+  it("fills every blank with its default", () => {
+    expect(defaultProposalMeta(undefined, NOW)).toEqual({
+      preparedFor: "",
+      preparedBy: "",
+      targetTimeline: "3 Weeks",
+      contingencyPct: 10,
+      proposalDate: "December 20, 2026",
+      validUntil: "January 19, 2027",
+      notes: [...DEFAULT_PROPOSAL_NOTES],
+    });
+    expect(DEFAULT_PROPOSAL_NOTES).toHaveLength(4);
+    expect(DEFAULT_PROPOSAL_NOTES.join(" ")).not.toMatch(/\u2014/);
+  });
+
+  it("applies overrides and ignores unknown or malformed settings", () => {
+    const m = defaultProposalMeta({ preparedFor: " Dana Reyes ", contingencyPct: 15, notes: ["One."] }, NOW);
+    expect(m.preparedFor).toBe("Dana Reyes");
+    expect(m.contingencyPct).toBe(15);
+    expect(m.notes).toEqual(["One."]);
+    expect(sanitizeProposalMeta({ preparedFor: 7, contingencyPct: 250, extra: "x", notes: "no" })).toEqual({
+      contingencyPct: 100,
+    });
+    expect(sanitizeProposalMeta(null)).toEqual({});
+  });
+
+  it("formats whole dollars, keeping cents only when there are some", () => {
+    expect(formatWholeDollars(1845000)).toBe("$18,450");
+    expect(formatWholeDollars(1845050)).toBe("$18,450.50");
+    expect(formatWholeDollars(0)).toBe("$0");
+    expect(formatWholeDollars(null)).toBe("$0");
+  });
+});
+
+describe("buildBudgetProposal", () => {
+  const NOW = new Date(2026, 11, 20, 12);
+  const LINES: BudgetItem[] = [
+    item({
+      room_name: "Kitchen",
+      category: "Lighting",
+      item_name: "Pendant Light",
+      estimated_cents: 60000,
+      notes: encodeBudgetItemNotes("Warm bulbs", {
+        lineType: "product",
+        spec: "Matte Black",
+        placement: "Above Island",
+        quantity: 3,
+        unitPriceCents: 20000,
+        imageUrl: "https://cdn.test/pendant.jpg",
+      }),
+    }),
+    item({ room_name: "Living Room", category: "Furniture & Staging", item_name: "Sofa", estimated_cents: 150050 }),
+    item({
+      room_name: "Kitchen",
+      category: "Labor & Permits",
+      item_name: "Electrician",
+      estimated_cents: 40000,
+      notes: "Licensed only.",
+    }),
+    item({
+      room_name: "Kitchen",
+      category: "Kitchen",
+      item_name: "Cabinet Install",
+      estimated_cents: 100000,
+      notes: encodeBudgetItemNotes(null, { lineType: "labor" }),
+    }),
+  ];
+
+  it("groups by room in first-seen order and splits products from labor", () => {
+    const p = buildBudgetProposal(LINES, { kitchen: "https://cdn.test/kitchen.jpg" }, undefined, NOW);
+    expect(p.roomNames).toEqual(["Kitchen", "Living Room"]);
+    expect(p.roomCount).toBe(2);
+
+    const kitchen = p.rooms[0]!;
+    expect(kitchen.roomIndex).toBe(1);
+    expect(kitchen.roomLabel).toBe("ROOM 01");
+    expect(kitchen.thumbnailUrl).toBe("https://cdn.test/kitchen.jpg");
+    expect(kitchen.products.map((l) => l.name)).toEqual(["Pendant Light"]);
+    expect(kitchen.laborTasks.map((l) => l.name)).toEqual(["Electrician", "Cabinet Install"]);
+    expect(kitchen.productsSubtotalCents).toBe(60000);
+    expect(kitchen.laborSubtotalCents).toBe(140000);
+    expect(kitchen.roomSubtotalCents).toBe(200000);
+    expect(kitchen.products[0]).toMatchObject({
+      quantity: 3,
+      unitPriceCents: 20000,
+      totalCents: 60000,
+      spec: "Matte Black",
+      placement: "Above Island",
+      note: "Warm bulbs",
+      imageUrl: "https://cdn.test/pendant.jpg",
+      shopUrl: null,
+    });
+    // A plain text note still reads as a note, and the category decides the type.
+    expect(kitchen.laborTasks[0]).toMatchObject({ note: "Licensed only.", quantity: 1, unitPriceCents: 40000 });
+
+    const living = p.rooms[1]!;
+    expect(living.roomLabel).toBe("ROOM 02");
+    expect(living.thumbnailUrl).toBeNull();
+    expect(living.products).toHaveLength(1);
+    expect(living.laborTasks).toHaveLength(0);
+  });
+
+  it("totals products and labor, then adds a 10% contingency", () => {
+    const p = buildBudgetProposal(LINES, undefined, undefined, NOW);
+    expect(p.productsTotalCents).toBe(210050);
+    expect(p.laborTotalCents).toBe(140000);
+    expect(p.subtotalCents).toBe(350050);
+    expect(p.contingencyPct).toBe(10);
+    expect(p.contingencyCents).toBe(35005);
+    expect(p.grandTotalCents).toBe(385055);
+    expect(p.totalProductCount).toBe(2);
+    expect(p.totalLaborCount).toBe(2);
+    expect(p.totalItemCount).toBe(4);
+    expect(p.meta.proposalDate).toBe("December 20, 2026");
+  });
+
+  it("uses the contingency the owner set and rounds it to the cent", () => {
+    const p = buildBudgetProposal([item({ estimated_cents: 3335 })], {}, { contingencyPct: 15 }, NOW);
+    expect(p.contingencyCents).toBe(500);
+    expect(p.grandTotalCents).toBe(3835);
+    expect(buildBudgetProposal(LINES, {}, { contingencyPct: 0 }, NOW).grandTotalCents).toBe(350050);
+  });
+
+  it("returns an empty proposal for an empty budget", () => {
+    const p = buildBudgetProposal([], undefined, undefined, NOW);
+    expect(p.rooms).toEqual([]);
+    expect(p.grandTotalCents).toBe(0);
+    expect(p.totalItemCount).toBe(0);
   });
 });

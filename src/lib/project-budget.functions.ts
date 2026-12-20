@@ -7,9 +7,11 @@ import {
   STARTER_TEMPLATE,
   isBudgetCategory,
   isBudgetStatus,
+  sanitizeProposalMeta,
   validateBudgetItem,
   type BudgetItem,
   type BudgetProperty,
+  type ProposalMeta,
 } from "@/features/budget/budget-math";
 import { featureServerEnabled } from "@/features/registry/features";
 
@@ -239,4 +241,180 @@ export const seedBudgetStarterTemplate = createServerFn({ method: "POST" })
       ok: true,
       items: (rows ?? []).map(toItem).sort((a, b) => a.sort_order - b.sort_order),
     };
+  });
+
+/**
+ * A signed thumbnail for each room on one property the signed-in person owns:
+ * the room's newest finished design, or its original photo when it has none.
+ */
+export const listBudgetRoomThumbnails = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ property_id: uuid }).parse(input))
+  .handler(async ({ data, context }): Promise<{ thumbnails: Record<string, string> }> => {
+    const { supabase, userId } = context;
+    const { signPropertyRoomThumbnails } = await import("@/lib/presentations.server");
+    return { thumbnails: await signPropertyRoomThumbnails(supabase, data.property_id, userId) };
+  });
+
+const proposalMetaInput = z
+  .object({
+    preparedFor: z.string().max(400),
+    preparedBy: z.string().max(400),
+    targetTimeline: z.string().max(400),
+    contingencyPct: z.number().min(0).max(100),
+    proposalDate: z.string().max(400),
+    validUntil: z.string().max(400),
+    notes: z.array(z.string().max(1000)).max(40),
+  })
+  .partial();
+
+export interface BudgetProposalShare {
+  package_id: string;
+  token: string;
+  share_path: string;
+}
+
+const SHARE_FAILED = "Could Not Share This Proposal.";
+
+/**
+ * Share one property's budget as a client proposal. Sharing is the owner's
+ * choice to show these lines to a client: it reuses the newest presentation
+ * for the property, or starts one, turns the budget on for it and returns its
+ * share link.
+ */
+export const shareBudgetProposal = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        property_id: uuid,
+        property_label: z.string().trim().min(1).max(200),
+        meta: proposalMetaInput.optional(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }): Promise<BudgetProposalShare> => {
+    if (!featureServerEnabled("budget")) throw new Error(UNAVAILABLE);
+    const { supabase, userId } = context;
+    if (!(await ownsProperty(supabase, userId, data.property_id))) throw new Error(NO_PROPERTY);
+
+    const meta: Partial<ProposalMeta> = sanitizeProposalMeta(data.meta);
+    const clientName = meta.preparedFor ? meta.preparedFor.slice(0, 120) : null;
+    const now = new Date().toISOString();
+
+    const { data: found, error: findErr } = await supabase
+      .from("presentation_packages")
+      .select("id, settings")
+      .eq("user_id", userId)
+      .eq("property_id", data.property_id)
+      .eq("archived", false)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .limit(1);
+    if (findErr) throw new Error(SHARE_FAILED);
+    const existing = found?.[0] ?? null;
+
+    let packageId: string;
+    if (existing) {
+      packageId = String(existing.id);
+      const before =
+        existing.settings && typeof existing.settings === "object" && !Array.isArray(existing.settings)
+          ? (existing.settings as Record<string, unknown>)
+          : {};
+      const { error } = await supabase
+        .from("presentation_packages")
+        .update({
+          settings: {
+            ...before,
+            proposal_meta: { ...sanitizeProposalMeta(before["proposal_meta"]), ...meta },
+            include_budget: true,
+          } as never,
+          ...(clientName ? { client_name: clientName } : {}),
+          last_activity: "Budget proposal shared",
+          last_activity_at: now,
+        })
+        .eq("id", packageId)
+        .eq("user_id", userId);
+      if (error) throw new Error(SHARE_FAILED);
+    } else {
+      const { data: row, error } = await supabase
+        .from("presentation_packages")
+        .insert({
+          user_id: userId,
+          title: data.property_label.slice(0, 120),
+          property_id: data.property_id,
+          property_label: data.property_label,
+          client_name: clientName,
+          status: "shared",
+          settings: { proposal_meta: meta, include_budget: true } as never,
+          last_activity: "Budget proposal shared",
+          last_activity_at: now,
+        })
+        .select("id")
+        .single();
+      if (error || !row) throw new Error(SHARE_FAILED);
+      packageId = String(row.id);
+      await supabase.from("presentation_activity").insert({
+        package_id: packageId,
+        user_id: userId,
+        kind: "created",
+        detail: "Presentation created",
+      });
+
+      // A new presentation starts with the property's finished room designs.
+      const { listPropertyRoomPhotos } = await import("@/lib/presentations.server");
+      const designs = (await listPropertyRoomPhotos(supabase, data.property_id, userId)).filter(
+        (room) => !!room.design_path,
+      );
+      if (designs.length) {
+        const { error: childErr } = await supabase.rpc("replace_presentation_children", {
+          _package_id: packageId,
+          _sections: [{ section_key: "designs", title: "Design Concepts", hidden: false, sort_order: 0 }],
+          _assets: designs.map((room, i) => ({
+            section_key: "designs",
+            kind: room.source_path ? "before_after" : "image",
+            title: room.room_name,
+            caption: null,
+            url: room.design_path,
+            compare_url: room.source_path,
+            source_id: room.design_version_id,
+            meta: {},
+            sort_order: i,
+          })),
+        } as never);
+        if (childErr) throw new Error(SHARE_FAILED);
+      }
+    }
+
+    const { data: links, error: linkErr } = await supabase
+      .from("presentation_links")
+      .select("token, expires_at, access_code")
+      .eq("package_id", packageId)
+      .eq("revoked", false)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (linkErr) throw new Error(SHARE_FAILED);
+    // A link that has expired or needs a code is not one the owner can just hand over.
+    let token =
+      (links ?? []).find(
+        (l) => !l.access_code && (!l.expires_at || new Date(l.expires_at).getTime() > Date.now()),
+      )?.token ?? null;
+    if (!token) {
+      // The database issues the token: 32 random hexadecimal characters.
+      const { data: link, error } = await supabase
+        .from("presentation_links")
+        .insert({ package_id: packageId, user_id: userId })
+        .select("token")
+        .single();
+      if (error || !link) throw new Error(SHARE_FAILED);
+      token = link.token;
+      await supabase.from("presentation_activity").insert({
+        package_id: packageId,
+        user_id: userId,
+        kind: "shared",
+        detail: "Share link created",
+      });
+    }
+
+    return { package_id: packageId, token, share_path: `/pkg/${token}` };
   });

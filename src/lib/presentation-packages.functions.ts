@@ -9,6 +9,112 @@ import {
   pkgDecisionSchema,
   sourceUuid,
 } from "@/lib/presentation-packages.schemas";
+import {
+  isBudgetCategory,
+  isBudgetStatus,
+  sanitizeProposalMeta,
+  BUDGET_LIMITS,
+  type BudgetItem,
+  type ProposalMeta,
+} from "@/features/budget/budget-math";
+
+export interface PackageBudgetProposal {
+  items: BudgetItem[];
+  room_thumbnails: Record<string, string>;
+  meta: Partial<ProposalMeta> & { projectName: string };
+}
+
+/**
+ * The owner's own budget lines for a presentation's property, with a thumbnail
+ * per room and the proposal settings. These are amounts the owner entered, not
+ * market estimates, so they do not depend on priced budgets being live.
+ *
+ * Budget lines are private to their owner, so they only leave the account when
+ * the owner turned the budget on for this presentation by sharing a proposal.
+ * Every read is tied to the presentation's owner: a presentation can never
+ * surface another account's budget or photos.
+ */
+async function loadBudgetProposalForPackage(
+  supabaseAdmin: any,
+  packageId: string | null | undefined,
+  existingAssets: any[],
+): Promise<PackageBudgetProposal | null> {
+  if (!packageId) return null;
+  const { data: pkg, error } = await supabaseAdmin
+    .from("presentation_packages")
+    .select("property_id, user_id, settings, client_name, project_name, title")
+    .eq("id", packageId)
+    .maybeSingle();
+  if (error || !pkg?.property_id || !pkg.user_id) return null;
+  const settings =
+    pkg.settings && typeof pkg.settings === "object" && !Array.isArray(pkg.settings)
+      ? (pkg.settings as Record<string, unknown>)
+      : {};
+  if (settings["include_budget"] !== true) return null;
+
+  const { data: rows, error: rowsErr } = await supabaseAdmin
+    .from("project_budget_items")
+    .select(
+      "id, property_id, room_name, category, item_name, estimated_cents, actual_cents, vendor, status, notes, sort_order",
+    )
+    .eq("user_id", pkg.user_id)
+    .eq("property_id", pkg.property_id)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(BUDGET_LIMITS.items);
+  if (rowsErr) return null;
+  const items: BudgetItem[] = ((rows ?? []) as any[]).map((row) => ({
+    id: String(row.id),
+    property_id: String(row.property_id),
+    room_name: String(row.room_name ?? "General"),
+    category: isBudgetCategory(row.category) ? row.category : "Other",
+    item_name: String(row.item_name ?? ""),
+    estimated_cents: Number(row.estimated_cents ?? 0),
+    actual_cents: row.actual_cents === null || row.actual_cents === undefined ? null : Number(row.actual_cents),
+    vendor: (row.vendor ?? null) as string | null,
+    status: isBudgetStatus(row.status) ? row.status : "planned",
+    notes: (row.notes ?? null) as string | null,
+    sort_order: Number(row.sort_order ?? 0),
+  }));
+  if (items.length === 0) return null;
+
+  // Photos already in the presentation win; the property's rooms fill the rest.
+  const byKey = new Map<string, string>();
+  for (const asset of existingAssets ?? []) {
+    const key = String(asset?.title ?? "").trim().toLowerCase();
+    if (key && typeof asset?.url === "string" && asset.url && asset.kind !== "video" && !byKey.has(key))
+      byKey.set(key, asset.url);
+  }
+  let fallback: Record<string, string> = {};
+  try {
+    const { signPropertyRoomThumbnails } = await import("@/lib/presentations.server");
+    fallback = await signPropertyRoomThumbnails(supabaseAdmin, String(pkg.property_id), String(pkg.user_id));
+  } catch {
+    // A proposal without thumbnails is still a complete proposal.
+  }
+  for (const [name, url] of Object.entries(fallback)) {
+    const key = name.trim().toLowerCase();
+    if (!byKey.has(key)) byKey.set(key, url);
+  }
+  const room_thumbnails: Record<string, string> = {};
+  for (const it of items) {
+    const url = byKey.get(it.room_name.trim().toLowerCase());
+    if (url) room_thumbnails[it.room_name] = url;
+  }
+
+  const stored = sanitizeProposalMeta(settings["proposal_meta"]);
+  const clientName = String(pkg.client_name ?? "").trim();
+  return {
+    items,
+    room_thumbnails,
+    meta: {
+      ...stored,
+      ...(stored.preparedFor || !clientName ? {} : { preparedFor: clientName }),
+      projectName: String(pkg.project_name ?? "").trim() || String(pkg.title ?? "").trim(),
+    },
+  };
+}
 
 /** Owner: every presentation package in the workspace, newest first. */
 export const listPackages = createServerFn({ method: "GET" })
@@ -175,8 +281,13 @@ export const getOwnerPreviewPackage = createServerFn({ method: "POST" })
     const { sharedPresetFor } = await import("@/lib/brand-presets.server");
     const brandPreset = await sharedPresetFor(supabaseAdmin, pkg.brand_preset_id, pkg.user_id);
 
+    // The owner's own budget lines are not priced estimates, so they are kept
+    // even while priced budgets are unavailable.
+    const budgetProposal = await loadBudgetProposalForPackage(supabaseAdmin, pkg.id, assets);
+
     return {
       brand_preset: brandPreset,
+      budget_proposal: budgetProposal,
       package_id: pkg.id,
       title: pkg.title,
       property_label: pkg.property_label,
@@ -397,11 +508,6 @@ export const getSharedPackage = createServerFn({ method: "POST" })
     const visibleAssets = budgetsAvailable
       ? rawAssets
       : rawAssets.filter((a: any) => !isBudgetSectionKey(a?.section_key));
-    // An empty presentation is never "viewed": it shows the unavailable state,
-    // so counting it would inflate the owner's analytics.
-    if (visibleAssets.length) {
-      await supabaseAdmin.rpc("record_presentation_share_view", { _token: data.token } as never);
-    }
     p.assets = await Promise.all(
       visibleAssets.map(async (a: any) => ({
         ...a,
@@ -409,6 +515,15 @@ export const getSharedPackage = createServerFn({ method: "POST" })
         compare_url: await signRoomPhoto(a.compare_url ?? null),
       })),
     );
+    // The owner's own budget lines are not priced estimates, so they are kept
+    // even while priced budgets are unavailable.
+    p.budget_proposal = await loadBudgetProposalForPackage(supabaseAdmin, p.package_id, p.assets);
+    // An empty presentation is never "viewed": it shows the unavailable state,
+    // so counting it would inflate the owner's analytics. A budget proposal on
+    // its own is something to view.
+    if (visibleAssets.length || (p.budget_proposal?.items?.length ?? 0) > 0) {
+      await supabaseAdmin.rpc("record_presentation_share_view", { _token: data.token } as never);
+    }
 
     if (Array.isArray(p.sections) && !budgetsAvailable) {
       p.sections = p.sections.filter((sec: any) => !isBudgetSectionKey(sec?.section_key));
