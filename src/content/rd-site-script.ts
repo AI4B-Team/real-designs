@@ -3,6 +3,7 @@
 // @ts-nocheck
 import { createIcons, icons } from "lucide";
 import { PHOTOS, photo } from "@/content/rd-photos";
+import { builderSpaceForName } from "@/content/directions";
 import { FAQ } from "@/content/rd-faq";
 import { initExtra } from "@/content/rd-site-extra";
 import { initShowcase } from "@/content/rd-showcase";
@@ -533,7 +534,37 @@ export function initSite(): () => void {
     let sp = "interior",
       bi = 1,
       st = "Warm Minimal";
-    let PREFILL = new URLSearchParams(location.search).get("direction");
+    const QS = new URLSearchParams(location.search);
+    let PREFILL = QS.get("direction");
+    /* A style chosen on Explore: open the builder on its space and keep the
+       choice visible and saved, even before a photo is added. */
+    const EXPLORE_KEY = "rd.exploreStyle";
+    const SPACE_LABELS = { interior: "Interior", exterior: "Exterior", landscape: "Landscape" };
+    const EXPLORE_PICK = !!(PREFILL && PREFILL.replace(/[^A-Za-z0-9 &-]/g, "").trim());
+    if (EXPLORE_PICK) {
+      const asked = String(QS.get("space") || "").toLowerCase();
+      const wantSp = SPACE_LABELS[asked] ? asked : builderSpaceForName(PREFILL);
+      if (wantSp && SPACE_LABELS[wantSp]) {
+        sp = wantSp;
+        document
+          .querySelectorAll("#spaceChips .chip")
+          .forEach((c) => c.classList.toggle("on", c.dataset.sp === sp));
+      }
+    }
+    function paintPicked() {
+      if (!EXPLORE_PICK) return;
+      const box = document.getElementById("dirPicked");
+      const nm = document.getElementById("dirPickedName");
+      const tag = document.getElementById("dirPickedSpace");
+      if (box && nm && tag) {
+        nm.textContent = st;
+        tag.textContent = SPACE_LABELS[sp] || "Interior";
+        box.hidden = false;
+      }
+      try {
+        localStorage.setItem(EXPLORE_KEY, JSON.stringify({ style: st, space: sp, ts: Date.now() }));
+      } catch (e) {}
+    }
     function drawStyles() {
       document.getElementById("styleChips").innerHTML = styleSets[sp]
         .map((s, i) => `<button class="chip ${i === 0 ? "on" : ""}" data-st="${s}">${s}</button>`)
@@ -568,8 +599,10 @@ export function initSite(): () => void {
           document.querySelectorAll("#styleChips .chip").forEach((x) => x.classList.remove("on"));
           c.classList.add("on");
           st = c.dataset.st;
+          paintPicked();
         }),
       );
+      paintPicked();
     }
     drawStyles();
     document.querySelectorAll("#spaceChips .chip").forEach((c) =>

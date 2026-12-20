@@ -329,3 +329,27 @@ export const TRAIT_OPTIONS = [
   "Luxury",
   "Rental-Friendly",
 ] as const;
+
+/** Space types the homepage builder can open on. */
+export const BUILDER_SPACES = ["Interior", "Exterior", "Landscape"] as const;
+
+/**
+ * Builder space for a direction: the active Explore filter when the style
+ * supports it, otherwise the style's first builder space. Lower case, as the
+ * builder's space chips use it.
+ */
+export function builderSpace(d: Pick<Direction, "spaces">, active?: string | null): string {
+  const ok = (s: string) => (BUILDER_SPACES as readonly string[]).includes(s);
+  const wanted =
+    active && ok(active) && d.spaces.includes(active) ? active : (d.spaces.find(ok) ?? "Interior");
+  return wanted.toLowerCase();
+}
+
+/** Builder space inferred from a style name alone, or null when the name is not an Explore direction. */
+export function builderSpaceForName(name?: string | null): string | null {
+  const n = String(name || "")
+    .trim()
+    .toLowerCase();
+  const d = n ? DIRECTIONS.find((x) => x.name.toLowerCase() === n) : undefined;
+  return d ? builderSpace(d) : null;
+}

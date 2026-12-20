@@ -484,6 +484,66 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Style carried over from Explore, shown above Step 1 before any photo. */
+.rd-site .dir-picked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: var(--white);
+  min-width: 0;
+}
+
+.rd-site .dir-picked[hidden] {
+  display: none;
+}
+
+.rd-site .dir-picked-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+
+.rd-site .dir-picked-lab {
+  font-family: "DM Mono", monospace;
+  font-size: 0.63rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.rd-site .dir-picked-main b {
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.rd-site .dir-picked-tag {
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.rd-site .dir-picked-change {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .rd-site .builder-title h2,
 .rd-site .builder-title h3 {
   font-size: 1.08rem;

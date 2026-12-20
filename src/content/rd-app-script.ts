@@ -3411,6 +3411,9 @@ export function initApp(): () => void {
 
       cRng.value = 50;
       setC(50);
+      try {
+        (window as any).__rdWebsiteStyleAfterSource && (window as any).__rdWebsiteStyleAfterSource();
+      } catch (_) {}
     }
 
     /* ---- durable image-design drafts ----------------------------------------
@@ -13754,8 +13757,78 @@ ${picks
    A visitor who uploaded a photo on the marketing site and then signed up
    lands here with their photo and builder choices waiting in localStorage.
    Load it straight into Studio so nothing has to be entered twice. */
+    /* A style chosen on the website's Explore page. It is applied to the Studio
+       space chip and the visual Design Style panel once, and is re-applied one
+       time after the next photo loads so that load cannot wipe it. Any style
+       the user picks themselves ends it. */
+    let EXPLORE_PENDING: any = null;
+    let EXPLORE_APPLYING = false;
+    function applyWebsiteStyle(choice: any): boolean {
+      const rec = resolveStyle(choice && choice.style);
+      const asked = String((choice && choice.space) || "").toLowerCase();
+      const space = asked === "garden" ? "landscape" : asked;
+      const chip = (space
+        ? document.querySelector('#spChips .chip[data-sp="' + space + '"]')
+        : null) as HTMLElement | null;
+      if (chip && !chip.classList.contains("on")) chip.click();
+      if (!rec || rec.isAuto) return false;
+      EXPLORE_APPLYING = true;
+      try {
+        try {
+          populateStyleSelect();
+        } catch (_) {}
+        /* The Design Style panel owns the selection. A style card for this
+           exact record is clicked so the panel stores it for the current
+           project or photo and repaints as selected. */
+        const host = document.getElementById("canvasStyleField");
+        let picked = false;
+        if (host && !host.hidden) {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.hidden = true;
+          card.setAttribute("data-quick", rec.id);
+          host.appendChild(card);
+          card.click();
+          card.remove();
+          const now = currentStyleSelection();
+          picked = !!(now && now.style && now.style.id === rec.id);
+        }
+        if (picked) {
+          syncStyleControl(currentStyleSelection());
+        } else {
+          syncStyleControl({ style: rec });
+        }
+        paintGenGate();
+        return picked;
+      } catch (_) {
+        return false;
+      } finally {
+        EXPLORE_APPLYING = false;
+      }
+    }
+    window.addEventListener("rd:canvas-style", () => {
+      if (!EXPLORE_APPLYING) EXPLORE_PENDING = null;
+    });
+    document.addEventListener(
+      "click",
+      (e: any) => {
+        if (e.isTrusted && e.target && e.target.closest && e.target.closest("#spChips .chip"))
+          EXPLORE_PENDING = null;
+      },
+      true,
+    );
+    try {
+      (window as any).__rdWebsiteStyleAfterSource = () => {
+        const c = EXPLORE_PENDING;
+        if (!c) return;
+        EXPLORE_PENDING = null;
+        setTimeout(() => applyWebsiteStyle(c), 0);
+      };
+    } catch (_) {}
+
     (async function pickUpHandoff() {
       const KEY = "rd.handoff";
+      const EXPLORE_KEY = "rd.exploreStyle";
       let h = null;
       try {
         h = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -13765,7 +13838,27 @@ ${picks
       try {
         localStorage.removeItem(KEY);
       } catch (e) {}
-      if (!h || !h.photo) return;
+      /* Consumed once, and only while it is fresh. */
+      let ex: any = null;
+      try {
+        ex = JSON.parse(localStorage.getItem(EXPLORE_KEY) || "null");
+      } catch (e) {
+        ex = null;
+      }
+      try {
+        localStorage.removeItem(EXPLORE_KEY);
+      } catch (e) {}
+      if (!ex || !ex.style || Date.now() - (ex.ts || 0) > 1000 * 60 * 60 * 24) ex = null;
+
+      if (!h || !h.photo) {
+        /* No photo came across (sample photo, or a signed-in visitor opening
+           the workspace): the style and space still carry into Studio. */
+        if (ex) {
+          applyWebsiteStyle(ex);
+          EXPLORE_PENDING = ex;
+        }
+        return;
+      }
       window.rdHandoffPending = true;
       if (Date.now() - (h.ts || 0) > 1000 * 60 * 60 * 24 * 7) return; // stale, ignore
 
@@ -13775,25 +13868,14 @@ ${picks
         caption: "Choose what you want to create, then generate your first version.",
       });
 
-      const sp = document.querySelector(
-        '#spChips .chip[data-sp="' + (h.space || "interior") + '"]',
-      );
-      if (sp) {
-        document.querySelectorAll("#spChips .chip").forEach((x) => x.classList.remove("on"));
-        sp.classList.add("on");
-      }
       const b = document.querySelector('.bchip[data-b="' + (h.budget ?? 1) + '"]');
       if (b) {
         document.querySelectorAll(".bchip").forEach((x) => x.classList.remove("on"));
         b.classList.add("on");
       }
-      const sel = document.getElementById("fStyle");
-      if (sel && h.style) {
-        const opt = [...sel.options].find(
-          (o) => o.text.toLowerCase() === String(h.style).toLowerCase(),
-        );
-        if (opt) sel.value = opt.value;
-      }
+      /* Space first, then the style, so the style is matched inside the right
+         space and lands in the Design Style panel after the photo has loaded. */
+      applyWebsiteStyle({ style: (ex && ex.style) || h.style, space: (ex && ex.space) || h.space || "interior" });
       const note = document.getElementById("agentNote");
       if (note && h.notes) note.value = h.notes;
 

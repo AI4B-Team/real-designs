@@ -3,7 +3,7 @@ import { Search, X, ImagePlus, Shuffle } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { SiteFooter, SiteHeader, UploadSpaceLink } from "@/components/seo/SiteChrome";
-import { DIRECTIONS, TRAIT_OPTIONS, type Direction } from "@/content/directions";
+import { DIRECTIONS, TRAIT_OPTIONS, builderSpace, type Direction } from "@/content/directions";
 import { APP_LD, breadcrumbLd, jsonLd } from "@/lib/json-ld";
 import { absoluteUrl } from "@/lib/site";
 import "@/styles/rd-site.css";
@@ -75,8 +75,9 @@ const ROOMS = [
   "Home Office",
 ];
 
-/** Deep link into the existing homepage builder with the direction preselected. */
-const builderHref = (d: Direction) => `/?direction=${encodeURIComponent(d.name)}#builder`;
+/** Deep link into the existing homepage builder with the direction and space preselected. */
+const builderHref = (d: Direction, active?: string) =>
+  `/?direction=${encodeURIComponent(d.name)}&space=${builderSpace(d, active)}#builder`;
 
 function matchesSpace(d: Direction, space: Space) {
   if (space === "All") return true;
@@ -255,7 +256,7 @@ function ExplorePage() {
                     >
                       Preview Style
                     </button>
-                    <a className="btn btn-primary btn-sm" href={builderHref(d)}>
+                    <a className="btn btn-primary btn-sm" href={builderHref(d, space)}>
                       Use This Style
                     </a>
                   </div>
@@ -361,7 +362,7 @@ function ExplorePage() {
               <button type="button" className="btn btn-ghost" onClick={() => setOpen(null)}>
                 Keep Browsing
               </button>
-              <a className="btn btn-primary" href={builderHref(open)}>
+              <a className="btn btn-primary" href={builderHref(open, space)}>
                 Use This Style
               </a>
             </div>
