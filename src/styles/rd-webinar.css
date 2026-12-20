@@ -250,3 +250,62 @@ html:has(.rd-webinar) { scroll-behavior: smooth;}
 .rd-webinar .reg-done p { font-size: 14.5px; color: var(--mute); margin-top: 8px; }
 .rd-webinar .reg-done p strong { color: var(--ink); }
 .rd-webinar .reg-done ol { margin: 14px 0 0 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--ink-2); }
+
+/* Match homepage header: full-width bar, logo far left, menu far right, oversized badge hanging past the bottom border */
+.rd-webinar .site-header {
+  overflow: visible;
+  position: relative;
+  z-index: 4;
+  padding: 0;
+}
+.rd-webinar .site-header .header-inner {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0 28px;
+  height: 66px;
+}
+.rd-webinar .site-header .header-inner > .rdl-mark {
+  position: relative;
+  z-index: 3;
+  padding: 7px;
+  transform: translateY(11px);
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.45);
+}
+.rd-webinar .site-header .header-inner > .rdl-mark i {
+  border-width: 2px;
+  padding: 7px 16px;
+}
+.rd-webinar .site-header .header-inner > .rdl-mark b {
+  font-weight: 900;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+}
+.rd-webinar .site-header .header-inner > .rdl-mark em {
+  font-size: 8px;
+  letter-spacing: 0.32em;
+  margin-top: 3px;
+}
+@media (max-width: 820px) {
+  .rd-webinar .site-header .header-inner > .rdl-mark {
+    padding: 6px;
+    transform: translateY(11px);
+  }
+  .rd-webinar .site-header .header-inner > .rdl-mark i {
+    border-width: 2px;
+    padding: 6px 14px;
+  }
+  .rd-webinar .site-header .header-inner > .rdl-mark b {
+    font-size: 20px;
+  }
+  .rd-webinar .site-header .header-inner > .rdl-mark em {
+    font-size: 7.5px;
+    margin-top: 3px;
+  }
+}
+@media (max-width: 760px) {
+  .rd-webinar .site-header .header-inner {
+    padding: 0 16px;
+    height: 60px;
+  }
+}
