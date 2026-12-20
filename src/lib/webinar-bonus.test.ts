@@ -7,18 +7,27 @@ import {
   buildOutreachMessages,
   FIRST_CLIENT_PRICING,
   LEAD_FINDER_STEPS,
+  authNextTarget,
   sanitizeAuthNext,
+  SKETCH_TOOL_PATH,
   WEBINAR_BONUS_PATH,
 } from "./webinar-bonus";
 
 describe("sign-in return-to", () => {
-  it("accepts only the webinar bonus page", () => {
+  it("accepts only the webinar bonus page and Studio on the Sketch tool", () => {
     expect(sanitizeAuthNext("/claim/webinar-bonus")).toBe(WEBINAR_BONUS_PATH);
+    expect(sanitizeAuthNext("/app?tool=sketch")).toBe(SKETCH_TOOL_PATH);
+    expect(authNextTarget(SKETCH_TOOL_PATH)).toEqual({ to: "/app", search: { tool: "sketch" } });
+    expect(authNextTarget(WEBINAR_BONUS_PATH)).toEqual({ to: "/claim/webinar-bonus" });
   });
 
   it("rejects every other value, so it cannot be an open redirect", () => {
     for (const value of [
       "/app",
+      "/app?tool=redesign",
+      "/app?tool=sketch&next=https://evil.example",
+      "//evil.example/app?tool=sketch",
+      "https://evil.example/app?tool=sketch",
       "/claim/webinar-bonus/",
       "/claim/webinar-bonus?x=1",
       "//evil.example/claim/webinar-bonus",

@@ -23,6 +23,7 @@ import {
   MATERIAL_DIRECTIONS,
   RENDER_MODES,
   SUPPORTED_KINDS,
+  VISION_STAGES,
   cameraMarker,
   cameraSentence,
   classificationWarning,
@@ -39,6 +40,7 @@ import {
   scaleStatement,
   sketchKindLabel,
   uncertainItems,
+  visionCredits,
   type CameraMarker,
   type DimensionEntry,
   type DriftReport,
@@ -95,6 +97,7 @@ const state = {
 let onChangeCb: (() => void) | null = null;
 let classifyCb: (() => void) | null = null;
 let detectCb: (() => void) | null = null;
+let generateAllCb: (() => void) | null = null;
 
 function change() {
   paintSummary();
@@ -200,14 +203,57 @@ export function sketchContinuity() {
 
 /* --------------------------------------------------------------- mount */
 
+export type SketchStageStatus = "idle" | "running" | "done" | "failed";
+
+const STAGE_NOTE: Record<SketchStageStatus, string> = {
+  idle: "",
+  running: "Rendering",
+  done: "Done",
+  failed: "Not Finished",
+};
+
+/** Marks one of the four Sketch To Vision stages as waiting, running, done or failed. */
+export function setSketchStageStatus(index: number, status: SketchStageStatus) {
+  const row = document.querySelector<HTMLElement>('#rdSketchStages [data-stage="' + index + '"]');
+  if (!row) return;
+  row.setAttribute("data-status", status);
+  const note = row.querySelector(".st");
+  if (note) note.textContent = STAGE_NOTE[status];
+}
+
+export function resetSketchStages() {
+  VISION_STAGES.forEach((_, i) => setSketchStageStatus(i, "idle"));
+}
+
+/** Locks the all-stages button while a run is in progress. */
+export function setSketchAllBusy(on: boolean) {
+  const b = byId("rdSketchAll") as HTMLButtonElement | null;
+  if (b) b.disabled = on;
+}
+
+/** States what the all-stages run costs, in the words the account uses for credits. */
+export function setSketchAllCost(label: string) {
+  const note = byId("rdSketchAllCost");
+  if (note) note.textContent = label;
+  const b = byId("rdSketchAllLabel");
+  if (b) b.textContent = "Generate All 4 Stages (" + label + ")";
+}
+
+function defaultAllCost(): string {
+  const n = visionCredits();
+  return n + (n === 1 ? " Credit" : " Credits");
+}
+
 export function mountSketchPanel(opts?: {
   onChange?: () => void;
   onClassify?: () => void;
   onDetect?: () => void;
+  onGenerateAll?: () => void;
 }) {
   onChangeCb = opts?.onChange || null;
   classifyCb = opts?.onClassify || null;
   detectCb = opts?.onDetect || null;
+  generateAllCb = opts?.onGenerateAll || null;
   if (byId("rdSketchSec")) return;
   const body = byId("rdwPanelBody");
   if (!body) return;
@@ -257,6 +303,30 @@ export function mountSketchPanel(opts?: {
     '<button type="button" class="btn btn-ghost btn-xs" id="rdSketchScaleSet">Calibrate</button>' +
     "</div>" +
     '<p class="rd-stage-muted" id="rdSketchScaleNote"></p>' +
+    "</div>" +
+    /* all four stages in one click */
+    '<div class="rd-stage-block rd-sketch-all">' +
+    '<div class="rd-stage-h"><b>Sketch To Vision</b><span class="rd-stage-note" id="rdSketchAllCost">' +
+    esc(defaultAllCost()) +
+    "</span></div>" +
+    '<ol class="rd-sketch-stages" id="rdSketchStages">' +
+    VISION_STAGES.map(
+      (st, i) =>
+        '<li data-stage="' +
+        i +
+        '" data-status="idle"><span class="n">' +
+        (i + 1) +
+        "</span><span class=\"t\"><b>" +
+        esc(st.label) +
+        "</b><em>" +
+        esc(st.blurb) +
+        '</em></span><span class="st" aria-live="polite"></span></li>',
+    ).join("") +
+    "</ol>" +
+    '<button type="button" class="btn btn-primary rd-sketch-allbtn" id="rdSketchAll"><i data-lucide="layers"></i><span id="rdSketchAllLabel">Generate All 4 Stages (' +
+    esc(defaultAllCost()) +
+    ")</span></button>" +
+    '<p class="rd-stage-muted">One click runs every stage in order and saves each one to Version History. To use fewer credits, pick a single Render Mode below instead.</p>' +
     "</div>" +
     /* render mode */
     '<div class="rd-stage-block">' +
@@ -417,6 +487,10 @@ export function mountSketchPanel(opts?: {
       paintModes();
       paintCameraBlock();
       change();
+      return;
+    }
+    if (t.closest("#rdSketchAll")) {
+      generateAllCb?.();
       return;
     }
     if (t.closest("#rdSketchPlace")) {
@@ -996,7 +1070,7 @@ export type SketchBriefAnswer = "confirm" | "cancel";
  */
 export function openSketchBriefReview(
   brief: SketchBrief,
-  opts: { costLabel: string; balanceNote?: string | null },
+  opts: { costLabel: string; balanceNote?: string | null; goLabel?: string },
 ): Promise<SketchBriefAnswer> {
   return new Promise((resolve) => {
     byId("rdSketchBrief")?.remove();
@@ -1030,7 +1104,9 @@ export function openSketchBriefReview(
       '<p class="rd-brief-note">' +
       esc(brief.disclaimer) +
       "</p>" +
-      '<div class="up-act"><button class="btn btn-primary" id="rdSketchGo" type="button">Render Sketch · ' +
+      '<div class="up-act"><button class="btn btn-primary" id="rdSketchGo" type="button">' +
+      esc(opts.goLabel || "Render Sketch") +
+      " · " +
       esc(opts.costLabel) +
       "</button>" +
       '<button class="btn btn-ghost" type="button" data-close>Back To Settings</button></div>' +

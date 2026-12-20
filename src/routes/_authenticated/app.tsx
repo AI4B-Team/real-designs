@@ -41,6 +41,9 @@ export const Route = createFileRoute("/_authenticated/app")({
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/app") }],
   }),
+  // Optional: ?tool=sketch opens Studio on the Sketch tool, then the app removes it.
+  validateSearch: (search: Record<string, unknown>): { tool?: "sketch" } =>
+    search["tool"] === "sketch" ? { tool: "sketch" } : {},
   component: BackOfficePage,
 });
 

@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
-import { takeAuthNext } from "@/lib/webinar-bonus";
+import { authNextTarget, takeAuthNext } from "@/lib/webinar-bonus";
 
 import "@/styles/rd-tokens.css";
 import "@/styles/rd-app.css";
@@ -32,6 +32,12 @@ function WelcomePage() {
   useEffect(() => {
     let stop: (() => void) | undefined;
     let alive = true;
+    // A member who signed in from a return-to link goes back to it, once.
+    const leave = () => {
+      const next = takeAuthNext();
+      if (next) navigate({ ...authNextTarget(next), replace: true });
+      else navigate({ to: "/app", replace: true });
+    };
     (async () => {
       const mod = await import("@/lib/rd-survey-ui");
       const { row, seed, failed } = await mod.loadSurveySeed();
@@ -43,7 +49,7 @@ function WelcomePage() {
         new URLSearchParams(window.location.search).has("edit") && (done || failed);
       if (!editing && done) {
         // A member who signed in from the webinar bonus page goes back to it, once.
-        navigate({ to: takeAuthNext() ?? "/app", replace: true });
+        leave();
         return;
       }
       setReady(true);
@@ -51,7 +57,7 @@ function WelcomePage() {
       stop = mod.mountSignupSurvey(host.current, {
         seed,
         showClose: editing,
-        onDone: () => navigate({ to: takeAuthNext() ?? "/app", replace: true }),
+        onDone: leave,
       });
     })();
     return () => {

@@ -541,13 +541,19 @@ export function initExtra(timers: number[], lucide: any) {
     ],
     ["send", "Deliver", "Share a client presentation, listing video and approval link."],
   ];
+  /* One crisp arrow between neighbours; CSS turns it downward when stacked. */
+  const arrowSvg =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   const fr = $("flowRow");
   if (fr)
     fr.innerHTML = FLOW.map(
       ([i, t, d], n) =>
-        `<button type="button" class="fstep" data-n="${n}" data-step="${n}"><span class="fdot" aria-hidden="true"></span>
+        `<button type="button" class="fstep" data-n="${n}" data-step="${n}">
      <span class="fnum mono">${String(n + 1).padStart(2, "0")}</span>
-     <div class="fic"><i data-lucide="${i}"></i></div><b>${t}</b><p>${d}</p></button>`,
+     <div class="fic"><i data-lucide="${i}"></i></div><b>${t}</b><p>${d}</p></button>` +
+        (n < FLOW.length - 1
+          ? `<span class="flow-arrow" aria-hidden="true">${arrowSvg}</span>`
+          : ""),
     ).join("");
 
   // Same room, same camera across every stage. 04-06 reuse the designed frame
@@ -592,7 +598,9 @@ export function initExtra(timers: number[], lucide: any) {
       (s, i) =>
         `<div class="pnode" data-n="${i}" data-step="${i}" tabindex="0"><div class="pim">${photo(s.src, s.n + " stage")}${s.ov}</div>
        <span class="plab mono">${String(i + 1).padStart(2, "0")} ${s.n}</span>
-       <span class="pdet mono">${s.d}</span></div>`,
+       <span class="pdet mono">${s.d}</span>${
+         i < PROG.length - 1 ? `<span class="parrow" aria-hidden="true">${arrowSvg}</span>` : ""
+       }</div>`,
     ).join("");
   }
 
@@ -604,8 +612,6 @@ export function initExtra(timers: number[], lucide: any) {
       el.classList.toggle("on", i === n);
       el.classList.toggle("done", i < n);
     });
-    const fill = $("flowFill");
-    if (fill) (fill as any).style.width = ((n + 1) / FLOW.length) * 100 + "%";
   }
   steps().forEach((el: any) => {
     el.addEventListener("mouseenter", () => activate(+el.dataset.step));

@@ -70,8 +70,45 @@ function uniq(parts: (string | undefined)[]): string[] {
 /** Builds the shopping query from the detected object and design traits. */
 export function buildShopQuery(input: ShopSearchInput): string {
   const space = shopSpaceOf(input.roomType, input.space);
+  if (isArchitecturalWindow(input)) {
+    const lead = uniq([
+      ...(input.colors || []).slice(0, 1),
+      ...(input.materials || []).slice(0, 1),
+    ]).join(" ");
+    const core =
+      space === "interior" ? "residential house window" : "exterior house window residential";
+    return (lead ? lead + " " + core : core).slice(0, 160);
+  }
   const base = baseShopQuery(input);
   return outdoorShopQuery(base, String(input.category || input.label || ""), space).slice(0, 160);
+}
+
+const WINDOW_WORD = /^windows?$/i;
+/** Things that go on or beside a window, which are their own products. */
+const WINDOW_ACCESSORY =
+  /\b(curtain|drape|blind|shade|shutter|treatment|valance|rod|film|seat|box|screen|air condition|fan|cleaner|decal|cling)/i;
+
+/**
+ * True when the item is the window itself (glass and frame in the wall), as
+ * opposed to a curtain, blind or other window accessory.
+ */
+export function isArchitecturalWindow(input: ShopSearchInput): boolean {
+  const category = String(input.category || "").trim();
+  const label = String(input.label || "").trim();
+  const query = String(input.query || "").trim();
+  if (WINDOW_ACCESSORY.test(category + " " + label + " " + query)) return false;
+  if (WINDOW_WORD.test(category) || WINDOW_WORD.test(label)) return true;
+  return /\bwindows?\b/i.test(query);
+}
+
+const WINDOW_FALSE_POSITIVE =
+  /\b(laptops?|windows\s*(?:7|8(?:\.1)?|10|11|xp|vista)|microsoft|(?:for\s+)?dummies|e-?books?|paperback|hardcover|books?|software|licen[sc]e\s+keys?|operating\s+systems?)\b/i;
+
+/** Drops computer, software and book listings from a search for house windows. */
+export function dropWindowFalsePositives<T extends { name: string; merchant: string }>(
+  products: T[],
+): T[] {
+  return products.filter((p) => !WINDOW_FALSE_POSITIVE.test(p.name + " " + p.merchant));
 }
 
 function baseShopQuery(input: ShopSearchInput): string {
@@ -344,6 +381,7 @@ export async function runShopSearch(
       aff,
     );
   }
+  if (isArchitecturalWindow(input)) products = dropWindowFalsePositives(products);
   products = products.slice(0, 24);
   if (cache.size >= CACHE_MAX) {
     const oldest = cache.keys().next().value;

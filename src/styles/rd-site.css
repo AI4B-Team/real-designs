@@ -2548,30 +2548,9 @@
   color: var(--line-2);
 }
 
-/* workflow progress line + activation */
+/* workflow activation */
 .rd-site .flow-wrap {
   position: relative;
-}
-.rd-site .flow-line {
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  top: 0;
-  height: 2px;
-  background: var(--line);
-  border-radius: 2px;
-  overflow: hidden;
-}
-.rd-site .flow-line i,
-.rd-site .flow-line svg {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: rgba(204, 0, 0, 0.45);
-  transition: width 0.5s ease;
-}
-.rd-site .flow-wrap .flow {
-  margin-top: 22px;
 }
 .rd-site .fstep {
   transition:
@@ -2579,28 +2558,11 @@
     box-shadow 0.25s ease,
     transform 0.25s ease;
 }
-.rd-site .fstep .fdot {
-  position: absolute;
-  top: -27px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--paper);
-  border: 2px solid var(--line-2);
-  transition: all 0.25s ease;
-}
 .rd-site .fstep.on {
   border-color: rgba(204, 0, 0, 0.32);
   background: rgba(204, 0, 0, 0.03);
   box-shadow: 0 10px 26px -20px rgba(0, 0, 0, 0.32);
   transform: translateY(-2px);
-}
-.rd-site .fstep.on .fdot {
-  background: rgba(204, 0, 0, 0.55);
-  border-color: rgba(204, 0, 0, 0.55);
-  box-shadow: 0 0 0 4px rgba(204, 0, 0, 0.08);
 }
 .rd-site .fstep.on .fic {
   background: rgba(204, 0, 0, 0.1);
@@ -10063,33 +10025,6 @@ p.cmp-note {
   opacity: 1;
   transform: translate(-50%, 0);
 }
-.rd-site .fstep .fdot {
-  transition:
-    background 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
-}
-.rd-site .fstep.done .fdot {
-  background: var(--red);
-  border-color: var(--red);
-}
-.rd-site .fstep.on .fdot {
-  background: var(--red);
-  border-color: var(--red);
-  box-shadow: 0 0 0 0 rgba(204, 0, 0, 0.45);
-  animation: fdotPulse 1.8s ease-out infinite;
-}
-@keyframes fdotPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(204, 0, 0, 0.45);
-  }
-  70% {
-    box-shadow: 0 0 0 8px rgba(204, 0, 0, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(204, 0, 0, 0);
-  }
-}
 
 /* ---- Device showcase: single-device switcher ---- */
 .rd-site .dev-sec {
@@ -11842,5 +11777,94 @@ p.cmp-note {
   .rd-site #roadmap-budget .rb-card {
     flex-direction: column;
     padding: 22px;
+  }
+}
+
+/* ---- workflow: arrows between steps, wider desktop row ---- */
+@media (min-width: 1101px) {
+  .rd-site #workflow .wrap {
+    max-width: 1380px;
+  }
+}
+.rd-site .flow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr) auto) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.rd-site .flow-arrow {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  color: var(--line-2);
+  transition: color 0.25s ease;
+}
+.rd-site .flow-arrow svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.rd-site .fstep.on + .flow-arrow,
+.rd-site .fstep.done + .flow-arrow {
+  color: var(--red);
+}
+@media (max-width: 1100px) {
+  .rd-site .flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr) auto) minmax(0, 1fr);
+    row-gap: 14px;
+  }
+  /* The arrow after step 03 would dangle at the end of the first row. */
+  .rd-site .flow .flow-arrow:nth-of-type(3) {
+    display: none;
+  }
+}
+@media (max-width: 768px) {
+  .rd-site .flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .rd-site .flow .flow-arrow:nth-of-type(3) {
+    display: grid;
+  }
+  .rd-site .flow-arrow svg {
+    width: 16px;
+    height: 16px;
+    transform: rotate(90deg);
+  }
+}
+
+/* arrows between the six progression thumbnails, desktop only */
+.rd-site .pnode .parrow {
+  display: none;
+}
+@media (min-width: 1101px) {
+  .rd-site .prog-strip {
+    gap: 34px;
+  }
+  .rd-site .pnode {
+    container-type: inline-size;
+  }
+  .rd-site .pnode .parrow {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    left: 100%;
+    top: 30%;
+    top: calc(37.5cqw - 8px);
+    width: 34px;
+    height: 16px;
+    margin: 0;
+    color: var(--line-2);
+    pointer-events: none;
+  }
+  .rd-site .pnode .parrow svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    color: inherit;
+  }
+  .rd-site .pnode.on .parrow,
+  .rd-site .pnode.done .parrow {
+    color: var(--red);
   }
 }

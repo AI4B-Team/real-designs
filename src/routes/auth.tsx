@@ -7,7 +7,13 @@ import { lovable } from "@/integrations/lovable/index";
 import { track } from "@/lib/analytics";
 import { requestPasswordReset } from "@/lib/email/password-reset.functions";
 import { REFERRAL_STORAGE_KEY, sanitizeRef } from "@/lib/shop-room";
-import { type AuthNext, readAuthNext, sanitizeAuthNext, storeAuthNext } from "@/lib/webinar-bonus";
+import {
+  type AuthNext,
+  authNextTarget,
+  readAuthNext,
+  sanitizeAuthNext,
+  storeAuthNext,
+} from "@/lib/webinar-bonus";
 
 const title = "Sign In | REAL DESIGNS";
 const description =
@@ -26,7 +32,7 @@ export const Route = createFileRoute("/auth")({
     ],
   }),
   // All optional: ?mode=signup opens on Create Your Account, ?ref= credits a creator,
-  // ?next= returns to the webinar bonus page (the only value accepted) after sign-in.
+  // ?next= returns to the webinar bonus page or Studio on the Sketch tool (the only values accepted).
   validateSearch: (
     search: Record<string, unknown>,
   ): { mode?: "signup"; ref?: string; next?: AuthNext } => {
@@ -67,8 +73,11 @@ function AuthPage() {
     // Remember the return-to page across the Google and email-confirmation round trips.
     if (search.next) storeAuthNext(search.next);
     // Signed-in members go to the page they came for, or to /welcome as before.
-    const goSignedIn = () =>
-      navigate({ to: search.next ?? readAuthNext() ?? "/welcome", replace: true });
+    const goSignedIn = () => {
+      const next = search.next ?? readAuthNext();
+      if (next) navigate({ ...authNextTarget(next), replace: true });
+      else navigate({ to: "/welcome", replace: true });
+    };
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) goSignedIn();
     });
@@ -136,7 +145,9 @@ function AuthPage() {
       return;
     }
     if (result.redirected) return;
-    navigate({ to: search.next ?? readAuthNext() ?? "/welcome", replace: true });
+    const next = search.next ?? readAuthNext();
+    if (next) navigate({ ...authNextTarget(next), replace: true });
+    else navigate({ to: "/welcome", replace: true });
   }
 
   async function forgot() {

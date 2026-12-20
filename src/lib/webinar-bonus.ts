@@ -11,15 +11,30 @@ export const WEBINAR_BONUS_CREDITS = 25;
 /** sessionStorage key holding the page to return to after sign-in. */
 export const AUTH_NEXT_STORAGE_KEY = "rd_auth_next";
 
-export type AuthNext = typeof WEBINAR_BONUS_PATH;
+/** Opens Studio on the Sketch tool, used by the homepage Sketch To Vision button. */
+export const SKETCH_TOOL_PATH = "/app?tool=sketch" as const;
+
+export type AuthNext = typeof WEBINAR_BONUS_PATH | typeof SKETCH_TOOL_PATH;
 
 /**
- * The only return-to value sign-in accepts. Anything else, including other
- * in-app paths, absolute URLs and protocol-relative URLs, is dropped, so
- * ?next= can never be used as an open redirect.
+ * The only return-to values sign-in accepts: the webinar bonus page and Studio
+ * opened on the Sketch tool. Anything else, including other in-app paths,
+ * absolute URLs and protocol-relative URLs, is dropped, so ?next= can never be
+ * used as an open redirect.
  */
 export function sanitizeAuthNext(input: unknown): AuthNext | undefined {
-  return input === WEBINAR_BONUS_PATH ? WEBINAR_BONUS_PATH : undefined;
+  if (input === WEBINAR_BONUS_PATH) return WEBINAR_BONUS_PATH;
+  if (input === SKETCH_TOOL_PATH) return SKETCH_TOOL_PATH;
+  return undefined;
+}
+
+/** Where a sign-in return-to value leads, in the shape the router navigates with. */
+export function authNextTarget(
+  next: AuthNext,
+): { to: "/app"; search: { tool: "sketch" } } | { to: typeof WEBINAR_BONUS_PATH } {
+  return next === SKETCH_TOOL_PATH
+    ? { to: "/app", search: { tool: "sketch" } }
+    : { to: WEBINAR_BONUS_PATH };
 }
 
 export function storeAuthNext(next: AuthNext): void {

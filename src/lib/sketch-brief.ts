@@ -20,7 +20,7 @@
 
 /* ------------------------------------------------------------ constants */
 
-export const CONCEPT_DISCLAIMER = "Concept visualization—not construction documents.";
+export const CONCEPT_DISCLAIMER = "Concept visualization, not construction documents.";
 
 export const SKETCH_PROMISE =
   "Turn a hand sketch, floor plan or line drawing into a believable render that follows the uploaded geometry.";
@@ -426,7 +426,8 @@ export type RenderModeId =
   | "eye_level"
   | "floor_plan_3d_furnished"
   | "floor_plan_3d_unfurnished"
-  | "elevation_render";
+  | "elevation_render"
+  | "digitized_plan";
 
 export type RenderMode = {
   id: RenderModeId;
@@ -501,6 +502,18 @@ export const RENDER_MODES: RenderMode[] = [
   },
 ];
 
+RENDER_MODES.push({
+  id: "digitized_plan",
+  label: "Digitized 2D Plan",
+  blurb: "A clean, flat 2D plan redrawn from your drawing.",
+  needsCamera: false,
+  furnished: false,
+  rule:
+    "Redraw the drawing as a clean digitized 2D floor plan seen straight from above with no perspective at all:" +
+    " crisp black wall lines of consistent thickness on a white background, with door swings, window marks and room" +
+    " labels in their drawn positions. No furniture, no shading, no textures and no 3D.",
+});
+
 export const DEFAULT_RENDER_MODE: RenderModeId = "interior_perspective";
 
 export function renderMode(id?: string | null): RenderMode {
@@ -518,8 +531,16 @@ export function modesForKind(kind: SketchKindId): RenderModeId[] {
       "eye_level",
       "exterior_perspective",
       "elevation_render",
+      "digitized_plan",
     ];
-  return ["interior_perspective", "eye_level", "exterior_perspective", "floor_plan_3d_furnished", "elevation_render"];
+  return [
+    "interior_perspective",
+    "eye_level",
+    "exterior_perspective",
+    "floor_plan_3d_furnished",
+    "elevation_render",
+    "digitized_plan",
+  ];
 }
 
 /* ---------------------------------------------------------------- camera */
@@ -716,6 +737,57 @@ export function costSentence(results: number): string {
   return n === 1
     ? "One render, one credit. Nothing is charged until you confirm."
     : n + " renders, " + n + " credits. A render that fails is refunded automatically.";
+}
+
+/* ------------------------------------------------- sketch to vision */
+
+/**
+ * The four stages of one Sketch To Vision run, in order. The first stage is
+ * the upload itself, read and checked for free; every later stage is one
+ * render of the same interpreted plan.
+ */
+export type VisionStage = {
+  id: string;
+  label: string;
+  blurb: string;
+  /** Null for the source stage, which renders nothing. */
+  mode: RenderModeId | null;
+};
+
+export const VISION_STAGES: VisionStage[] = [
+  { id: "rough_sketch", label: "Rough Sketch", blurb: "Your drawing, read and checked.", mode: null },
+  { id: "digitized_plan", label: "Digitized Plan", blurb: "A clean 2D plan.", mode: "digitized_plan" },
+  {
+    id: "furnished_plan",
+    label: "Furnished Plan",
+    blurb: "The whole layout, furnished in 3D.",
+    mode: "floor_plan_3d_furnished",
+  },
+  {
+    id: "photoreal_view",
+    label: "Photoreal View",
+    blurb: "A photo-style view from inside.",
+    mode: "interior_perspective",
+  },
+];
+
+/** Stages that render an image, and so cost a credit each. */
+export function visionRenderStages(): Array<VisionStage & { mode: RenderModeId }> {
+  return VISION_STAGES.filter((s): s is VisionStage & { mode: RenderModeId } => !!s.mode);
+}
+
+export function visionCredits(): number {
+  return visionRenderStages().length * CREDITS_PER_RESULT;
+}
+
+export function visionCostSentence(): string {
+  const n = visionCredits();
+  return (
+    "Four stages, " +
+    n +
+    " credits: the Rough Sketch stage is your upload and is free, and each of the other stages is one render." +
+    " A stage that fails is refunded automatically and the stages after it are not charged."
+  );
 }
 
 export function newSceneId(): string {

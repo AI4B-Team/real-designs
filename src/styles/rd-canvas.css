@@ -3215,3 +3215,72 @@
   max-width: 260px;
   white-space: normal;
 }
+
+/* Sketch To Vision: the four stages and the one-click run */
+.rd-app .rd-sketch-stages {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.rd-app .rd-sketch-stages li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid var(--line, #e8e6ef);
+  border-radius: 10px;
+  font-size: 0.78rem;
+}
+.rd-app .rd-sketch-stages .n {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: #f3f2f6;
+  color: var(--mute, #77767f);
+}
+.rd-app .rd-sketch-stages .t b {
+  display: block;
+  font-size: 0.8rem;
+}
+.rd-app .rd-sketch-stages .t em {
+  display: block;
+  font-style: normal;
+  color: var(--mute, #77767f);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+.rd-app .rd-sketch-stages .st {
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--mute, #77767f);
+}
+.rd-app .rd-sketch-stages li[data-status="running"] {
+  border-color: rgba(204, 0, 0, 0.4);
+  background: rgba(204, 0, 0, 0.03);
+}
+.rd-app .rd-sketch-stages li[data-status="running"] .n {
+  background: var(--red, #c00);
+  color: #fff;
+}
+.rd-app .rd-sketch-stages li[data-status="done"] .n {
+  background: #168354;
+  color: #fff;
+}
+.rd-app .rd-sketch-stages li[data-status="done"] .st {
+  color: #168354;
+}
+.rd-app .rd-sketch-stages li[data-status="failed"] .st {
+  color: var(--red, #c00);
+}
+.rd-app .rd-sketch-allbtn {
+  width: 100%;
+  justify-content: center;
+}

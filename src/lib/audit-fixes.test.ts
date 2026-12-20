@@ -8,7 +8,13 @@ import {
   shopCategoriesFor,
   shopSpaceOf,
 } from "@/lib/shop-space";
-import { buildShopQuery } from "@/lib/product-search.server";
+import {
+  buildShopQuery,
+  dropWindowFalsePositives,
+  isArchitecturalWindow,
+} from "@/lib/product-search.server";
+import { historyHeading } from "@/lib/canvas-result";
+import { VISION_STAGES, visionCredits, visionRenderStages } from "@/lib/sketch-brief";
 import { SPACE_APP_SAMPLE, SPACE_SAMPLES, SPACE_SAMPLE_ROOM } from "@/lib/sample-gallery";
 import * as budgetCopy from "@/lib/budget-copy";
 
@@ -95,5 +101,61 @@ describe("budget copy", () => {
     expect(budgetCopy.PROJECT_BUDGET_COST).not.toMatch(/coming soon/i);
     expect(budgetCopy.BUDGET_TITLE).not.toBe(budgetCopy.PROJECT_BUDGET_TITLE);
     expect(budgetCopy.BUDGET_BADGE).toBe("Coming Soon");
+  });
+});
+
+describe("window searches find house windows", () => {
+  it("rewrites an architectural window query for the space it is in", () => {
+    expect(buildShopQuery({ query: "Window", category: "Window", space: "exterior" })).toBe(
+      "exterior house window residential",
+    );
+    expect(buildShopQuery({ label: "window", roomType: "Living Room" })).toBe(
+      "residential house window",
+    );
+  });
+
+  it("leaves curtains and blinds as their own products", () => {
+    expect(isArchitecturalWindow({ query: "linen window curtain", category: "Curtains" })).toBe(false);
+    expect(buildShopQuery({ query: "Rug", category: "Rug" })).toBe("Rug");
+  });
+
+  it("drops software, computer and book listings", () => {
+    const item = (name: string, merchant = "Home Depot") => ({ name, merchant });
+    const kept = dropWindowFalsePositives([
+      item("36 x 48 Double Hung Vinyl Window"),
+      item("Windows 11 Pro License Key"),
+      item("Windows 10 For Dummies", "Barnes & Noble"),
+      item("HP 15 Laptop"),
+      item("Replacement Windows Guide (Paperback)"),
+      item("Casement Window", "Microsoft Store"),
+      item("Home Operating System Software"),
+    ]);
+    expect(kept.map((p) => p.name)).toEqual(["36 x 48 Double Hung Vinyl Window"]);
+  });
+});
+
+describe("version history heading", () => {
+  it("counts an unsaved concept, so one render reads 1 Version", () => {
+    const saved = 0;
+    const concepts = 1;
+    expect(historyHeading(saved + concepts, saved + concepts)).toBe("1 Version");
+    expect(historyHeading(0, 0)).toBe("No Versions Yet");
+  });
+});
+
+describe("sketch to vision", () => {
+  it("runs four stages in order and charges one credit per rendered stage", () => {
+    expect(VISION_STAGES.map((s) => s.label)).toEqual([
+      "Rough Sketch",
+      "Digitized Plan",
+      "Furnished Plan",
+      "Photoreal View",
+    ]);
+    expect(visionRenderStages().map((s) => s.mode)).toEqual([
+      "digitized_plan",
+      "floor_plan_3d_furnished",
+      "interior_perspective",
+    ]);
+    expect(visionCredits()).toBe(3);
   });
 });

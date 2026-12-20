@@ -800,7 +800,9 @@ export function initSite(): () => void {
     root?.addEventListener("click", (e) => {
       if (
         e.target instanceof Element &&
-        e.target.closest('a[href="/auth"], a[href^="/auth?"], a[href="/app"]')
+        e.target.closest('a[href="/auth"], a[href^="/auth?"], a[href="/app"]') &&
+        /* The Sketch button has its own destination and carries no room photo. */
+        !e.target.closest("#p3Cta")
       ) {
         saveHandoff();
       }

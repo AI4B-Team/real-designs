@@ -208,6 +208,11 @@ import {
   sketchMeta,
   rejectionMessage,
   restoreFromMeta as restoreFromSketchMeta,
+  cameraMarker as sketchCameraMarker,
+  visionRenderStages,
+  visionCredits,
+  visionCostSentence,
+  VISION_STAGES,
 } from "@/lib/sketch-brief";
 import {
   mountSketchPanel,
@@ -227,6 +232,10 @@ import {
   activeSketchCamera,
   openSketchBriefReview,
   showSketchDrift,
+  setSketchStageStatus,
+  resetSketchStages,
+  setSketchAllBusy,
+  setSketchAllCost,
 } from "@/lib/sketch-controls";
 import {
   classifySketch,
@@ -334,6 +343,8 @@ import { EXISTING_LINK_MESSAGE } from "@/lib/approval-link";
 import { buildSocialReel } from "@/lib/social-reel";
 import { track } from "@/lib/analytics";
 import { mountFirstUse } from "@/content/rd-firstuse";
+import { setStartIntent } from "@/lib/onboarding";
+import { clearAuthNext } from "@/lib/webinar-bonus";
 import { mountStudioStart } from "@/content/rd-studio-start";
 import { submitFeedback } from "@/lib/feedback";
 import { initBeta, diagnosticId } from "@/lib/beta/beta-ui";
@@ -6088,7 +6099,9 @@ export function initApp(): () => void {
           onChange: () => paintGenGate(),
           onClassify: () => readSketchSource(true),
           onDetect: () => detectSketchForCanvas(true),
+          onGenerateAll: () => runSketchVision(),
         });
+        setSketchAllCost(costLabel(visionCredits()));
       } catch (_) {}
     }
 
@@ -6312,6 +6325,202 @@ export function initApp(): () => void {
         if (!creditGate(e))
           showAlert("Could not render this drawing. " + ((e && e.message) || "Try again in a moment."));
       }
+    }
+
+    /* ---------- Sketch To Vision: all four stages in one click ---------- */
+
+    async function runSketchVision() {
+      if (busy || GEN_GUARD.busy) return;
+      const srcImg = document.querySelector("#cBefore img");
+      if (STUDIO_SRC === SRC_EMPTY || !srcImg || !srcImg.src) {
+        needSourceModal();
+        return;
+      }
+      ensureSketchPanel();
+      if (!sketchClassification()) await readSketchSource(false);
+      const cls = sketchClassification();
+      if (cls && !cls.supported) {
+        showAlert(rejectionMessage(cls) || "This upload cannot be rendered as a drawing.");
+        return;
+      }
+      if (!hasSketchGeometry()) await detectSketchForCanvas(false);
+
+      const s = readSketchSettings();
+      const sel = currentStyleSelection();
+      /* The Photoreal View needs a camera. A placed one is used as is;
+         otherwise a standing view from the lower middle of the drawing. */
+      const cameras = s.cameras.length
+        ? s.cameras
+        : [sketchCameraMarker({ id: "vision-cam", label: "View 1" })];
+      /* One click means one confirmation: the review screen names the drawing
+         type it read, so confirming there confirms the type as well. */
+      const classification =
+        s.classification && s.classification.supported
+          ? { ...s.classification, confirmed: true }
+          : s.classification;
+      const stages = visionRenderStages().map((stage) => ({
+        stage,
+        brief: buildSketchBrief({
+          ...s,
+          classification,
+          mode: stage.mode,
+          cameras,
+          activeCameraId: s.activeCameraId || cameras[0].id,
+          results: 1,
+          roomType: currentRoomType() || null,
+          styleId: (sel && sel.styleId) || null,
+          styleName: (sel && sel.style && sel.style.displayName) || null,
+          notes: ((document.getElementById("agentNote") || {}).value || "").trim() || null,
+          hasSource: true,
+        }),
+      }));
+      const bad = stages.find((x) => !x.brief.valid);
+      if (bad) {
+        try {
+          rdToast(bad.brief.missing.join(" \u00b7 "));
+        } catch (_) {}
+        return;
+      }
+      const total = visionCredits();
+      if (!ensureCredits(total, "Sketch To Render")) return;
+
+      const last = stages[stages.length - 1].brief;
+      const warnings = [];
+      stages.forEach((x) =>
+        x.brief.warnings.forEach((w) => {
+          if (!warnings.includes(w)) warnings.push(w);
+        }),
+      );
+      const answer = await openSketchBriefReview(
+        {
+          ...last,
+          lines: [
+            { k: "Stages", v: VISION_STAGES.map((st, i) => i + 1 + ". " + st.label).join("  ") },
+            ...last.lines.filter((l) => l.k !== "Render Mode"),
+          ],
+          warnings,
+          credits: total,
+          costSentence: visionCostSentence(),
+        },
+        {
+          costLabel: costLabel(total),
+          goLabel: "Generate All 4 Stages",
+          balanceNote:
+            CREDITS && CREDITS.plan !== "free" && typeof CREDITS.balance === "number"
+              ? "Balance after this run: " + Math.max(0, CREDITS.balance - total) + " credits."
+              : null,
+        },
+      );
+      if (answer !== "confirm") return;
+      if (busy || !GEN_GUARD.begin()) return;
+      await runSketchVisionRender(stages);
+    }
+
+    async function runSketchVisionRender(stages) {
+      busy = true;
+      setCanvasPhase("generating");
+      const btn = document.getElementById("genBtn");
+      if (btn) btn.disabled = true;
+      const ov = document.getElementById("cGen");
+      if (ov) ov.classList.add("on");
+      setSketchAllBusy(true);
+      resetSketchStages();
+      const finish = () => {
+        setTimeout(() => {
+          if (ov) ov.classList.remove("on");
+          busy = false;
+          if (btn) btn.disabled = false;
+          setSketchAllBusy(false);
+          GEN_GUARD.end();
+        }, 240);
+      };
+      let done = 0;
+      let failure = null;
+      let failedLabel = "";
+      try {
+        genPhase(6, "Stage 1 Of 4: Rough Sketch");
+        const srcImg = document.querySelector("#cBefore img");
+        const source = await toDataUrl(srcImg.src, 1600);
+        setSketchStageStatus(0, "done");
+        /* The furnished plan becomes the material reference for the photoreal
+           view, so both show the same furniture and finishes. */
+        let reference = null;
+        for (let i = 0; i < stages.length; i++) {
+          const { stage, brief } = stages[i];
+          const n = i + 1;
+          failedLabel = stage.label;
+          setSketchStageStatus(n, "running");
+          genPhase(12 + Math.round((i / stages.length) * 80), "Stage " + (n + 1) + " Of 4: " + stage.label);
+          const r = await renderSketch({
+            data: { image: source, reference, payload: brief.payload, runs: brief.runs },
+          });
+          const res = r.results.find((x) => x.image);
+          if (!res) throw new Error(r.results[0]?.error || "The render did not produce an image.");
+
+          window.__rdVersionExtras = sketchMeta({
+            payload: brief.payload,
+            sourceVersion: studioSourcePath() || null,
+            run: stage.label,
+            model: r.model,
+          });
+          let path = null;
+          try {
+            path = await persistRender(res.image, stage.label);
+          } catch (_) {
+            /* The render is paid for and on screen even if the upload failed. */
+          }
+          lastRender = res.image;
+          lastRenderPath = path;
+          cAfter.innerHTML = photo(res.image, stage.label + ", concept render");
+          addRenderVariant(res.image, stage.label, path);
+          noteSketchView(
+            brief.payload.mode_label,
+            brief.payload.mode,
+            brief.payload.camera || null,
+          );
+          if (stage.mode === "floor_plan_3d_furnished") {
+            reference = res.image;
+            window.__rdSketchScenes = window.__rdSketchScenes || {};
+            window.__rdSketchScenes[brief.payload.scene_id] = res.image;
+          }
+          window.__rdSketchMeta = {
+            classification: r.classification,
+            disclaimer: r.disclaimer,
+            mode: brief.payload.mode_label,
+            scene: brief.payload.scene_id,
+          };
+          cRng.value = 100;
+          setC(100);
+          setSketchStageStatus(n, "done");
+          done++;
+          window.dispatchEvent(new Event("rd:credits-changed"));
+        }
+      } catch (e) {
+        failure = e;
+        setSketchStageStatus(done + 1, "failed");
+      }
+
+      setCanvasPhase("");
+      if (done) {
+        try {
+          markStudioResult();
+          await finalizeGeneratedDesign(lastRenderPath);
+          paintStudioSummary({ name: "Sketch To Vision", scope: done + 1 + " Of 4 Stages" });
+        } catch (_) {}
+      }
+      window.__rdVersionExtras = null;
+      window.dispatchEvent(new Event("rd:credits-changed"));
+      if (!failure) genPhase(100, "Done");
+      finish();
+      if (failure && !creditGate(failure))
+        showAlert(
+          "The " +
+            failedLabel +
+            " stage did not finish. " +
+            ((failure && failure.message) || "Try again in a moment.") +
+            " That stage was not charged, and the stages after it did not run." +
+            (done ? " The stages before it are saved in Version History." : ""),
+        );
     }
 
     /** Reopens a saved render with its geometry, camera and scene intact. */
@@ -7318,9 +7527,12 @@ export function initApp(): () => void {
         .slice()
         .sort((a, b) => (a.at || 0) - (b.at || 0));
 
-      if (sub) sub.textContent = CR.historyHeading(versions.length, versions.length);
+      /* Unsaved concepts of this session count too, so the heading matches the
+         thumbnails below it. */
+      const totalCount = versions.length + concepts.length;
+      if (sub) sub.textContent = CR.historyHeading(totalCount, totalCount);
       const countEl = document.getElementById("rdwVersN");
-      if (countEl && !OUTPUTS) countEl.textContent = CR.historyHeading(versions.length, versions.length);
+      if (countEl && !OUTPUTS) countEl.textContent = CR.historyHeading(totalCount, totalCount);
 
       if (!versions.length && !concepts.length) {
         el.innerHTML =
@@ -14340,6 +14552,23 @@ ${picks
           if (inPhotoCanvas()) return;
           go(v);
         };
+        /* /app?tool=sketch (the homepage Sketch To Vision button) opens Studio
+           on the Sketch tool. The parameter is removed so a reload or a shared
+           link does not keep forcing the tool. */
+        try {
+          const qs = new URLSearchParams(location.search);
+          if (qs.get("tool") === "sketch") {
+            qs.delete("tool");
+            const rest = qs.toString();
+            history.replaceState(
+              history.state,
+              "",
+              location.pathname + (rest ? "?" + rest : "") + location.hash,
+            );
+            clearAuthNext();
+            setStartIntent({ workflow: "sketch", source: "tool_link" });
+          }
+        } catch (_) {}
         mountFirstUse({
           go,
           startGo: fuStartGo,
