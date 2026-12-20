@@ -3328,3 +3328,47 @@
     align-self: stretch;
   }
 }
+
+@media (max-width: 720px) {
+  /* Result action row: Edit stays a normal pill matching the other actions */
+  .rd-app .rdw-resbar {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .rd-app .rdw-resbar > [data-rda="editmenu"] {
+    align-self: flex-start;
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+    padding: 6px 13px;
+    font-size: 0.77rem;
+    white-space: nowrap;
+  }
+  .rd-app .rdw-resbar > [data-rda="editmenu"] svg,
+  .rd-app .rdw-resbar > [data-rda="editmenu"] i {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+  }
+  .rd-app .rdw-resbar > .insp-actions {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Tool rail: tighter, with a soft right-edge fade as a scroll cue */
+  .rd-app .studio.rdw .rdw-rail {
+    padding: 8px 6px;
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+  }
+  .rd-app .studio.rdw .rdw-rail .toollist,
+  .rd-app .studio.rdw .rdw-rail > .toolrow {
+    scroll-margin-right: 28px;
+  }
+
+  /* Version History header stays on one line */
+  .rd-app .rdw-vers-h > b,
+  .rd-app .rdw-vers-n {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+}
