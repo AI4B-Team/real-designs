@@ -110,7 +110,7 @@ export function openAddressModal(opts: AddressModalOptions) {
           <button class="addrm-clear" id="addrmClear" aria-label="Clear Address"><i data-lucide="x"></i></button>
         </div>
         <ul class="addrm-list" id="addrmList" role="listbox" aria-label="Address Suggestions"></ul>
-        <p class="addrm-hint">Type any address manually — suggestions are just a shortcut.</p>
+        <p class="addrm-hint">Type any address manually - suggestions are just a shortcut.</p>
         <div class="addrm-match" id="addrmMatch" hidden></div>
         <p class="addrm-msg" id="addrmMsg" role="status" aria-live="polite"></p>
       </div>

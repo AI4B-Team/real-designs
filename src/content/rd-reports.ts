@@ -102,12 +102,12 @@ function rangeLabel() {
 }
 
 function fmtDate(iso) {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const d = new Date(iso);
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 function fmtDateTime(iso) {
-  if (!iso) return "—";
+  if (!iso) return "-";
   return new Date(iso).toLocaleString("en-US", {
     month: "short",
     day: "numeric",
@@ -384,14 +384,14 @@ function rollupHtml() {
             <td class="n">${r.rooms}</td>
             <td class="n">${r.designs}</td>
             <td class="n">${r.approved}/${r.designs}</td>
-            ${live ? `<td class="n">${scope}</td><td class="n">${r.budget_target != null ? money(r.budget_target) : '<span class="mut">—</span>'}</td><td><span class="rp-pill ${f[0]}">${f[1]}</span></td>` : ""}
+            ${live ? `<td class="n">${scope}</td><td class="n">${r.budget_target != null ? money(r.budget_target) : '<span class="mut">-</span>'}</td><td><span class="rp-pill ${f[0]}">${f[1]}</span></td>` : ""}
             <td>${fmtDate(r.last_activity)}</td>
           </tr>`;
         })
         .join("")}</tbody>
       <tfoot><tr><td>Totals</td><td>${rows.length} ${rows.length === 1 ? "row" : "rows"}</td>
         <td class="n">${t.rooms}</td><td class="n">${t.designs}</td><td class="n">${t.approved}/${t.designs}</td>
-        ${live ? `<td class="n">${t.high ? money(t.low) + " – " + money(t.high) : "—"}</td><td class="n">${t.budget ? money(t.budget) : "—"}</td><td></td>` : ""}<td></td></tr></tfoot>
+        ${live ? `<td class="n">${t.high ? money(t.low) + " – " + money(t.high) : "-"}</td><td class="n">${t.budget ? money(t.budget) : "-"}</td><td></td>` : ""}<td></td></tr></tfoot>
     </table></div>
     ${
       pages > 1
@@ -492,7 +492,7 @@ function creditsHtml() {
               .map(
                 (t) =>
                   `<tr><td>${fmtDate(t.created_at)}</td><td>${esc(CREDIT_LABEL[t.action] || t.action)}</td><td class="mut">${esc(
-                    t.note || "—",
+                    t.note || "-",
                   )}</td><td class="n">${t.delta < 0 ? Math.abs(t.delta) : "+" + t.delta}</td><td class="n">${t.balance_after}</td></tr>`,
               )
               .join("")}</tbody>
@@ -810,7 +810,7 @@ function exportPdf() {
               `<tr><td>${esc(r.property)}</td><td>${esc(r.project)}</td><td>${r.rooms}</td><td>${r.designs}</td><td>${r.approved}</td>${
                 live
                   ? `<td>${r.priced ? money(r.low) + " – " + money(r.high) : "Not Priced"}</td><td>${
-                      r.budget_target != null ? money(r.budget_target) : "—"
+                      r.budget_target != null ? money(r.budget_target) : "-"
                     }</td><td>${(FIT[r.budget_fit] || FIT.unset)[1]}</td>`
                   : ""
               }<td>${fmtDate(r.last_activity)}</td></tr>`,
@@ -819,7 +819,7 @@ function exportPdf() {
           i === chunks.length - 1
             ? `<tr class="tot"><td>Totals</td><td>${rows.length} rows</td><td>${t.rooms}</td><td>${t.designs}</td><td>${t.approved}</td>${
                 live
-                  ? `<td>${t.high ? money(t.low) + " – " + money(t.high) : "—"}</td><td>${t.budget ? money(t.budget) : "—"}</td><td></td>`
+                  ? `<td>${t.high ? money(t.low) + " – " + money(t.high) : "-"}</td><td>${t.budget ? money(t.budget) : "-"}</td><td></td>`
                   : ""
               }<td></td></tr>`
             : ""

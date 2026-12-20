@@ -38,7 +38,7 @@ export function saveStatusHtml(state: string | undefined) {
   if (state === "saving") return `<span class="rv-save mono">Saving…</span>`;
   if (state === "saved") return `<span class="rv-save mono ok">Saved</span>`;
   if (state === "error")
-    return `<span class="rv-save mono bad">Couldn’t Save — <button class="fb-link" data-addr-retry="1">Retry</button></span>`;
+    return `<span class="rv-save mono bad">Couldn’t Save - <button class="fb-link" data-addr-retry="1">Retry</button></span>`;
   return "";
 }
 

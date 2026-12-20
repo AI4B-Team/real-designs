@@ -101,5 +101,5 @@ export function describeConfigReport(report: ConfigReport): string {
   if (report.missing.length) parts.push(`missing: ${report.missing.join(", ")}`);
   if (report.leaked.length)
     parts.push(`secret exposed to the browser: ${report.leaked.join(", ")}`);
-  return `Server configuration problem — ${parts.join("; ")}.`;
+  return `Server configuration problem - ${parts.join("; ")}.`;
 }

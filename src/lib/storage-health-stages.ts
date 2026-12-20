@@ -73,11 +73,11 @@ const FIXES: Record<StageKind, (bucket: string, extra?: string) => string> = {
   bucket_missing: (b) =>
     `${b}: BUCKET MISSING. Create it as a PRIVATE bucket with this exact id; the storage.objects policies already in the database then apply unchanged. Creating a bucket never touches existing objects.`,
   bucket_public: (b) =>
-    `${b}: BUCKET IS PUBLIC. It must be private — media is served through signed URLs only. Flip it back to private.`,
+    `${b}: BUCKET IS PUBLIC. It must be private - media is served through signed URLs only. Flip it back to private.`,
   policy_failure: (b, e) =>
     `${b}: POLICY/ACCESS FAILURE${e ? ` (${e})` : ""}. The bucket exists but the storage.objects rules for it are missing or wrong. Re-run the storage policy migration.`,
   upload_failure: (b, e) =>
-    `${b}: UPLOAD FAILURE${e ? ` (${e})` : ""}. The bucket and rules exist but a write was rejected — check size/MIME limits, storage quota and the service role key.`,
+    `${b}: UPLOAD FAILURE${e ? ` (${e})` : ""}. The bucket and rules exist but a write was rejected - check size/MIME limits, storage quota and the service role key.`,
   signed_url_failure: (b, e) =>
     `${b}: SIGNED URL FAILURE${e ? ` (${e})` : ""}. Files can be written but no download link could be issued, so existing media will not display.`,
 };
@@ -91,7 +91,7 @@ export function userMessageFor(stages: BucketStage[]): string | null {
   const bad = stages.filter((s) => s.kind !== "ok" && s.kind !== "bucket_public");
   if (!bad.length) return null;
   if (bad.every((s) => s.kind === "signed_url_failure")) {
-    return "Some media can't be displayed right now. Please try again shortly — our team has been notified.";
+    return "Some media can't be displayed right now. Please try again shortly - our team has been notified.";
   }
-  return "Uploads are temporarily unavailable. Please try again shortly — our team has been notified.";
+  return "Uploads are temporarily unavailable. Please try again shortly - our team has been notified.";
 }

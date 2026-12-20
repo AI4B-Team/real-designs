@@ -114,7 +114,7 @@ export function welcomeEmailTemplate(input: { name?: string | undefined; appUrl?
     "",
     `Open the Studio: ${studioUrl}`,
     "",
-    `— ${BRAND}`,
+    `- ${BRAND}`,
   ].join("\n");
   return { subject: `Welcome To ${BRAND}`, html, text };
 }
@@ -195,7 +195,7 @@ export function passwordResetEmailTemplate(input: { name?: string | undefined; r
     "",
     "If you did not ask for this, you can ignore this email and your password will stay the same. Never share this link with anyone.",
     "",
-    `— ${BRAND}`,
+    `- ${BRAND}`,
   ].join("\n");
   return { subject: `Reset Your ${BRAND} Password`, html, text };
 }
@@ -213,8 +213,8 @@ export function oneDayReengagementEmailTemplate(
     body: [
       paragraph(escapeHtml(hello)),
       paragraph("Your 5 free daily designs have refilled. Here are two quick things to try today:"),
-      paragraph("<strong>Redesign A Room</strong> — upload a photo and try a fresh design style in moments."),
-      paragraph("<strong>Share A Presentation</strong> — send a client a link to the designs you like best."),
+      paragraph("<strong>Redesign A Room</strong> - upload a photo and try a fresh design style in moments."),
+      paragraph("<strong>Share A Presentation</strong> - send a client a link to the designs you like best."),
       button("Back To The Studio", studioUrl),
     ].join("\n"),
     footer: `Don't want these reminders? <a href="${escapeHtml(preferencesUrl)}" style="color:${MUTED};">Update your email preferences</a> at any time.`,
@@ -231,7 +231,7 @@ export function oneDayReengagementEmailTemplate(
     "",
     `Don't want these reminders? Update your email preferences: ${preferencesUrl}`,
     "",
-    `— ${BRAND}`,
+    `- ${BRAND}`,
   ].join("\n");
   return { subject: "Your Free Designs Are Ready Again", html, text };
 }

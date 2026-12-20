@@ -147,11 +147,11 @@ export const DISCLOSURE_OPTIONS: DisclosureOption[] = [
   { id: "altered", label: "Digitally Altered", text: "Digitally Altered" },
   { id: "staged", label: "Virtually Staged", text: "Virtually Staged" },
   { id: "concept", label: "AI-Generated Concept", text: "AI-Generated Concept" },
-  { id: "proposed", label: "Proposed Design", text: "Proposed Design — Not Current Condition" },
+  { id: "proposed", label: "Proposed Design", text: "Proposed Design - Not Current Condition" },
   {
     id: "renovation",
     label: "Renovation Visualization",
-    text: "Renovation Visualization — Not Current Condition",
+    text: "Renovation Visualization - Not Current Condition",
   },
   {
     id: "boundary",

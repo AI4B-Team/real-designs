@@ -91,14 +91,14 @@ export interface AppErrorInit {
  * last resort for a genuinely unclassifiable failure only.
  */
 const CATEGORY_MESSAGE: Record<ErrorCategory, string> = {
-  authentication: "Your session expired. Sign in again — nothing you entered was lost.",
+  authentication: "Your session expired. Sign in again - nothing you entered was lost.",
   authorization: "You don't have permission to do that.",
   validation: "Some details need fixing before this can continue.",
   network: "We couldn't reach the server. Check your connection and try again.",
   provider: "A service we depend on isn't responding right now.",
   upload: "Upload failed. The file didn't reach storage, and nothing was charged.",
   storage: "Source is unavailable. We couldn't read that file from storage.",
-  persistence: "Save failed. Your changes are still here — try saving again.",
+  persistence: "Save failed. Your changes are still here - try saving again.",
   generation: "Generation failed. Any credits held for it have been returned.",
   credits: "Credit reconciliation failed. Your balance was not changed.",
   navigation: "That screen couldn't be opened.",
@@ -108,13 +108,13 @@ const CATEGORY_MESSAGE: Record<ErrorCategory, string> = {
 
 /** Specific codes that deserve wording of their own. */
 const CODE_MESSAGE: Record<string, string> = {
-  session_expired: "Your session expired. Sign in again — nothing you entered was lost.",
+  session_expired: "Your session expired. Sign in again - nothing you entered was lost.",
   permission_denied: "You don't have permission to do that.",
-  upload_timeout: "Upload timed out. Nothing was charged — try that file again.",
+  upload_timeout: "Upload timed out. Nothing was charged - try that file again.",
   upload_rejected: "That file was rejected. Use a JPG, PNG or WebP photo.",
   file_too_large: "That file is too large. Use a photo under 15 MB.",
   storage_unavailable: "Source is unavailable. We couldn't read that file from storage.",
-  draft_save_failed: "Save failed. Your work is still on screen — try saving again.",
+  draft_save_failed: "Save failed. Your work is still on screen - try saving again.",
   presentation_load_failed: "Presentation could not be loaded.",
   presentation_expired: "This presentation link has expired or was revoked.",
   insufficient_credits: "You don't have enough credits for this.",
@@ -124,7 +124,7 @@ const CODE_MESSAGE: Record<string, string> = {
   provider_unavailable: "Generation is temporarily unavailable. No credits were spent.",
   rate_limited: "Too many requests right now. Wait a moment and try again.",
   module_mount_failed: "Part of this screen couldn't load. The rest still works.",
-  offline: "You appear to be offline. We'll keep your work — reconnect and try again.",
+  offline: "You appear to be offline. We'll keep your work - reconnect and try again.",
 };
 
 const RETRYABLE_CATEGORIES: ErrorCategory[] = ["network", "provider", "storage", "upload"];

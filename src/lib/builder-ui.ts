@@ -98,7 +98,7 @@ export function sceneNumberHtml(n) {
 export function saveLabel(state) {
   if (state === "saving") return "Saving…";
   if (state === "saved") return "Saved";
-  if (state === "error") return "Couldn’t Save — Retry";
+  if (state === "error") return "Couldn’t Save - Retry";
   return "";
 }
 

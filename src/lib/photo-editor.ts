@@ -1106,7 +1106,7 @@ export async function openPhotoEditor(opts: {
   async function askScaleLength(pixels: number): Promise<{ length: number; unit: MeasureUnit } | null> {
     const root = await formDialog({
       title: "Set Scale",
-      body: `<p class="rdpe-note">You Drew A Reference Line ${Math.round(pixels)} Pixels Long. Enter What That Distance Really Measures — A Garage Door, A Driveway Width Or A Known Lot Line.</p>
+      body: `<p class="rdpe-note">You Drew A Reference Line ${Math.round(pixels)} Pixels Long. Enter What That Distance Really Measures - A Garage Door, A Driveway Width Or A Known Lot Line.</p>
         <div class="rdpe-row"><label>Real Length</label>
           <input type="number" min="0.1" step="0.1" class="rdpe-text" id="rdpeScaleLen" value="10" aria-label="Real Length"></div>
         <div class="rdpe-row"><label>Units</label>
@@ -1357,7 +1357,7 @@ export async function openPhotoEditor(opts: {
   function markupCard(): string {
     const doc = mk();
     if (!markupOpen) {
-      return `<p class="rdpe-note">Outline Boundaries, Parking, Access Paths, Footprints And Proposed Improvements Over This Photograph. Drawn Lines Are Visual References Only — Never Verified Legal Boundaries.</p>
+      return `<p class="rdpe-note">Outline Boundaries, Parking, Access Paths, Footprints And Proposed Improvements Over This Photograph. Drawn Lines Are Visual References Only - Never Verified Legal Boundaries.</p>
         <div class="rdpe-autobtns">
           <button type="button" class="btn btn-primary btn-sm" data-act="markup"><i data-lucide="pen-tool"></i>Add Markup</button>
         </div>
@@ -1526,7 +1526,7 @@ export async function openPhotoEditor(opts: {
       { id: "documents", label: "Select All Documents" },
     ];
     if (!v.open) {
-      return `<p class="rdpe-note">Find Or Paint Sensitive Details And Blur Them Into A New Version. Runs On This Device — No Credit Is Ever Charged.</p>
+      return `<p class="rdpe-note">Find Or Paint Sensitive Details And Blur Them Into A New Version. Runs On This Device - No Credit Is Ever Charged.</p>
         <div class="rdpe-autobtns">
           <button type="button" class="btn btn-primary btn-sm" data-priv="scan"><i data-lucide="scan-search"></i>Scan Photo</button>
           <button type="button" class="btn btn-ghost btn-sm" data-priv="manual"><i data-lucide="brush"></i>Manual Blur</button>
@@ -1755,7 +1755,7 @@ export async function openPhotoEditor(opts: {
     const status = autoBusy
       ? "Analyzing The Photograph…"
       : applied
-        ? `Applied — ${STRENGTHS.find((x) => x.id === s.auto?.strength)?.label} Strength`
+        ? `Applied - ${STRENGTHS.find((x) => x.id === s.auto?.strength)?.label} Strength`
         : autoPreview
           ? "Previewing. Apply To Keep It."
           : "";

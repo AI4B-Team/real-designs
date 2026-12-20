@@ -80,7 +80,7 @@ export function jobStatusMessage(kind: JobKind, state: JobState): string {
     case "queued":
       return `Your ${noun} is queued and will start shortly.`;
     case "running":
-      return `Your ${noun} is being generated. You can leave this page — we'll keep working.`;
+      return `Your ${noun} is being generated. You can leave this page - we'll keep working.`;
     case "completed":
       return `Your ${noun} is ready.`;
     case "canceled":
@@ -88,6 +88,6 @@ export function jobStatusMessage(kind: JobKind, state: JobState): string {
     case "timed_out":
       return `This ${noun} took longer than expected and was stopped. Your credits were returned.`;
     default:
-      return `This ${noun} did not finish. Your credits were returned — you can try again.`;
+      return `This ${noun} did not finish. Your credits were returned - you can try again.`;
   }
 }

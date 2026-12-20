@@ -1330,7 +1330,7 @@ export async function renderReveal(
       c.fillStyle = "rgba(255,255,255,.9)";
       c.textAlign = "left";
       c.textBaseline = "alphabetic";
-      c.fillText("Simulated camera movement — not drone footage", W * 0.06, H * 0.955);
+      c.fillText("Simulated camera movement - not drone footage", W * 0.06, H * 0.955);
       c.restore();
     }
     if (idx === 0 && opts.openingTitle) {

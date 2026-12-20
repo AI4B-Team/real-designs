@@ -23,7 +23,7 @@ export function isVideoFormat(v: unknown): v is VideoFormat {
 
 export function formatLabel(id: string) {
   const f = VIDEO_FORMATS.find((x) => x.id === id);
-  return f ? `${f.label} — ${f.note}` : id;
+  return f ? `${f.label} - ${f.note}` : id;
 }
 
 /** Complete, de-duplicated output list. Primary always comes first. */

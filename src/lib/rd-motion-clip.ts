@@ -197,7 +197,7 @@ export function openMotionClip(item: MotionClipInput) {
       const url = await resolvePhotoUrl(path);
       if (!url) throw new Error("That image could not be loaded.");
       const caption = capEl.value.trim();
-      const title = `${item.title || "Motion Clip"} — Motion Clip`;
+      const title = `${item.title || "Motion Clip"} - Motion Clip`;
 
       const saved: any = await saveVideo({
         data: {

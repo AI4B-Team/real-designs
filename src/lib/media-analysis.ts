@@ -367,14 +367,14 @@ export function recommendations(assets: Asset[]): Recommendation[] {
     "Sharpening",
     "sharpen",
     live.filter((a) => has(a, "blurry")).map((a) => a.id),
-    "Fine detail reads soft — review before applying.",
+    "Fine detail reads soft - review before applying.",
   );
   push(
     "dupes",
     "Duplicate Review",
     null,
     live.filter((a) => a.dup_group).map((a) => a.id),
-    "Near-identical frames — keep the strongest of each group.",
+    "Near-identical frames - keep the strongest of each group.",
   );
   push(
     "privacy",

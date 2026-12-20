@@ -8,7 +8,7 @@
  */
 
 export const BUDGET_UNAVAILABLE_MESSAGE =
-  "Budgets Are Coming Soon — pricing turns on once verified local cost data is licensed for your market.";
+  "Budgets Are Coming Soon - pricing turns on once verified local cost data is licensed for your market.";
 
 export async function checkBudgetsAvailable(): Promise<boolean> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

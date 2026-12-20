@@ -88,9 +88,9 @@ function signupPanel() {
                   (
                     r: any,
                   ) => `<tr><td><b>${esc(r.full_name || "Unnamed")}</b>${r.company ? `<span class="sub"> · ${esc(r.company)}</span>` : ""}</td>
-                  <td class="mono">${esc(r.email || "—")}</td><td class="mono">${esc(r.phone || "—")}</td>
-                  <td>${esc(r.role || "—")}</td><td>${esc(r.how_heard || "—")}${r.how_heard_detail ? ` · ${esc(r.how_heard_detail)}` : ""}</td>
-                  <td class="mono">${esc(r.listings_per_year || "—")}</td>
+                  <td class="mono">${esc(r.email || "-")}</td><td class="mono">${esc(r.phone || "-")}</td>
+                  <td>${esc(r.role || "-")}</td><td>${esc(r.how_heard || "-")}${r.how_heard_detail ? ` · ${esc(r.how_heard_detail)}` : ""}</td>
+                  <td class="mono">${esc(r.listings_per_year || "-")}</td>
                   <td style="text-align:right">${
                     r.crm_pushed_at
                       ? `<span class="pill p-ok">In CRM</span>`
@@ -141,7 +141,7 @@ async function pushSignup(userId: string) {
     return;
   }
   openPush({
-    title: `New Signup — ${r.full_name || r.email || "Member"}`,
+    title: `New Signup - ${r.full_name || r.email || "Member"}`,
     body: [
       r.email ? `Email: ${r.email}` : "",
       r.phone ? `Phone: ${r.phone}` : "",
@@ -185,7 +185,7 @@ function fmt(d: any) {
       minute: "2-digit",
     });
   } catch (_) {
-    return "—";
+    return "-";
   }
 }
 
@@ -252,8 +252,8 @@ function render() {
                     .map(
                       (
                         c: any,
-                      ) => `<tr><td><b>${esc(c.name || "Unnamed")}</b></td><td class="mono">${esc(c.email || "—")}</td>
-                      <td>${esc(c.stage || "—")}</td><td style="text-align:right" class="mono">${esc(fmt(c.last_activity_at))}</td></tr>`,
+                      ) => `<tr><td><b>${esc(c.name || "Unnamed")}</b></td><td class="mono">${esc(c.email || "-")}</td>
+                      <td>${esc(c.stage || "-")}</td><td style="text-align:right" class="mono">${esc(fmt(c.last_activity_at))}</td></tr>`,
                     )
                     .join("")}
                 </tbody></table>`
@@ -311,7 +311,7 @@ function card(p: any) {
         c
           ? `<div class="crm-meta">
               <div><span>Account</span><b>${esc(c.account_name || p.name)}</b></div>
-              <div><span>Key</span><b class="mono">${esc(c.key_hint || "—")}</b></div>
+              <div><span>Key</span><b class="mono">${esc(c.key_hint || "-")}</b></div>
               <div><span>Last Sync</span><b class="mono">${esc(fmt(c.last_synced_at))}</b></div>
              </div>
              ${c.last_error ? `<div class="note"><i data-lucide="alert-triangle"></i><span>${esc(c.last_error)}</span></div>` : ""}
@@ -462,7 +462,7 @@ export function openPush(seed?: {
     <h3 style="margin:0 0 12px">Send To CRM</h3>
     <div class="crm-form">
       <label>CRM<select data-f="conn">${conns.map((c: any) => `<option value="${c.id}">${esc(c.label || c.provider)}</option>`).join("")}</select></label>
-      <label>Contact<select data-f="contact"><option value="">No Contact — Log Only</option>${contacts
+      <label>Contact<select data-f="contact"><option value="">No Contact - Log Only</option>${contacts
         .map((c: any) => `<option value="${c.id}">${esc(c.name || c.email || "Unnamed")}</option>`)
         .join("")}</select></label>
       <label>Title<input type="text" data-f="title" value="${esc(seed?.title || "New Design From REAL DESIGNS")}"></label>

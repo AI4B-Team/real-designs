@@ -76,7 +76,7 @@ export const PASTE_CATEGORIES: {
   { id: "color", label: "Color", hint: "Temperature, Tint, Vibrance, Saturation", default: true },
   { id: "detail", label: "Detail", hint: "Sharpen, Denoise, Clarity, Dehaze", default: true },
   { id: "look", label: "Look", hint: "The Selected Preset Or Look", default: false },
-  { id: "cropRatio", label: "Crop Ratio", hint: "Ratio Only — Never The Crop Position", default: false },
+  { id: "cropRatio", label: "Crop Ratio", hint: "Ratio Only - Never The Crop Position", default: false },
   { id: "rotation", label: "Rotation", hint: "Quarter Turns And Flips", default: false },
   { id: "geometry", label: "Geometry", hint: "Straighten And Perspective Correction", default: false },
 ];

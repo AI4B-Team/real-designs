@@ -288,7 +288,7 @@ export function maskSupport(subject: string, refinement: string) {
       "This provider does not accept a separate mask layer, so " +
       subject +
       " is sent as a rendered mask overlay with exact coordinates and hard instructions to change only " +
-      "those regions. Precision is very good but not pixel-exact — " +
+      "those regions. Precision is very good but not pixel-exact - " +
       refinement,
   } as const;
 }

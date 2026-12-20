@@ -107,12 +107,12 @@ export async function openPropertyUpload(opts = {}) {
               <label>Property Name<input id="pmuName" placeholder="Riverwalk Listing"></label>
               <label>Property Type<select id="pmuType"><option>Single Family</option><option>Condo</option><option>Townhome</option><option>Multi Family</option><option>Land</option><option>Commercial</option></select></label>
               <label>Listing Status<select id="pmuStatus"><option>Pre Listing</option><option>Active</option><option>Coming Soon</option><option>Pending</option><option>Sold</option></select></label>
-              <label>Bedrooms<span class="pmu-info" data-tip="Number Of Bedrooms — used to label rooms and size the design estimate."><i data-lucide="info"></i></span><input id="pmuBeds" type="number" min="0" max="30" placeholder="3"></label>
-              <label>Bathrooms<span class="pmu-info" data-tip="Number Of Bathrooms — half baths count as 0.5."><i data-lucide="info"></i></span><input id="pmuBaths" type="number" min="0" max="30" step="0.5" placeholder="2.5"></label>
-              <label>Square Footage<span class="pmu-info" data-tip="Total Living Area In Square Feet — improves cost and material estimates."><i data-lucide="info"></i></span><input id="pmuSqft" type="number" min="0" placeholder="1850"></label>
+              <label>Bedrooms<span class="pmu-info" data-tip="Number Of Bedrooms - used to label rooms and size the design estimate."><i data-lucide="info"></i></span><input id="pmuBeds" type="number" min="0" max="30" placeholder="3"></label>
+              <label>Bathrooms<span class="pmu-info" data-tip="Number Of Bathrooms - half baths count as 0.5."><i data-lucide="info"></i></span><input id="pmuBaths" type="number" min="0" max="30" step="0.5" placeholder="2.5"></label>
+              <label>Square Footage<span class="pmu-info" data-tip="Total Living Area In Square Feet - improves cost and material estimates."><i data-lucide="info"></i></span><input id="pmuSqft" type="number" min="0" placeholder="1850"></label>
               <label>Project Purpose<select id="pmuPurpose"><option>Listing Media</option><option>Pre Listing Prep</option><option>Renovation Planning</option><option>Investor Analysis</option><option>Client Presentation</option></select></label>
-              <label>Agent, Photographer Or Client<span class="pmu-info" data-tip="Who Is This For — the agent, photographer or client this photo set belongs to. Shown on presentations and exports."><i data-lucide="info"></i></span><input id="pmuWho" placeholder="Who Is This For"></label>
-              <label class="pmu-wide">Internal Notes<span class="pmu-info" data-tip="Private Notes — only visible to your workspace, never shown to clients."><i data-lucide="info"></i></span><textarea id="pmuNotes" rows="2" placeholder="Anything your team should know about this shoot — access details, priority rooms, deadlines"></textarea></label>
+              <label>Agent, Photographer Or Client<span class="pmu-info" data-tip="Who Is This For - the agent, photographer or client this photo set belongs to. Shown on presentations and exports."><i data-lucide="info"></i></span><input id="pmuWho" placeholder="Who Is This For"></label>
+              <label class="pmu-wide">Internal Notes<span class="pmu-info" data-tip="Private Notes - only visible to your workspace, never shown to clients."><i data-lucide="info"></i></span><textarea id="pmuNotes" rows="2" placeholder="Anything your team should know about this shoot - access details, priority rooms, deadlines"></textarea></label>
             </div>
           </details>
         </div>
@@ -192,7 +192,7 @@ export async function openPropertyUpload(opts = {}) {
       .slice(0, 6)
       .map(
         (r) =>
-          `<div class="pmu-badrow"><i data-lucide="triangle-alert"></i>${esc(r.name)} — ${esc(r.reason)}</div>`,
+          `<div class="pmu-badrow"><i data-lucide="triangle-alert"></i>${esc(r.name)} - ${esc(r.reason)}</div>`,
       )
       .join("")}`;
     paint();
@@ -291,7 +291,7 @@ function renderDock(dock, jobs, go) {
       <div class="pmd-meta">${j.uploaded} Uploaded · ${Math.max(0, total - j.uploaded - j.failed)} Remaining${j.failed ? ` · ${j.failed} Failed` : ""} · ${total} File${total === 1 ? "" : "s"}</div>
       ${done ? "" : `<div class="pmd-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`}
       ${j.current && !done ? `<div class="pmd-cur">${esc(j.current)}</div>` : ""}
-      ${j.state === "Interrupted" ? `<div class="pmd-cur">Upload was interrupted by a page reload. Photos already uploaded were kept — add the remaining files again.</div>` : ""}
+      ${j.state === "Interrupted" ? `<div class="pmd-cur">Upload was interrupted by a page reload. Photos already uploaded were kept - add the remaining files again.</div>` : ""}
       <div class="pmd-act">
         ${done ? "" : `<button class="fb-link" data-a="pause">Pause</button><button class="fb-link" data-a="resume">Resume</button><button class="fb-link" data-a="cancel">Cancel</button>`}
         ${j.failed ? `<button class="fb-link" data-a="retry">Retry Failed</button>` : ""}
@@ -625,7 +625,7 @@ async function renderGrid() {
   if (STATE.loadError) {
     el.innerHTML = `<div class="pm-empty">
       <b>Couldn't Load Property Media</b>
-      <span>Your photos are safe — this view just failed to load.</span>
+      <span>Your photos are safe - this view just failed to load.</span>
       <button class="btn btn-primary btn-xs" id="pmRetry"><i data-lucide="refresh-cw"></i>Try Again</button>
     </div>`;
     paint();
@@ -893,7 +893,7 @@ function openScope(cfg) {
           <button data-s="similar" class="${scope === "similar" ? "on" : ""}">Similar Photos</button>
           <button data-s="all" class="${scope === "all" ? "on" : ""}">Entire Property</button>
         </div>
-        <p class="pms-note">Similar photos means the same room, the same indoor or outdoor classification and comparable exposure — not the whole property.</p>
+        <p class="pms-note">Similar photos means the same room, the same indoor or outdoor classification and comparable exposure - not the whole property.</p>
         <div class="pms-sum">
           <div><span>Edit</span><b id="pmsOpLab">${esc((OPS_P.find(([k]) => k === op) || ["", "Auto Enhance"])[1])}</b></div>
           <div><span>Affected Photos</span><b>${t.length}</b></div>

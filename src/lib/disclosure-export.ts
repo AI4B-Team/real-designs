@@ -40,9 +40,9 @@ import {
 
 
 const SIZES: { id: string; label: string; maxEdge: number; quality: number }[] = [
-  { id: "mls", label: "MLS Standard — 1024px", maxEdge: 1024, quality: 0.85 },
-  { id: "mls-hd", label: "MLS High Resolution — 2048px", maxEdge: 2048, quality: 0.9 },
-  { id: "web", label: "Web & Social — 1600px", maxEdge: 1600, quality: 0.85 },
+  { id: "mls", label: "MLS Standard - 1024px", maxEdge: 1024, quality: 0.85 },
+  { id: "mls-hd", label: "MLS High Resolution - 2048px", maxEdge: 2048, quality: 0.9 },
+  { id: "web", label: "Web & Social - 1600px", maxEdge: 1600, quality: 0.85 },
   { id: "full", label: "Full Resolution", maxEdge: 0, quality: 0.95 },
 ];
 
@@ -136,7 +136,7 @@ export async function openDisclosureExport(opts: DisclosureExportOptions): Promi
     <select class="rdpe-dlg-s" data-x="disc">${DISCLOSURE_OPTIONS.map((d) => opt(d.id, d.label, d.id === base.id)).join("")}</select>
     <p class="rdpe-hint" data-x="reason">${esc(rec.reason)}</p>
     <label class="rdpe-dlg-l">Custom Wording</label>
-    <input class="rdpe-dlg-i" data-x="custom" maxlength="${CUSTOM_DISCLOSURE_LIMIT}" value="${esc(base.customText)}" placeholder="Virtually Staged — Furniture Is Not Included" />
+    <input class="rdpe-dlg-i" data-x="custom" maxlength="${CUSTOM_DISCLOSURE_LIMIT}" value="${esc(base.customText)}" placeholder="Virtually Staged - Furniture Is Not Included" />
     <div class="rdde-two">
       <div><label class="rdpe-dlg-l">Position</label>
         <select class="rdpe-dlg-s" data-x="pos">${POSITIONS.map((p) => opt(p.id, p.label, p.id === base.position)).join("")}</select></div>

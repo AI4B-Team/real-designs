@@ -584,7 +584,7 @@ export async function openPhotoEditor(ctx) {
     let failed = 0;
     for (const a of list) {
       try {
-        toast(`Applying ${look.label} — ${done + failed + 1} Of ${list.length}`);
+        toast(`Applying ${look.label} - ${done + failed + 1} Of ${list.length}`);
         const url = a.id === asset().id ? baseUrl : await urlForAsset(a);
         if (!url) throw new Error("Photo unavailable.");
         const dataUrl = await renderToDataUrl(
@@ -703,7 +703,7 @@ export async function openPhotoEditor(ctx) {
                     `<div class="pme-an-sug"><div><b>${esc(s.label)}</b><span>${esc(s.why)}</span></div><button class="btn btn-ghost btn-xs" data-sug="${n}">Apply</button></div>`,
                 )
                 .join("")}</div>
-              <button class="btn btn-primary btn-xs" id="pmeApplyAll"><i data-lucide="wand-sparkles"></i>Apply All Recommended — ${d.suggestions.length * picks.length} Credit${d.suggestions.length * picks.length === 1 ? "" : "s"}</button>
+              <button class="btn btn-primary btn-xs" id="pmeApplyAll"><i data-lucide="wand-sparkles"></i>Apply All Recommended - ${d.suggestions.length * picks.length} Credit${d.suggestions.length * picks.length === 1 ? "" : "s"}</button>
               ${many ? `<p class="pme-note">These fixes will be applied to all ${picks.length} selected photos.</p>` : `<p class="pme-note">Each fix uses 1 credit and is saved as a new version.</p>`}`
             : ""
         }`;

@@ -216,7 +216,7 @@ export const pushToCrm = createServerFn({ method: "POST" })
         connection_id: conn.id,
         action: "push",
         status: "ok",
-        detail: `${data.title} — ${out.detail}`,
+        detail: `${data.title} - ${out.detail}`,
       } as any);
       return { ok: true, detail: out.detail };
     } catch (e: any) {

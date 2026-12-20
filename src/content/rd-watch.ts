@@ -40,7 +40,7 @@ function toast(m: string) {
   } catch (_) {}
 }
 function fmt(d: any) {
-  if (!d) return "—";
+  if (!d) return "-";
   try {
     return new Date(d).toLocaleDateString(undefined, {
       month: "short",
@@ -48,7 +48,7 @@ function fmt(d: any) {
       year: "numeric",
     });
   } catch (_) {
-    return "—";
+    return "-";
   }
 }
 

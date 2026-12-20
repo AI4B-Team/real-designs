@@ -1398,7 +1398,7 @@ function openCropFor(items) {
     }))
     .filter((p) => p.url && p.ratio !== "original");
   if (!list.length) {
-    cmToast("Choose a fixed image format first — Original never crops.");
+    cmToast("Choose a fixed image format first - Original never crops.");
     return;
   }
   openCropDialog(list, (key, crop) => {
@@ -1768,7 +1768,7 @@ function renderDesignFlow(el) {
         try {
           const snap = snapshotForGeneration(S.reviewedRev || null);
           if (!snap.ok) {
-            cmToast("This Project Changed. Review Refreshed — Check It, Then Generate.");
+            cmToast("This Project Changed. Review Refreshed - Check It, Then Generate.");
             render();
             return;
           }
@@ -3355,7 +3355,7 @@ function markCardLoading(key, state: "loading" | "failed" | "") {
   if (state === "failed") {
     card.insertAdjacentHTML(
       "beforeend",
-      `<span class="rv-tile-fail" role="status">Image unavailable — <button type="button" data-tile-retry>Retry</button></span>`,
+      `<span class="rv-tile-fail" role="status">Image unavailable - <button type="button" data-tile-retry>Retry</button></span>`,
     );
     const retry = card.querySelector("[data-tile-retry]") as HTMLButtonElement | null;
     if (retry)
@@ -3612,7 +3612,7 @@ function paintCanvasSave() {
         ? "Saving Design…"
         : "Saving…"
       : st === "error"
-        ? (hasDesign ? "Design Not Saved" : "Save Failed") + " — Retry Save"
+        ? (hasDesign ? "Design Not Saved" : "Save Failed") + " - Retry Save"
         : st === "saved"
           ? hasDesign
             ? designStored

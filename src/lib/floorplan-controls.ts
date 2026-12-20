@@ -1266,7 +1266,7 @@ export function openMaterialSchedule(brief: FloorplanBrief) {
           '<div class="rd-brief-row"><span class="k">' +
           esc(r.area) +
           '</span><span class="v">' +
-          esc(r.surface + " — " + r.note) +
+          esc(r.surface + " - " + r.note) +
           "</span></div>",
       )
       .join("") +

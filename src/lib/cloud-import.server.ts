@@ -50,7 +50,7 @@ export function normalizeCloudLink(
       return {
         ok: false,
         message: u.pathname.includes("/folders/")
-          ? "Folder links are not supported — share individual photo links"
+          ? "Folder links are not supported - share individual photo links"
           : "Could not read the Drive file ID",
       };
     }
@@ -72,7 +72,7 @@ export function normalizeCloudLink(
     if (/\/(scl\/fo|sh)\//.test(u.pathname) && !u.pathname.includes("/scl/fi/")) {
       return {
         ok: false,
-        message: "Folder links are not supported — share individual photo links",
+        message: "Folder links are not supported - share individual photo links",
       };
     }
     u.searchParams.set("dl", "1");
@@ -101,7 +101,7 @@ export async function fetchCloudFile(link: CloudLink) {
         res.code === "too_large"
           ? "File is larger than 15 MB"
           : res.code === "http_error"
-            ? `Could not download (${res.status ?? "error"}) — check that the link is set to “Anyone with the link”`
+            ? `Could not download (${res.status ?? "error"}) - check that the link is set to “Anyone with the link”`
             : res.message,
     };
   }

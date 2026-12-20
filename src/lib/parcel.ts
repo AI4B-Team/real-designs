@@ -84,7 +84,7 @@ export const PARCEL_WARNING =
   "Approximate visual overlay only. Parcel data and image alignment may be inaccurate. This is not a survey, title determination or legal boundary.";
 
 /** Short badge for the on-image disclosure. */
-export const PARCEL_DISCLOSURE_TEXT = "Approximate Parcel Overlay — Not A Survey";
+export const PARCEL_DISCLOSURE_TEXT = "Approximate Parcel Overlay - Not A Survey";
 
 /** Language that must never describe a visually placed polygon. */
 export const FORBIDDEN_PARCEL_TERMS = [

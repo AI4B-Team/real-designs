@@ -191,7 +191,7 @@ export function animateModalHtml(ctx: AnimateModalCtx): string {
       <span>This clip: <b>${cost} credits</b></span>
       ${
         short
-          ? `<span class="an-short">Not enough credits — you need ${cost - ctx.balance} more.</span>`
+          ? `<span class="an-short">Not enough credits - you need ${cost - ctx.balance} more.</span>`
           : `<span>Remaining after generation: <b>${remaining} credits</b></span>`
       }
     </div>`;

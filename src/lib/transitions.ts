@@ -242,7 +242,7 @@ export function transitionMap<T extends TransitionRow>(
  */
 export const AI_TRANSITION_AVAILABLE = false;
 export const AI_TRANSITION_UNAVAILABLE_REASON =
-  "An AI transition has to begin on this scene and land on the next one. The connected video model only accepts a start frame, so it cannot guarantee the ending — this stays off until a first-and-last-frame provider is connected.";
+  "An AI transition has to begin on this scene and land on the next one. The connected video model only accepts a start frame, so it cannot guarantee the ending - this stays off until a first-and-last-frame provider is connected.";
 export const AI_TRANSITION_CREDITS = 40;
 
 export const AI_TRANSITION_TEMPLATES: Array<[string, string, string]> = [

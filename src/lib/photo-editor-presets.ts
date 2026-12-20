@@ -112,9 +112,9 @@ export function qualityReview(input: {
   const a = (k: string) => Number(input.adj?.[k] ?? 0) || 0;
   if (input.stats) {
     if (input.stats.clippedHighlights > 0.02)
-      out.push({ level: "warn", message: "Highlights Are Clipping — Windows May Print Pure White" });
+      out.push({ level: "warn", message: "Highlights Are Clipping - Windows May Print Pure White" });
     if (input.stats.clippedShadows > 0.02)
-      out.push({ level: "warn", message: "Shadows Are Clipping — Detail Is Being Lost" });
+      out.push({ level: "warn", message: "Shadows Are Clipping - Detail Is Being Lost" });
   }
   if (Math.abs(a("saturation")) + Math.abs(a("vibrance")) > 90)
     out.push({ level: "warn", message: "Colour Is Pushed Very Hard For A Listing Photo" });

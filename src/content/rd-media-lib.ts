@@ -445,7 +445,7 @@ function render() {
     return;
   }
   if (S.loadError) {
-    grid.innerHTML = `<div class="ml-empty"><i data-lucide="triangle-alert"></i><b>Couldn't Load Your Media</b><span>Your files are safe — the library just failed to load.</span>
+    grid.innerHTML = `<div class="ml-empty"><i data-lucide="triangle-alert"></i><b>Couldn't Load Your Media</b><span>Your files are safe - the library just failed to load.</span>
       <button class="btn btn-primary btn-sm" data-e="retry">Try Again</button></div>`;
     paint();
     const rb = grid.querySelector('[data-e="retry"]');
@@ -485,7 +485,7 @@ function card(m) {
          ${g === "videos" ? `<span class="ml-play"><i data-lucide="play"></i></span>` : ""}`;
   const badges =
     g === "videos" && !proc
-      ? `<span class="ml-meta-b">${m.duration ? m.duration + "s" : "—"}</span><span class="ml-meta-b">${esc(m.aspect || "9:16")}</span>`
+      ? `<span class="ml-meta-b">${m.duration ? m.duration + "s" : "-"}</span><span class="ml-meta-b">${esc(m.aspect || "9:16")}</span>`
       : "";
   const cached = !!(m.path && THUMB_URLS.get(m.path));
   return `<div class="card ml-card${sel ? " sel" : ""}" data-card="${m.id}">
@@ -1258,7 +1258,7 @@ async function dupVideo(m, short) {
     const id = res && (res.id || (res.project && res.project.id));
     await load(true);
     if (id) {
-      if (short) toast("Copy Created — Trim The Scenes For A Short Version.");
+      if (short) toast("Copy Created - Trim The Scenes For A Short Version.");
       try {
         (window as any).__rdAllowReveal && (window as any).__rdAllowReveal();
       } catch (_) {}
@@ -1909,7 +1909,7 @@ function openAssign(items) {
   host.innerHTML = `<div class="ml-assign-bg" data-x></div>
     <div class="ml-assign-w" role="dialog" aria-label="Assign To A Property">
       <h3>Assign To A Property</h3>
-      <p>${usable.length} Item${usable.length === 1 ? "" : "s"} Will Move. Nothing Is Copied — The Same Record Shows In Media And Under The Property.</p>
+      <p>${usable.length} Item${usable.length === 1 ? "" : "s"} Will Move. Nothing Is Copied - The Same Record Shows In Media And Under The Property.</p>
       ${list.length !== usable.length ? `<p class="ml-assign-note">${list.length - usable.length} Design${list.length - usable.length === 1 ? "" : "s"} Stay With Their Room's Property.</p>` : ""}
       <label class="ml-assign-f"><span>Search Your Properties</span>
         <input id="maFind" placeholder="Start typing an address" autocomplete="off"></label>

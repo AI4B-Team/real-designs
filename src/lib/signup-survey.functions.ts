@@ -217,7 +217,7 @@ export const autoPushSignupToCrm = createServerFn({ method: "POST" })
     if ((profile as any).crm_pushed_at) return { ok: true, pushed: 0 };
 
     const p: any = profile;
-    const title = `New Signup — ${p.full_name || p.email || "Member"}`;
+    const title = `New Signup - ${p.full_name || p.email || "Member"}`;
     const body = [
       p.email ? `Email: ${p.email}` : null,
       p.phone ? `Phone: ${p.phone}` : null,
@@ -249,7 +249,7 @@ export const autoPushSignupToCrm = createServerFn({ method: "POST" })
           connection_id: conn.id,
           action: "push",
           status: "ok",
-          detail: `${title} — ${out.detail}`,
+          detail: `${title} - ${out.detail}`,
         } as any);
       } catch (e: any) {
         await supabase.from("crm_sync_log").insert({

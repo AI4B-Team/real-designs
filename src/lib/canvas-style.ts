@@ -66,12 +66,12 @@ export function browserSubtitle(
   const sp = normalizeSpace(space || "interior");
   const where = room ? `this ${String(room).toLowerCase()}` : "the space on the canvas";
   if (sp === "exterior")
-    return `Landscaping, exterior decor, lighting and finishes — the selected style is adapted to ${where}, and the building structure, windows, doors, roofline and lot boundaries stay exactly as photographed. No indoor furniture is ever added.`;
+    return `Landscaping, exterior decor, lighting and finishes - the selected style is adapted to ${where}, and the building structure, windows, doors, roofline and lot boundaries stay exactly as photographed. No indoor furniture is ever added.`;
   if (sp === "garden")
-    return `Planting, hardscaping, lighting and outdoor features — the selected style is adapted to ${where}, and mature trees, grade and lot boundaries stay exactly as photographed. No indoor furniture is ever added.`;
+    return `Planting, hardscaping, lighting and outdoor features - the selected style is adapted to ${where}, and mature trees, grade and lot boundaries stay exactly as photographed. No indoor furniture is ever added.`;
   return need === "stage"
-    ? `Furniture and decor only — the selected style is adapted to ${where}, and walls, windows and permanent architecture stay exactly as photographed.`
-    : `Finishes, colors and architectural styling — the selected direction is adapted to ${where} rather than copied onto it.`;
+    ? `Furniture and decor only - the selected style is adapted to ${where}, and walls, windows and permanent architecture stay exactly as photographed.`
+    : `Finishes, colors and architectural styling - the selected direction is adapted to ${where} rather than copied onto it.`;
 }
 
 export function emptyStore(): DirectionStore {

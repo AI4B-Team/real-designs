@@ -77,7 +77,7 @@ const COPY: Record<FailureKind, { title: string; body: string; action: string | 
   },
   auth_required: {
     title: "Please Sign In Again",
-    body: "Your session expired. Nothing was lost — sign in and pick up where you left off.",
+    body: "Your session expired. Nothing was lost - sign in and pick up where you left off.",
     action: "Sign In",
   },
   unknown: {

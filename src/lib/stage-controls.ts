@@ -765,7 +765,7 @@ export function applyStagingDisclosure(dataUrl: string, text = MLS_DISCLOSURE): 
         ctx.font = "600 " + size + "px system-ui, sans-serif";
         ctx.fillStyle = "#ffffff";
         ctx.textBaseline = "middle";
-        const label = VIRTUALLY_STAGED_LABEL.toUpperCase() + " — " + text;
+        const label = VIRTUALLY_STAGED_LABEL.toUpperCase() + " - " + text;
         ctx.fillText(label, Math.round(size * 0.8), canvas.height - bar / 2, canvas.width - size * 1.6);
         resolve(canvas.toDataURL("image/jpeg", 0.92));
       } catch (_) {

@@ -389,7 +389,7 @@ export const startRender = createServerFn({ method: "POST" })
       const extra = await charge(
         userId,
         "plan_3d",
-        `REAL REVEAL immersive motion — ${(s as any).room_name || "Scene"}`,
+        `REAL REVEAL immersive motion - ${(s as any).room_name || "Scene"}`,
       );
       if (!extra.ok) {
         // Never keep a partial debit for a render that will not happen.

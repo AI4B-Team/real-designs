@@ -808,7 +808,7 @@ export function mountSourcePicker(host: HTMLElement, opts: PickerOptions) {
         '<button type="button" class="btn btn-primary btn-sm" data-sp="addrgo">' +
         (state.busy ? "Looking Up" : "Look Up Address") +
         "</button>" +
-        '<p class="sp-note">An address lookup files your work under that property and fills in listing details such as beds, baths and square footage. It does not download photos from a listing — add those from Upload.</p>' +
+        '<p class="sp-note">An address lookup files your work under that property and fills in listing details such as beds, baths and square footage. It does not download photos from a listing. Add those from Upload.</p>' +
         "</div>"
       );
     }

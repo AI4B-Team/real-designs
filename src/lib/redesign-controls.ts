@@ -269,7 +269,7 @@ export function showDriftWarning(show: boolean, detail?: string | null) {
     '<i data-lucide="triangle-alert"></i><span><b>' +
     STRUCTURE_DRIFT_WARNING +
     "</b>" +
-    (detail ? " — " + esc(detail) : "") +
+    (detail ? " - " + esc(detail) : "") +
     " Always verify critical construction details.</span>";
   icons();
 }

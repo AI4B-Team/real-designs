@@ -81,6 +81,19 @@ describe("studio tool activation", () => {
 });
 
 describe("billing mutation surface", () => {
+  it("shows Top Up Credits on Studio and Upgrade on every other tier", () => {
+    const accountSide = script.slice(
+      script.indexOf("async function paintAcctSide()"),
+      script.indexOf('const dpExport = $id("dpExport")'),
+    );
+    expect(html).toContain('id="sideCreditCta"');
+    expect(accountSide).toContain("scta.dataset.plan = c.plan");
+    expect(accountSide).toContain('c.plan === "studio" ? "Top Up Credits" : "Upgrade"');
+    expect(accountSide).toContain('sideCreditCta.dataset.plan === "studio"');
+    expect(accountSide).toContain('"Top Up Credits"');
+    expect(accountSide).toContain('go("billing")');
+  });
+
   it("scopes plan clicks to the Billing panel", () => {
     expect(script).toContain('"#p-billing [data-plan]');
     expect(script).not.toContain('"#planRows [data-plan]');

@@ -8912,7 +8912,7 @@ ${picks
       if (!r) {
         rows.innerHTML = '<tr><td colspan="5">No Priced Budget Yet.</td></tr>';
         note.textContent =
-          "The Allowance List Turns On With Budgets, Once Verified Local Cost Data Is Licensed For Your Market.";
+          "Use Selected Products below to save and organize retailer links from your designs.";
         return;
       }
       const mat = r.lines.filter((l) => l.material_high > 0);
@@ -11041,17 +11041,7 @@ ${picks
               ],
             ],
           ]
-        : [
-            "calculator",
-            "Budget & Pricing",
-            [
-              [
-                "clock",
-                "Priced Budgets: Coming Soon",
-                "Budgeting is paused for now while we finish licensing verified local contractor cost data for your market. Nothing is priced or estimated in the meantime; this turns on automatically once that data is in place.",
-              ],
-            ],
-          ];
+        : null;
       return [
         [
           "rocket",
@@ -11177,7 +11167,7 @@ ${picks
             ],
           ],
         ],
-      ];
+      ].filter(Boolean);
     }
 
     const helpCatsEl = document.getElementById("helpCats");
@@ -12724,7 +12714,14 @@ ${picks
             c.plan === "free" ? "Free" : c.plan.charAt(0).toUpperCase() + c.plan.slice(1);
         const sc = $id("sideCredit"),
           sb = $id("sideCreditBar"),
-          ss = $id("sideCreditSub");
+          ss = $id("sideCreditSub"),
+          scta = $id("sideCreditCta");
+        if (scta) {
+          scta.dataset.plan = c.plan;
+          scta.innerHTML =
+            '<i data-lucide="zap"></i>' + (c.plan === "studio" ? "Top Up Credits" : "Upgrade");
+          lucide.createIcons();
+        }
         if (c.plan === "free") {
           /* Server returns remainingToday, not a used-count. */
           const left = Math.max(0, Math.min(5, c.remainingToday ?? 5));
@@ -12746,6 +12743,18 @@ ${picks
         }
       } catch (_) {}
     }
+    const sideCreditCta = $id("sideCreditCta");
+    if (sideCreditCta)
+      sideCreditCta.addEventListener("click", () => {
+        if (sideCreditCta.dataset.plan === "studio") {
+          upgradeModal(
+            "Top Up Credits",
+            "Add a one-time credit bundle to your Studio balance.",
+          );
+        } else {
+          go("billing");
+        }
+      });
     paintAcctSide();
     window.addEventListener("rd:credits-changed", paintAcctSide);
 

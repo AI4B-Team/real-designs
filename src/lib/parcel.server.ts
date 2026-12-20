@@ -28,7 +28,7 @@ export type ParcelFetchResult =
   | { ok: false; error: string };
 
 export const NOT_CONFIGURED =
-  "Parcel Import Is Not Available — no parcel data provider is connected, so no boundary can be retrieved. Draw the boundary manually instead; it will be labelled approximate.";
+  "Parcel Import Is Not Available - no parcel data provider is connected, so no boundary can be retrieved. Draw the boundary manually instead; it will be labelled approximate.";
 
 export async function fetchParcel(input: {
   address: string;

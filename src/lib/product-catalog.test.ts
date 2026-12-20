@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AFFILIATE_DISCLOSURE,
   createManualProduct,
@@ -7,10 +7,21 @@ import {
   lastCheckedLabel,
   parseProductCsv,
   productionProducts,
+  setProductSearchConfigured,
   visualSearchProvider,
   PRODUCT_CATEGORIES,
   PRICE_TIERS,
 } from "@/lib/product-catalog";
+
+beforeEach(() => {
+  vi.stubEnv("SERPAPI_API_KEY", "");
+  vi.stubEnv("SERPER_API_KEY", "");
+  setProductSearchConfigured(false);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe("no sample product data reaches customers", () => {
   it("ships no configured product provider and returns no invented inventory", async () => {

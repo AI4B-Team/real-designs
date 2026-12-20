@@ -356,7 +356,7 @@ async function run(job: Job) {
         operation: "upload.fileAssets",
         category: "persistence",
         severity: "critical",
-        userMessage: "Some photos uploaded but couldn't be filed. They're safe in storage — retry filing.",
+        userMessage: "Some photos uploaded but couldn't be filed. They're safe in storage - retry filing.",
         context: { jobId: job.id, propertyId: job.propertyId, rows: rows.length },
       });
       job.state = "Partially Complete";
