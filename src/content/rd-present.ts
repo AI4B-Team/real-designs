@@ -302,7 +302,7 @@ function sourceItems(propertyId) {
     .forEach((e) =>
       out.budget.push({
         id: "b_" + e.version_id,
-        title: e.room_name + " — " + e.project_name,
+        title: e.room_name + ", " + e.project_name,
         caption:
           e.total_low != null
             ? money(e.total_low) + " to " + money(e.total_high)

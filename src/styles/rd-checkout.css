@@ -135,11 +135,13 @@
   overflow-y: auto;
 }
 
-.rd-ck-head {
+/* The site-wide reset (.rd-site * { padding: 0 }) has the same weight as a
+   single class, so these carry the drawer too and never depend on file order. */
+.rd-ck-drawer > .rd-ck-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 24px;
+  padding: 24px 28px;
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
@@ -166,8 +168,8 @@
   background: var(--paper);
 }
 
-.rd-ck-body {
-  padding: 22px 24px 28px;
+.rd-ck-drawer > .rd-ck-body {
+  padding: 24px 28px 28px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -563,4 +565,12 @@
 .rd-balance-card b {
   font-size: 2.1rem;
   letter-spacing: -0.03em;
+}
+
+@media (max-width: 520px) {
+  .rd-ck-drawer > .rd-ck-head,
+  .rd-ck-drawer > .rd-ck-body {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
 }

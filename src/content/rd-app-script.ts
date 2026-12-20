@@ -438,7 +438,7 @@ function populateStyleSelect() {
     );
   }).join("");
   sel.innerHTML =
-    '<option value="Auto — Let REAL DESIGNS Decide" data-style-id="auto">Auto — Let REAL DESIGNS Decide</option>' +
+    '<option value="Auto: Let REAL DESIGNS Decide" data-style-id="auto">Auto: Let REAL DESIGNS Decide</option>' +
     html;
   sel.dataset.catalog = "1";
   let match: any = Array.from(sel.options).find((o: any) => o.value === keep || o.text === keep);
@@ -613,7 +613,7 @@ export function initApp(): () => void {
       ],
       designs: ["Designs", "Saved versions across your properties"],
       listings: ["Listing Batch", "Stage a whole property in one direction"],
-      scope: ["Project Budget", "Estimated and actual costs by property"],
+      scope: ["Budget", "Estimated and actual costs by property"],
       products: ["Products", "Shop the design, three price tiers per item"],
       present: ["Presentations", "Client ready packages and approval links"],
       reports: ["Reports", "Portfolio rollup and credit spend"],
@@ -1653,10 +1653,10 @@ export function initApp(): () => void {
               (r.detail || "").replace(/</g, "&lt;") +
               "</div></td>" +
               '<td class="mono" style="text-align:right">' +
-              (amt ? "+" + amt + " Credits" : "\u2014") +
+              (amt ? "+" + amt + " Credits" : "-") +
               "</td>" +
               '<td style="text-align:right;color:var(--mute-2);font-size:.78rem">' +
-              (r.kind === "activated" ? "Manual" : "\u2014") +
+              (r.kind === "activated" ? "Manual" : "-") +
               "</td></tr>"
             );
           })
@@ -2205,7 +2205,7 @@ export function initApp(): () => void {
                       ? ["p-amb", "Tight"]
                       : ["p-red", "Over"];
               return `<tr><td><b>${p.address}</b></td><td>${p.project_name}</td><td>${p.rooms}</td>
-<td class="n">${t ? kfmt(t) : "—"}</td><td class="n">${p.priced ? kfmt(p.low) + " to " + kfmt(p.high) : "—"}</td>
+<td class="n">${t ? kfmt(t) : "-"}</td><td class="n">${p.priced ? kfmt(p.low) + " to " + kfmt(p.high) : "-"}</td>
 <td style="text-align:right"><span class="pill ${fit[0]}">${fit[1]}</span></td></tr>`;
             })
             .join("")
@@ -2261,8 +2261,9 @@ export function initApp(): () => void {
               proj.rooms.length +
               (proj.rooms.length === 1 ? " room" : " rooms") +
               " \u00b7 " +
-              proj.rooms.reduce((n, r) => n + r.versions, 0) +
-              " versions"
+              ((n) => n + (n === 1 ? " version" : " versions"))(
+                proj.rooms.reduce((n, r) => n + r.versions, 0),
+              )
             : "Save a room in Studio to build your property tree";
       if (rs)
         rs.textContent = proj
@@ -2299,7 +2300,7 @@ export function initApp(): () => void {
           const priced = r.total_low != null;
           const cls = priced ? "p-ok" : "p-gray";
           const cost = priced ? kfmt(r.total_low) + " to " + kfmt(r.total_high) : "Not priced yet";
-          const st = r.status === "approved" ? "Approved" : r.status ? "Draft" : "\u2014";
+          const st = r.status === "approved" ? "Approved" : r.status ? "Draft" : "-";
           return `<div class="card"><div style="aspect-ratio:8/5;background:#EFEDE8;border-radius:7px 7px 0 0;overflow:hidden">
 <img data-photo="${r.after_path || r.before_path || ""}" alt="${r.name}" style="width:100%;height:100%;object-fit:cover" hidden></div>
 <div style="padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -4384,7 +4385,7 @@ export function initApp(): () => void {
         m.innerHTML =
           '<div class="up-scrim" data-close></div><div class="up-card" role="dialog" aria-modal="true">' +
           "<h3>Add A Source To Continue</h3>" +
-          "<p>Upload a photo, sketch or plan\u2014or intentionally choose a sample space.</p>" +
+          "<p>Upload a photo, sketch or plan, or intentionally choose a sample space.</p>" +
           '<div class="up-act"><button class="btn btn-primary" id="nsUpload"><i data-lucide="image-up"></i>Upload a Source</button>' +
           '<button class="btn btn-ghost" id="nsSample">Try a Sample</button></div></div>';
         (document.querySelector(".rd-app") || document.body).appendChild(m);
@@ -7500,7 +7501,7 @@ export function initApp(): () => void {
         name: "Kitchen, Modern Farmhouse",
         cat: "kitchen",
         status: "review",
-        img: PHOTOS.farmhouse,
+        img: PHOTOS.kitchen,
         note: "Painted island, apron sink",
       },
       {
@@ -7516,7 +7517,7 @@ export function initApp(): () => void {
         name: "Guest Bath, Luxury Stone",
         cat: "bath",
         status: "draft",
-        img: PHOTOS.luxury,
+        img: PHOTOS.guestBathStone,
         note: "Stone slab, matte black trim",
       },
       {
@@ -8018,7 +8019,7 @@ ${d.sample ? '<span class="pill dg-sample">Sample</span>' : ""}</div>
       HIST_ROOM = r;
       HIST_SEL = [];
       const m = histModal();
-      m.querySelector("#hmTitle").textContent = r.name + " \u2014 Version History";
+      m.querySelector("#hmTitle").textContent = r.name + ": Version History";
       m.querySelector("#hmSub").textContent = r.address + " \u00b7 " + r.project;
       m.querySelector("#hmBody").innerHTML = skLines(3);
       m.classList.add("on");
@@ -11451,7 +11452,7 @@ ${picks
         send.innerHTML = '<i data-lucide="send"></i>Retry Sending Feedback';
         const e = fbEl("fbSendErr");
         e.hidden = false;
-        e.textContent = "We could not send that just now. Your message is still here—try again.";
+        e.textContent = "We could not send that just now. Your message is still here. Try again.";
         fbSync();
         lucide.createIcons();
       }
@@ -12796,8 +12797,8 @@ ${picks
                 v,
               ) => `<tr><td><div class="saved-prop"><img class="saved-thumb" data-photo="${v.before_path || ""}" alt="" hidden><div><b>${v.address}</b><div class="sub">${v.project_name}</div></div></div></td><td>${v.room_name}</td>
 <td>${v.grade[0].toUpperCase() + v.grade.slice(1)}</td>
-<td class="n">${v.total_low == null ? "—" : money(v.total_low)}</td>
-<td class="n">${v.total_high == null ? "—" : money(v.total_high)}</td>
+<td class="n">${v.total_low == null ? "-" : money(v.total_low)}</td>
+<td class="n">${v.total_high == null ? "-" : money(v.total_high)}</td>
 <td class="n"><button class="btn btn-ghost btn-xs" data-del="${v.version_id}">Delete</button></td></tr>`,
             )
             .join("");
@@ -13325,7 +13326,7 @@ ${picks
         bar.style.width = ((5 - leftToday) / 5) * 100 + "%";
         bar.className = leftToday <= 1 ? "low" : "";
         note.textContent =
-          "Resets at midnight. Project Budget is included. 3D plans and video need a paid plan.";
+          "Resets at midnight. Budget is included. 3D plans and video need a paid plan.";
       } else {
         lab.textContent = "Credit Balance";
         val.textContent = c.balance.toLocaleString();
@@ -13441,7 +13442,7 @@ ${picks
            plain, honest state with a retry instead. */
         const title = box && box.querySelector(".lab span");
         if (title) title.textContent = "Credits";
-        if (lab.textContent === "\u2014" || !lab.textContent) lab.textContent = "\u2014";
+        if (lab.textContent === "..." || !lab.textContent) lab.textContent = "...";
         if (bar) bar.style.width = "0%";
         if (foot)
           foot.innerHTML = '<span>Not Available Right Now</span><b class="cred-retry" role="button" tabindex="0">Retry</b>';
@@ -13485,7 +13486,7 @@ ${picks
       const renew = document.getElementById("planRenew");
       if (!renew) return;
       const state = document.getElementById("planState");
-      const pill = STATE_PILL[s.status] || ["\u2014", "p-ink"];
+      const pill = STATE_PILL[s.status] || ["...", "p-ink"];
       if (state) {
         state.textContent = s.plan === "free" ? "Free" : pill[0];
         state.className = "pill " + (s.plan === "free" ? "p-ink" : pill[1]);

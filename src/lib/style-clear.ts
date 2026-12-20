@@ -20,9 +20,9 @@ import {
 
 export const CLEAR_LABEL = "Clear";
 export const CLEAR_A11Y = "Remove selected design style.";
-export const CHOOSE_STYLE_SUMMARY = "Choose a Design Style";
+export const CHOOSE_STYLE_SUMMARY = "Choose A Design Style";
 export const GENERATE_BLOCKED_REASON =
-  "Choose a Design Style to generate. Clearing removed the style for this scope.";
+  "Choose A Design Style to generate. Clearing removed the style for this scope.";
 
 /** Below this inspector width the Clear action moves into the overflow menu. */
 export const NARROW_INSPECTOR_PX = 340;

@@ -5,16 +5,16 @@ export const FAQ: [string, string][] = [
     "One credit runs a design, restyle, virtual stage, declutter, material swap, sky swap or style transfer. A 2D to 3D floor plan is 6 credits and a video walkthrough is 40. One balance, no second number to track. Credits reset monthly and never expire while your subscription is active.",
   ],
   [
-    "What Is Project Budget?",
-    "Project Budget is coming soon. It will turn an approved design into an early project budget with estimated materials and improvement categories, before you request contractor quotes. Outputs will be planning estimates only, and final scope and pricing must be confirmed by licensed contractors.",
+    "What Is Budget?",
+    "Budget is where you track your own estimated and actual costs for each property. It is included on every plan and uses no credits. Priced Budgets are coming soon. They will turn an approved design into an early budget with estimated materials and improvement categories, before you request contractor quotes. Those outputs will be planning estimates only, and final scope and pricing must be confirmed by licensed contractors.",
   ],
   [
     "Will It Look Like My Actual Room?",
     "Yes. Every render is built on the photo you upload, so the walls, windows, ceiling height and camera angle stay exactly where they are. Only furniture, finishes, color and lighting change. That is the difference between this and a general purpose image generator, which will happily invent a room that does not exist.",
   ],
   [
-    "Is Project Budget Available Today?",
-    "No. Project Budget is coming soon and is not included in any current plan or credit balance. Everything else, including designs, presentations and product selections, works today.",
+    "Is Budget Available Today?",
+    "Yes. Budget, the tracker for your own estimates and actuals, works today on every plan. Priced Budgets are coming soon and are not included in any current plan or credit balance. Everything else, including designs, presentations and product selections, works today.",
   ],
   [
     "Is The Free Plan Really Usable?",

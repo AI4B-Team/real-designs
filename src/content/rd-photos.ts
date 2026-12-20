@@ -10,6 +10,7 @@ import styleJapandi from "@/assets/style-japandi.jpg";
 import styleMidcentury from "@/assets/style-midcentury.jpg";
 import styleIndustrial from "@/assets/style-industrial.jpg";
 import styleLuxury from "@/assets/style-luxury.jpg";
+import guestBathStone from "@/assets/style-guestbath-stone.jpg.asset.json";
 import styleNeutral from "@/assets/style-neutral.jpg";
 import styleRanch from "@/assets/style-ranch.jpg";
 import stylePaintedBrick from "@/assets/style-paintedbrick.jpg";
@@ -73,6 +74,7 @@ export const PHOTOS = {
   wfDesigned,
   kitchenAfter,
   bathBefore,
+  guestBathStone: guestBathStone.url,
   bedroomBefore,
   bedroomAfter,
   officeBefore,

@@ -6,12 +6,12 @@ import { NAV_GROUPS, SEARCH_SCOPES } from "./nav-items";
 const views = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.view));
 
 describe("app shell navigation policy", () => {
-  it("lists Project Budget once, under Plan, with a calculator icon", () => {
+  it("lists Budget once, under Plan, with a calculator icon", () => {
     expect(featureState("budget")).not.toBe("hidden");
     expect(views.filter((v) => v === "scope")).toHaveLength(1);
     const plan = NAV_GROUPS.find((g) => g.title === "Plan");
     const item = plan?.items.find((i) => i.view === "scope");
-    expect(item).toMatchObject({ feature: "budget", label: "Project Budget", icon: "calculator" });
+    expect(item).toMatchObject({ feature: "budget", label: "Budget", icon: "calculator" });
     expect(item?.badge ?? null).toBeNull();
   });
 

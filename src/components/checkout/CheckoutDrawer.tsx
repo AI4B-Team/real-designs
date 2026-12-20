@@ -205,7 +205,7 @@ export function CheckoutDrawer({
             <Lock size={15} />
             {submitting
               ? "Creating Test Checkout..."
-              : `Continue to Secure Checkout — ${formatUsd(summary.totalCents)}`}
+              : `Continue To Secure Checkout (${formatUsd(summary.totalCents)})`}
             <ArrowRight size={15} />
           </button>
 

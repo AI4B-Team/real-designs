@@ -739,7 +739,7 @@ describe("regression: feature suppression", () => {
     }
   });
 
-  it("a direct route to Project Budget opens the tracker, on the server too", () => {
+  it("a direct route to Budget opens the tracker, on the server too", () => {
     const verdict = resolveDirectRoute("scope", ready);
     expect(verdict.feature).toBe("budget");
     expect(verdict.action).toBe("open");

@@ -68,7 +68,7 @@ const DESTINATIONS: NavSection[] = [
   {
     title: "Plan",
     items: [
-      { feature: "budget", view: "scope", label: "Project Budget", icon: "calculator" },
+      { feature: "budget", view: "scope", label: "Budget", icon: "calculator" },
       { feature: "products", view: "products", label: "Products", icon: "shopping-bag" },
       { feature: "reports", view: "reports", label: "Reports", icon: "bar-chart-3" },
     ],

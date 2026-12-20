@@ -216,7 +216,7 @@ export function modeFit(modeId: string, analysis: RoomAnalysis | null): ModeFit 
       message:
         "This room looks " +
         occupancyLabel(analysis.occupancy).toLowerCase() +
-        ". Stage Empty Room will not delete what is already there — choose Restage Furnished Room or Remove Furniture And Restage instead.",
+        ". Stage Empty Room will not delete what is already there. Choose Restage Furnished Room or Remove Furniture And Restage instead.",
     };
   if (analysis.occupancy === "empty")
     return {
@@ -543,7 +543,7 @@ export function costSentence(runs: StageRun[]): string {
   const c = variationCost(runs);
   return n === 1
     ? "1 result for 1 credit."
-    : `${n} results, ${c} credits total — 1 credit per result. Each result is generated separately.`;
+    : `${n} results, ${c} credits total, 1 credit per result. Each result is generated separately.`;
 }
 
 /* --------------------------------------------------------- quality checks */
@@ -736,12 +736,12 @@ export function buildStageBrief(input: StageBriefInput): StageBrief {
 
   const lines: Array<{ k: string; v: string }> = [
     { k: "Tool", v: "Virtual Stage" },
-    { k: "Staging Mode", v: mode.label + " — " + mode.blurb },
+    { k: "Staging Mode", v: mode.label + ": " + mode.blurb },
     { k: "Room", v: input.roomType || "Not Set" },
     { k: "Detected", v: occupancyLabel(analysis.occupancy) + (analysis.summary ? " · " + analysis.summary : "") },
     { k: "Design Style", v: input.styleName || input.styleId || "Not Selected" },
     { k: "Furniture Grade", v: input.grade || "Retail Grade" },
-    { k: "Occupancy", v: occ.label + " — " + occ.blurb },
+    { k: "Occupancy", v: occ.label + ": " + occ.blurb },
     { k: "Purpose", v: pur.label },
     { k: "Palette", v: pal.label },
   ];

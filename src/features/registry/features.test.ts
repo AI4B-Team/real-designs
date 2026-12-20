@@ -73,10 +73,10 @@ describe("suppressed features", () => {
   });
 });
 
-describe("Project Budget", () => {
+describe("Budget", () => {
   it("is an active feature that owns the scope view", () => {
     expect(FEATURE_BY_ID.budget).toMatchObject({
-      name: "Project Budget",
+      name: "Budget",
       state: "active",
       view: "scope",
       nav: true,

@@ -270,7 +270,7 @@ export function ProjectBudgetView(deps: ProjectBudgetDeps) {
     <section className="pb-root" aria-labelledby={`${uid}-title`}>
       <header className="pb-head">
         <div className="pb-head-t">
-          <h2 id={`${uid}-title`}>Project Budget</h2>
+          <h2 id={`${uid}-title`}>Budget</h2>
           <p className="pb-sub">
             Track what each room and category is planned to cost against what you actually spend.
             Every amount is one you enter from your own quotes and receipts, so the totals always

@@ -119,7 +119,7 @@ describe("categories and layout", () => {
 
   it("does not repeat the page title inside the content", () => {
     expect(designStepHtml({ items, model: model0() })).not.toContain(
-      "Choose a Design Style",
+      "Choose A Design Style",
     );
   });
 });

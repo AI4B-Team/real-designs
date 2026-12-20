@@ -24,7 +24,7 @@ describe("gated app markup", () => {
   const views = gateFeatureMarkup(viewsHtml);
   const overlays = gateFeatureMarkup(overlaysHtml);
 
-  it("ships the Project Budget view as a clean mount host", () => {
+  it("ships the Budget view as a clean mount host", () => {
     expect(hiddenMarkers()).not.toContain('id="v-scope"');
     expect(views).toContain('id="v-scope"');
     expect(views).toContain('id="projectBudgetRoot"');

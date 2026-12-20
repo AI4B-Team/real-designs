@@ -91,7 +91,7 @@ describe("homepage builder samples", () => {
 describe("budget copy", () => {
   it("has no em dash and keeps the live tracker apart from priced budgets", () => {
     for (const v of Object.values(budgetCopy)) expect(String(v)).not.toMatch(/\u2014|&mdash;/);
-    expect(budgetCopy.PROJECT_BUDGET_TITLE).toBe("Project Budget");
+    expect(budgetCopy.PROJECT_BUDGET_TITLE).toBe("Budget");
     expect(budgetCopy.PROJECT_BUDGET_COST).not.toMatch(/coming soon/i);
     expect(budgetCopy.BUDGET_TITLE).not.toBe(budgetCopy.PROJECT_BUDGET_TITLE);
     expect(budgetCopy.BUDGET_BADGE).toBe("Coming Soon");

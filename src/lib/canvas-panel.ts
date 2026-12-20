@@ -229,7 +229,7 @@ export function buildCanvasPanel() {
     const lab = instr.querySelector("label") as HTMLElement | null;
     if (lab)
       lab.innerHTML =
-        '<span class="rdw-note-row"><span class="rdw-note-title">Additional instructions</span>' +
+        '<span class="rdw-note-row"><span class="rdw-note-title">Additional Instructions</span>' +
         '<span class="rdw-opt-tag">Optional</span></span>' +
         '<span class="rdw-help">Tell AI anything else you want changed.</span>';
     const ta = instr.querySelector("textarea") as HTMLTextAreaElement | null;

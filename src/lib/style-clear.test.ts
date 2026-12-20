@@ -56,7 +56,7 @@ describe("design style header actions", () => {
 
   it("exposes the accessible label and the empty summary copy", () => {
     expect(CLEAR_A11Y).toBe("Remove selected design style.");
-    expect(CHOOSE_STYLE_SUMMARY).toBe("Choose a Design Style");
+    expect(CHOOSE_STYLE_SUMMARY).toBe("Choose A Design Style");
   });
 });
 
@@ -108,7 +108,7 @@ describe("clear scope behaviour", () => {
 
 describe("after clearing", () => {
   it("blocks Generate with an explanation and allows it again once chosen", () => {
-    expect(generateBlockReason(null)).toMatch(/Choose a Design Style/);
+    expect(generateBlockReason(null)).toMatch(/Choose A Design Style/);
     expect(generateBlockReason({ styleId: "modern", scope: "photo" })).toBeNull();
   });
 

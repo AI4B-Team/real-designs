@@ -1699,7 +1699,7 @@ function renderDesignFlow(el) {
 
   el.innerHTML = `<section class="rds-page">
     ${designHeadHtml(
-      review ? "Review and Generate" : "Choose a Design Style",
+      review ? "Review And Generate" : "Choose A Design Style",
       review
         ? "Confirm the photos, styles and credit cost before anything is generated."
         : "Choose one style for each space category, then customize individual photos if needed.",

@@ -35,7 +35,7 @@
 .rd-app .rv-actions { display: flex; gap: 2px; }
 
 .rd-app .rv-empty { text-align: center; border: 1px dashed var(--line, #e0e0e0); border-radius: 14px; padding: 54px 24px; background: #fff; }
-.rd-app .rv-empty svg { width: 26px; height: 26px; opacity: .5; }
+.rd-app .rv-empty > svg, .rd-app .rv-empty > i { display: block; width: 26px; height: 26px; margin: 0 auto; opacity: .5; }
 .rd-app .rv-empty h3 { font-size: 18px; font-weight: 800; margin: 12px 0 6px; }
 .rd-app .rv-empty p { font-size: 13px; color: var(--muted, #5c5c5c); max-width: 520px; margin: 0 auto 16px; }
 .rd-app .rv-empty-a { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }

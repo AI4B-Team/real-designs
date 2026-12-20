@@ -23,7 +23,7 @@
 /* ------------------------------------------------------------ constants */
 
 export const CONCEPT_DISCLAIMER =
-  "Concept visualization—not architectural or construction documentation.";
+  "Concept visualization, not architectural or construction documentation.";
 
 export const FLOORPLAN_PROMISE =
   "Convert a supported 2D floor plan into a visually consistent furnished 3D concept while respecting the supplied plan.";
@@ -1124,7 +1124,7 @@ export function floorplanPrompt(payload: FloorplanPayload, run: FloorplanRun | n
             boxSentence(e.box) +
             "]" +
             (e.dimension ? ", drawn as " + e.dimension : "") +
-            (e.detail ? " — " + e.detail : "") +
+            (e.detail ? ": " + e.detail : "") +
             (e.origin === "user" ? " (corrected by the user, treat as certain)" : ""),
         ),
       );
@@ -1351,7 +1351,7 @@ export function exportPlanText(input: {
 }): string {
   const g = input.geometry;
   const lines: string[] = [];
-  lines.push("REAL DESIGNS — INTERPRETED FLOOR PLAN");
+  lines.push("REAL DESIGNS: INTERPRETED FLOOR PLAN");
   lines.push(CONCEPT_DISCLAIMER);
   lines.push("Generated " + new Date().toISOString());
   lines.push("");

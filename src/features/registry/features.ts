@@ -136,7 +136,7 @@ export const FEATURES: FeatureDefinition[] = [
   /* Project Budget is a tracker for amounts the owner enters. It never shows a
      number we produced; priced scopes stay suppressed below until verified
      local cost data exists. */
-  def({ id: "budget", name: "Project Budget", state: "active", view: "scope", nav: true, server: true }),
+  def({ id: "budget", name: "Budget", state: "active", view: "scope", nav: true, server: true }),
   def({
     id: "contractor_scope",
     name: "Contractor Scope",

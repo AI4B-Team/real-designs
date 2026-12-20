@@ -1083,7 +1083,7 @@
   flex: 0 0 auto;
 }
 
-/* Additional instructions: a compact, optional free-text field. Sentence-case
+/* Additional Instructions: a compact, optional free-text field. Title Case
    title on one line, muted helper below, then a short textarea. The label keeps
    none of the wide uppercase tracking the other field labels use. */
 .rd-app #rdwNoteField > label {

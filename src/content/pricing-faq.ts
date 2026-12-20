@@ -15,8 +15,8 @@ export const PRICING_FAQ: [string, string][] = [
     "Yes. Project packs cover a single room, a listing or a whole home as a one time purchase.",
   ],
   [
-    "Is Project Budget Available?",
-    "No. Project Budget is coming soon and is not part of any current plan or credit balance. Outputs will be planning estimates only, confirmed by licensed contractors.",
+    "Is Budget Available?",
+    "Yes. Budget is included on every plan and uses no credits. You track your own estimates and actuals for each property. Priced Budgets, which estimate costs from local contractor data, are coming soon and are not part of any current plan or credit balance.",
   ],
   [
     "Can I Use The Images Commercially?",

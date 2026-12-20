@@ -329,7 +329,7 @@ export function buildBrief(input: BriefInput): Brief {
     },
     { k: "Space", v: input.roomType || "Not Set" },
     { k: "Design Style", v: titleCase(input.styleName || input.styleId || "Not Selected") },
-    { k: "Intensity", v: intensity.label + " — " + intensity.blurb },
+    { k: "Intensity", v: intensity.label + ": " + intensity.blurb },
     { k: "Finish Grade", v: input.grade || "Retail Grade" },
     {
       k: "Reality Lock",
