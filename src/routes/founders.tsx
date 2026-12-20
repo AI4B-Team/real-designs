@@ -100,9 +100,11 @@ function FoundersPage() {
                 fake timers.
               </p>
               <p className="found-bonus">
-                <Gift size={15} />
-                <b>Fast Action Bonus:</b> Renovation Planning Pack, a $49 value, included with every
-                founding account.
+                <Gift size={15} className="shrink-0" />
+                <span>
+                  <b>Fast Action Bonus:</b> Renovation Planning Pack, a $49 value, included with every
+                  founding account.
+                </span>
               </p>
               <a href="/auth" className="btn btn-primary" style={{ marginTop: 14 }}>
                 Claim Founding Pricing
@@ -156,8 +158,10 @@ function FoundersPage() {
           </div>
 
           <p className="price-trust mono">
-            <ShieldCheck size={13} style={{ verticalAlign: "-2px" }} /> 30 day money back guarantee
-            &middot; Cancel in two clicks &middot; Your images stay yours
+            <ShieldCheck size={13} />
+            <span>30 Day Money Back Guarantee</span>
+            <span>&middot; Cancel In Two Clicks</span>
+            <span>&middot; Your Images Stay Yours</span>
           </p>
           <p className="price-more">
             <a href="/pricing">See Full Pricing & Credit Details</a>

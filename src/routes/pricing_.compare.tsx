@@ -105,19 +105,19 @@ const GROUPS: { title: string; rows: Row[] }[] = [
 /** Each answer restates a row of the table on this page. */
 const FAQS = [
   {
-    q: "How many credits does each plan include?",
+    q: "How Many Credits Does Each Plan Include?",
     a: "Free includes 5 a day, Starter 200 a month, Pro 2,000 a month and Studio 4,000 a month.",
   },
   {
-    q: "Which plans include a commercial license?",
+    q: "Which Plans Include A Commercial License?",
     a: "Pro and Studio include a commercial license. Starter includes a personal use license.",
   },
   {
-    q: "Which plan includes video walkthroughs and 2D to 3D floor plans?",
+    q: "Which Plan Includes Video Walkthroughs And 2D To 3D Floor Plans?",
     a: "Both are included on Studio.",
   },
   {
-    q: "How many team seats does each plan have?",
+    q: "How Many Team Seats Does Each Plan Have?",
     a: "Free and Starter have 1 seat, Pro has 5 and Studio has unlimited seats.",
   },
 ];

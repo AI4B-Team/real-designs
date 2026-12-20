@@ -332,8 +332,6 @@ function ShopRoomPage() {
         </div>
       </section>
 
-      <SiteFooter />
-
       <div className="sr-sticky">
         <span>{ref ? `Designed By @${ref} With REAL DESIGNS` : "Designed With REAL DESIGNS"}</span>
         <Link
@@ -345,6 +343,7 @@ function ShopRoomPage() {
           Redesign Your Own Room Free
         </Link>
       </div>
+      <SiteFooter />
     </div>
   );
 }

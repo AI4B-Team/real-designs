@@ -171,7 +171,7 @@ function ResourcesPage() {
               {g.pages.map((p) => (
                 <a className="hub-card" href={p.slug} key={p.slug}>
                   <h3>{p.h1}</h3>
-                  <p>{p.intent}</p>
+                  <p>{p.metaDescription}</p>
                   <span className="hub-go">Read Guide</span>
                 </a>
               ))}

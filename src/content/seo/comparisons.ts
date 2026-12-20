@@ -47,11 +47,11 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
     slug: "reimaginehome",
     competitor: "REimagineHome",
     competitorUrl: "https://www.reimaginehome.ai",
-    metaTitle: "REAL DESIGNS vs. REimagineHome | Feature Comparison",
+    metaTitle: "REAL DESIGNS Vs. REimagineHome | Feature Comparison",
     metaDescription:
       "A factual comparison of REAL DESIGNS and REimagineHome: redesign and staging tools, shoppable products, property workspaces, presentations and how each one is sold.",
     eyebrow: "Compare",
-    h1: "REAL DESIGNS vs. REimagineHome",
+    h1: "REAL DESIGNS Vs. REimagineHome",
     lede: "Both turn a property photo into a redesigned or staged image. They differ in how the work is organized and how you pay for it.",
     intro: [
       "REimagineHome and REAL DESIGNS cover much of the same ground: virtual staging, interior redesign, landscaping, decluttering and sky changes from a single photo. REimagineHome is built around a chat-style design flow on its Pro plan and above. REAL DESIGNS is built around the property: rooms, designs, presentations and videos are grouped by address so a whole listing or renovation stays together.",
@@ -138,19 +138,19 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
     ],
     faqs: [
       {
-        q: "Is REAL DESIGNS a REimagineHome alternative?",
+        q: "Is REAL DESIGNS A REimagineHome Alternative?",
         a: "Yes. Both redesign and virtually stage rooms, exteriors and yards from a photo. REAL DESIGNS adds property-level workspaces, Design DNA and shareable client presentations.",
       },
       {
-        q: "Do both tools offer shoppable products?",
+        q: "Do Both Tools Offer Shoppable Products?",
         a: "Yes. REAL DESIGNS has Shop the Design pins that link furniture in the image to retailer products. REimagineHome lists Real Products discovery on its Pro plan and above.",
       },
       {
-        q: "Can I try either one for free?",
+        q: "Can I Try Either One For Free?",
         a: "REAL DESIGNS has a Free plan with 5 designs a day. REimagineHome gives new users 5 free designs.",
       },
       {
-        q: "Can I pay once instead of subscribing?",
+        q: "Can I Pay Once Instead Of Subscribing?",
         a: "REAL DESIGNS sells one-time credit top-ups and project packs alongside its monthly plans. REimagineHome's pricing page lists monthly plans.",
       },
     ],
@@ -164,11 +164,11 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
     slug: "virtual-staging-ai",
     competitor: "Virtual Staging AI",
     competitorUrl: "https://www.virtualstagingai.app",
-    metaTitle: "REAL DESIGNS vs. Virtual Staging AI | Feature Comparison",
+    metaTitle: "REAL DESIGNS Vs. Virtual Staging AI | Feature Comparison",
     metaDescription:
       "A factual comparison of REAL DESIGNS and Virtual Staging AI: staging, redesign, exteriors, shoppable products, presentations, video and pricing models.",
     eyebrow: "Compare",
-    h1: "REAL DESIGNS vs. Virtual Staging AI",
+    h1: "REAL DESIGNS Vs. Virtual Staging AI",
     lede: "Virtual Staging AI does one job: furnish listing photos. REAL DESIGNS stages too, and also covers redesign, exteriors, yards, presentations and video for the whole property.",
     intro: [
       "Virtual Staging AI is a focused tool. You upload a listing photo, it removes or adds furniture, and you pay for a set number of photos each month with unlimited renders of each one. If staging a few vacant rooms is the whole job, that is a simple way to buy it.",
@@ -255,19 +255,19 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
     ],
     faqs: [
       {
-        q: "Is REAL DESIGNS a Virtual Staging AI alternative?",
+        q: "Is REAL DESIGNS A Virtual Staging AI Alternative?",
         a: "Yes for staging, and it goes further. REAL DESIGNS virtually stages and declutters listing photos, and also redesigns interiors, exteriors and yards, links furniture to retailer products and builds client presentations.",
       },
       {
-        q: "How is pricing different?",
+        q: "How Is Pricing Different?",
         a: "Virtual Staging AI sells a number of photos a month, from 6 to 150, with unlimited renders of each photo. REAL DESIGNS uses credits, where one design, restyle or staging costs 1 credit, and also sells one-time top-ups and project packs.",
       },
       {
-        q: "Does REAL DESIGNS label virtually staged photos?",
+        q: "Does REAL DESIGNS Label Virtually Staged Photos?",
         a: "Yes. Staged exports can carry a visible disclosure label so agents and sellers can follow their MLS and state rules.",
       },
       {
-        q: "Does REAL DESIGNS have an API?",
+        q: "Does REAL DESIGNS Have An API?",
         a: "No. Virtual Staging AI lists API access on its Enterprise plan. REAL DESIGNS does not offer an API today.",
       },
     ],
@@ -281,11 +281,11 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
     slug: "interior-ai",
     competitor: "Interior AI",
     competitorUrl: "https://interiorai.com",
-    metaTitle: "REAL DESIGNS vs. Interior AI | Feature Comparison",
+    metaTitle: "REAL DESIGNS Vs. Interior AI | Feature Comparison",
     metaDescription:
       "A factual comparison of REAL DESIGNS and Interior AI: redesign, staging, structure preservation, property consistency, presentations, shoppable products and plans.",
     eyebrow: "Compare",
-    h1: "REAL DESIGNS vs. Interior AI",
+    h1: "REAL DESIGNS Vs. Interior AI",
     lede: "Both restyle a room from a photo. Interior AI is a high-volume render generator; REAL DESIGNS is a property workspace built for client and listing work.",
     intro: [
       "Interior AI redesigns interiors, exteriors and gardens from a photo, turns sketches into renders, stages empty rooms and makes 3D flythrough videos. Its plans are sized for volume, from 1,000 to 25,000 designs a month.",
@@ -372,19 +372,19 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
     ],
     faqs: [
       {
-        q: "Is REAL DESIGNS an Interior AI alternative?",
+        q: "Is REAL DESIGNS An Interior AI Alternative?",
         a: "Yes. Both redesign rooms, exteriors and gardens from a photo and offer virtual staging. REAL DESIGNS adds property workspaces, Design DNA, shoppable product links and client presentations.",
       },
       {
-        q: "Can I try either one for free?",
+        q: "Can I Try Either One For Free?",
         a: "REAL DESIGNS has a Free plan with 5 designs a day. Interior AI did not list a free plan when we checked in December 2026.",
       },
       {
-        q: "Do both keep the room's layout?",
+        q: "Do Both Keep The Room's Layout?",
         a: "REAL DESIGNS uses Reality Lock to preserve walls, windows, doors and rooflines. Interior AI describes a 3D Vision mode that tries to maintain the current room while changing its style.",
       },
       {
-        q: "Do both make videos?",
+        q: "Do Both Make Videos?",
         a: "Yes. REAL DESIGNS includes video walkthroughs on its Studio plan. Interior AI lists 3D flythrough videos.",
       },
     ],

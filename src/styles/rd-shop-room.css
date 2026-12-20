@@ -1,9 +1,5 @@
 /* Public "Shop This Room" page (/room/:slug). */
 
-.rd-site.sr-page {
-  /* Room for the fixed referral bar. */
-  padding-bottom: 76px;
-}
 .rd-site.sr-page section {
   padding-top: 24px;
   padding-bottom: 24px;
@@ -14,9 +10,6 @@
 .rd-site.sr-page section#shop {
   padding-top: 102px;
   padding-bottom: 110px;
-}
-.rd-site.sr-page .rd-foot {
-  padding-bottom: 84px;
 }
 .rd-site.sr-page .eyebrow {
   text-transform: none;
@@ -32,9 +25,6 @@
   .rd-site.sr-page section#shop {
     padding-top: 40px !important;
     padding-bottom: 110px !important;
-  }
-  .rd-site.sr-page .rd-foot {
-    padding-bottom: 108px;
   }
 }
 .rd-site .sr-head {
@@ -316,18 +306,15 @@
   text-decoration: underline;
 }
 
-/* Sticky referral bar */
+/* Referral bar */
 .rd-site .sr-sticky {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 40;
+  position: static;
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
-  padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 18px;
   background: var(--ink);
   color: var(--white);
 }
@@ -342,6 +329,9 @@
 .rd-site .sr-sticky .btn {
   white-space: nowrap;
 }
+.rd-site.sr-page .rd-foot-badge {
+  transform: translate(-50%, 0);
+}
 @media (max-width: 600px) {
   .rd-site .sr-sticky {
     grid-template-columns: minmax(0, 1fr);
@@ -350,8 +340,5 @@
   }
   .rd-site .sr-sticky .btn {
     justify-content: center;
-  }
-  .rd-site.sr-page {
-    padding-bottom: 112px;
   }
 }

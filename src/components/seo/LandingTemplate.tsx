@@ -132,7 +132,7 @@ export function LandingTemplate({ page }: { page: LandingPage }) {
             {cards.map((c) => (
               <a className="card lp-card" href={c!.href} key={c!.id}>
                 <div className="lp-card-media">
-                  <img src={c!.photo} alt={c!.title} loading="lazy" />
+                  <img src={c!.photo} alt={c!.title} loading="eager" />
                 </div>
                 <h3>{c!.title}</h3>
                 <p>{c!.line}</p>
@@ -177,7 +177,12 @@ export function LandingTemplate({ page }: { page: LandingPage }) {
             {page.faqs.map((f) => (
               <details key={f.q}>
                 <summary>
-                  <h3>{f.q}</h3>
+                  <h3>
+                    {f.q.replace(
+                      /(^|[\s/-])([a-z])/g,
+                      (_, prefix: string, letter: string) => prefix + letter.toUpperCase(),
+                    )}
+                  </h3>
                 </summary>
                 <p>{f.a}</p>
               </details>
@@ -204,7 +209,7 @@ export function LandingTemplate({ page }: { page: LandingPage }) {
                 <h3>{p.name}</h3>
                 <div className="lp-price">
                   <b>{p.price}</b>
-                  <span>/mo</span>
+                  <span>/mo{p.name !== "Free" && " · Billed Annually"}</span>
                 </div>
                 <p>{p.note}</p>
                 <a

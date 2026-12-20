@@ -141,7 +141,7 @@ function ComparisonRoute() {
             <table className="cmp-t">
               <thead>
                 <tr>
-                  <th />
+                  <th scope="col">Feature</th>
                   <th scope="col">REAL DESIGNS</th>
                   <th scope="col">{page.competitor}</th>
                 </tr>

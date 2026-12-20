@@ -85,23 +85,23 @@ export const page: LandingPage = {
 
   faqs: [
     {
-      q: "Do I need a professional photo of my room?",
+      q: "Do I Need A Professional Photo Of My Room?",
       a: "No. A phone photo taken standing in a normal spot, with the room lit and mostly free of clutter, is enough for the software to read the wall lines and window positions accurately.",
     },
     {
-      q: "Can it redesign a room with furniture already in it?",
+      q: "Can It Redesign A Room With Furniture Already In It?",
       a: "Yes, though a photo of the room decluttered or lightly furnished gives a cleaner read on the actual proportions. If your room is cluttered, running it through a declutter pass first tends to improve accuracy.",
     },
     {
-      q: "Will the furniture it shows me actually be purchasable?",
+      q: "Will The Furniture It Shows Me Actually Be Purchasable?",
       a: "The shopping list is matched to real products and current pricing where possible. Some items are close matches rather than the exact SKU, and that is noted rather than presented as a guaranteed link.",
     },
     {
-      q: "What is the difference between this and virtual staging?",
+      q: "What Is The Difference Between This And Virtual Staging?",
       a: "Virtual staging furnishes an empty room, usually for a listing photo. This tool redesigns a room you live in, keeps your existing architecture, and is meant to guide an actual purchase or renovation, not just a photo.",
     },
     {
-      q: "Can I use this output to hire a contractor?",
+      q: "Can I Use This Output To Hire A Contractor?",
       a: "For furniture-only changes you generally do not need a contractor. If your redesign includes any construction items, the scope of work list is written to be handed to a contractor for their own bid, not as a replacement for one.",
     },
   ],

@@ -5532,7 +5532,7 @@
   }
 }
 
-/* Permanent geometry anchors — identical on every stage. */
+/* Permanent geometry anchors, identical on every stage. */
 .rd-site .p3-facts {
   display: flex;
   flex-wrap: wrap;
@@ -7298,7 +7298,7 @@
 }
 .rd-site .found-bonus {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   margin-top: 12px;
   font-size: 0.83rem;
@@ -10196,10 +10196,19 @@ p.cmp-note {
   }
 }
 .rd-site .price-trust {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
   text-align: center;
   font-size: 0.73rem;
   color: var(--mute-2);
   margin-top: 20px;
+}
+.rd-site .price-trust svg {
+  display: inline-block;
+  flex-shrink: 0;
 }
 .rd-site .price-more {
   text-align: center;
@@ -10391,7 +10400,7 @@ p.cmp-note {
   }
 }
 
-/* ============ BUDGET-FIRST — balanced 40/60 layout ============ */
+/* ============ BUDGET-FIRST, balanced 40/60 layout ============ */
 .rd-site .bfd {
   grid-template-columns: 40fr 60fr;
   gap: 56px;
@@ -10835,6 +10844,33 @@ p.cmp-note {
 }
 .rd-site .cmp-t td:first-child {
   text-align: left;
+}
+.rd-site .cmp-t th:not(:first-child),
+.rd-site .cmp-t td:not(:first-child) {
+  text-align: center;
+}
+.rd-site .cmp-t svg {
+  display: inline-block;
+  margin: 0 auto;
+  vertical-align: middle;
+}
+@media (max-width: 640px) {
+  .rd-site .cmp-t {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 0;
+    font-size: 0.78rem;
+  }
+  .rd-site .cmp-t th,
+  .rd-site .cmp-t td {
+    padding: 8px 6px;
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .rd-site .cmp-t th {
+    letter-spacing: 0.03em;
+  }
 }
 .rd-site .cmp-t tr.grp td {
   background: var(--bg-2, #faf9f7);
