@@ -2006,6 +2006,38 @@
 .rd-app #toolGateModal .btn {
   white-space: nowrap;
 }
+#toolGateModal .btn-primary,
+#toolGateModal .btn-ghost {
+  width: 100%;
+  border-radius: 999px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#toolGateModal .btn-primary {
+  height: 42px;
+  margin-top: 18px;
+  background: var(--red, #c00);
+  color: #fff;
+  border: 0;
+  gap: 8px;
+}
+#toolGateModal .btn-primary:hover {
+  background: #a80000;
+}
+#toolGateModal .btn-ghost {
+  height: 40px;
+  margin-top: 10px !important;
+  background: #fff;
+  color: #111827;
+  border: 1px solid #d4d1ca;
+}
+#toolGateModal .btn-ghost:hover {
+  background: #f5f4f1;
+}
 .rd-app .rd-modal-x {
   position: absolute;
   top: 12px;
