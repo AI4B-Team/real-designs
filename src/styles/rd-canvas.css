@@ -437,12 +437,38 @@
   margin-left: auto;
   flex: none;
 }
+.rd-app .studio.rdw > .rdw-panel {
+  box-sizing: border-box;
+}
 .rd-app .rdw-panel-b {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 14px 14px 20px;
+}
+/* Nothing inside the settings panel may be wider than the panel. One long
+   unwrapped line (the Generation Details summary) used to stretch every
+   field past the right edge of the screen. */
+.rd-app .rdw-panel-b > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.rd-app .rdw-panel .gen-details {
+  margin: 10px 0 0;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.rd-app .rdw-panel .gen-details > summary {
+  min-width: 0;
+}
+.rd-app .rdw-panel .rd-stage-chips {
+  flex-wrap: wrap;
+  min-width: 0;
 }
 .rd-app .rdw-hidden-select {
   display: none !important;

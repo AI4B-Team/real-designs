@@ -1056,7 +1056,12 @@ export function mountFirstUse(ctx: Ctx) {
       openChooser();
       go("studio");
     });
-    document.getElementById("fuContDesign")?.addEventListener("click", () => go("studio"));
+    document.getElementById("fuContDesign")?.addEventListener("click", () => {
+      /* Loads the recent room in Studio the way Designs does; the plain Studio
+         view is only the fallback when that room cannot be opened. */
+      const open = (window as any).rdOpenRoomInStudio;
+      if (!(typeof open === "function" && open(recent))) go("studio");
+    });
     document.getElementById("fuContProp")?.addEventListener("click", () => go("props"));
     document.getElementById("fuContProducts")?.addEventListener("click", () => go("products"));
   }

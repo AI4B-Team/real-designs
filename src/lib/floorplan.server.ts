@@ -110,12 +110,27 @@ export const GEOMETRY_PROMPT =
   "For rooms, use the name written on the plan when there is one; otherwise name it from its fixtures and say so " +
   "in detail, and lower the confidence.\n" +
   "dimension: the measurement written on the plan for that element, copied exactly, or null. " +
-  "Never estimate a dimension and never invent one — if nothing is written, return null.\n" +
+  "Never estimate a dimension and never invent one. If nothing is written, return null.\n" +
   "scale.note: the scale stated on the plan or its scale bar, copied exactly, or null. Do not infer a scale.\n" +
   "confidence: how sure you are that this element is really there and correctly classified.\n" +
   "warnings: short sentences about anything ambiguous, unreadable, cut off or contradictory in the plan.\n" +
   "List every wall run, room, door, window, stair, plumbing fixture, cabinet run, appliance, fireplace, " +
-  "written dimension, room label and scale note you can actually see. Never invent an element that is not drawn.";
+  "written dimension, room label and scale note you can actually see. Never invent an element that is not drawn.\n" +
+  "Dimensions alone are not a reading. Emit every visible exterior and interior wall segment, every labelled " +
+  "room, every door swing and every window as its own element, each with its own box, in addition to the " +
+  "written dimensions. Use the exact kind ids above, never a compound such as interior_wall or living_room.\n" +
+  "Example of the element shapes expected (values are illustrative only, do not copy them):\n" +
+  '{"floors": [{"id": "floor-1", "label": "Level 1"}], "elements": [' +
+  '{"id": "w1", "kind": "wall", "label": "north exterior wall", "floor": "Level 1", ' +
+  '"box": {"x": 0.05, "y": 0.05, "w": 0.9, "h": 0.02}, "dimension": null, "detail": null, "confidence": 0.9}, ' +
+  '{"id": "r1", "kind": "room", "label": "kitchen", "floor": "Level 1", ' +
+  '"box": {"x": 0.07, "y": 0.08, "w": 0.3, "h": 0.35}, "dimension": null, "detail": null, "confidence": 0.9}, ' +
+  '{"id": "d1", "kind": "door", "label": "front door", "floor": "Level 1", ' +
+  '"box": {"x": 0.45, "y": 0.92, "w": 0.07, "h": 0.05}, "dimension": null, "detail": "swings in", "confidence": 0.8}, ' +
+  '{"id": "n1", "kind": "window", "label": "kitchen window", "floor": "Level 1", ' +
+  '"box": {"x": 0.12, "y": 0.05, "w": 0.1, "h": 0.02}, "dimension": null, "detail": null, "confidence": 0.8}, ' +
+  '{"id": "m1", "kind": "dimension", "label": "overall width", "floor": "Level 1", ' +
+  '"box": {"x": 0.3, "y": 0.01, "w": 0.4, "h": 0.03}, "dimension": "copied exactly as written", "detail": null, "confidence": 0.9}]}';
 
 export async function detectFloorplanGeometry(image: string, apiKey: string) {
   return askAboutImages(GEOMETRY_PROMPT, [image], apiKey);

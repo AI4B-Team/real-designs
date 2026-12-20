@@ -294,3 +294,46 @@ describe("readiness", () => {
     expect(geometryReady(normalizeGeometry(RAW_GEOMETRY))).toBe(true);
   });
 });
+
+describe("geometry read on a clean plan", () => {
+  const COMPOUND = {
+    floors: [{ id: "1", label: "Ground Floor" }],
+    elements: [
+      { kind: "interior_wall", label: "Hall wall", floor: "Level 1", box: { x: 0, y: 0, w: 1, h: 0.02 }, confidence: 0.9 },
+      { kind: "exterior wall", label: "North wall", floor: "1", box: { x: 0, y: 0, w: 1, h: 0.02 }, confidence: 0.9 },
+      { kind: "living_room", label: "Living", floor: "Ground Floor", box: { x: 0.1, y: 0.1, w: 0.3, h: 0.3 }, confidence: 0.9 },
+      { kind: "bedroom", label: "Bed 1", floor: "first floor", box: { x: 0.5, y: 0.1, w: 0.3, h: 0.3 }, confidence: 0.9 },
+      { kind: "sliding_door", label: "Patio door", box: { x: 0.5, y: 0.9, w: 0.1, h: 0.03 }, confidence: 0.8 },
+      { kind: "entryway", label: "Entry", box: { x: 0.2, y: 0.9, w: 0.1, h: 0.03 }, confidence: 0.8 },
+      { kind: "casement window", label: "Window", box: { x: 0.2, y: 0, w: 0.1, h: 0.02 }, confidence: 0.8 },
+      { kind: "staircase", label: "Stairs", box: { x: 0.8, y: 0.8, w: 0.1, h: 0.1 }, confidence: 0.8 },
+      { kind: "kitchen_island", label: "Island", box: { x: 0.3, y: 0.5, w: 0.1, h: 0.05 }, confidence: 0.8 },
+      { kind: "bathtub", label: "Tub", box: { x: 0.6, y: 0.5, w: 0.1, h: 0.05 }, confidence: 0.8 },
+      { kind: "dimension", label: "Overall width", dimension: "40'", box: { x: 0, y: 0, w: 1, h: 0.02 }, confidence: 0.9 },
+    ],
+  };
+
+  it("reads compound and descriptive kind names", () => {
+    const kinds = normalizeGeometry(COMPOUND).elements.map((e) => e.kind);
+    expect(kinds).toEqual([
+      "wall", "wall", "room", "room", "door", "door", "window", "stair", "fixture", "fixture", "dimension",
+    ]);
+  });
+
+  it("keeps every element on the one level however the reader names it", () => {
+    const g = normalizeGeometry(COMPOUND);
+    expect(g.floors).toHaveLength(1);
+    expect(new Set(g.elements.map((e) => e.floor))).toEqual(new Set([g.floors[0]?.id]));
+    expect(geometryReady(g, g.floors[0]?.id)).toBe(true);
+  });
+
+  it("does not block an accepted plan that has no traced walls", () => {
+    const empty = normalizeGeometry({ elements: [] });
+    expect(buildFloorplanBrief(ready({ geometry: empty })).missing).not.toContain(
+      "Read Or Draw The Plan Geometry",
+    );
+    expect(buildFloorplanBrief(ready({ geometry: empty, reviewed: false })).missing).toContain(
+      "Read Or Draw The Plan Geometry",
+    );
+  });
+});

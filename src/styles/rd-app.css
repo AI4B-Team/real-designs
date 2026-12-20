@@ -1117,6 +1117,19 @@
   right: 11px;
   background: var(--red);
 }
+/* Card header actions (Batch): buttons and the status pill never touch. */
+.rd-app .card-h .pd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* In Studio the top corners of the viewer hold the view label and the zoom
+   and full screen buttons, so the Before and After pills sit one row below. */
+.rd-app .rdw-stage .canvas .ctag {
+  top: 52px;
+}
 
 .rd-app .genov {
   position: absolute;

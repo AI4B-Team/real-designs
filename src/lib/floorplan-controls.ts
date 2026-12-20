@@ -79,6 +79,8 @@ const state = {
   classifyError: null as string | null,
   geometry: emptyGeometry() as PlanGeometry,
   detecting: false,
+  /** True once a geometry read has come back for the current plan. */
+  readDone: false,
   detectError: null as string | null,
   removed: new Set<string>(),
   floorId: "floor-1",
@@ -148,6 +150,7 @@ export function resetFloorplan() {
   state.classification = null;
   state.classifyError = null;
   state.geometry = emptyGeometry();
+  state.readDone = false;
   state.detectError = null;
   state.removed.clear();
   state.floorId = "floor-1";
@@ -181,6 +184,7 @@ export function setFloorplanDetecting(on: boolean, error?: string | null) {
 
 export function setFloorplanGeometry(g: PlanGeometry | null) {
   state.geometry = g || emptyGeometry();
+  state.readDone = !!g;
   state.detecting = false;
   state.detectError = null;
   state.removed.clear();
@@ -681,6 +685,11 @@ function paintFloors() {
     "</div><p class=\"rd-stage-muted\">Each level is generated on its own.</p>";
 }
 
+/** "1 wall", "3 walls": the count with its noun in the right number. */
+function plural(n: number, noun: string): string {
+  return n + " " + noun + (n === 1 ? "" : "s");
+}
+
 function paintGeometry() {
   const host = byId("rdPlanGeo");
   if (!host) return;
@@ -695,7 +704,11 @@ function paintGeometry() {
   }
   const accept = byId("rdPlanAccept") as HTMLButtonElement | null;
   if (accept) {
-    accept.disabled = !state.geometry.elements.length;
+    /* Acceptable once anything was read or drawn, or once a read has finished
+       on a plan that was not rejected as an unsupported upload. */
+    const validPlan = !state.classification || state.classification.supported;
+    accept.disabled =
+      state.detecting || !(state.geometry.elements.length > 0 || (state.readDone && validPlan));
     accept.textContent = state.reviewed ? "Interpretation Accepted" : "Accept Interpretation";
     accept.classList.toggle("on", state.reviewed);
   }
@@ -705,6 +718,11 @@ function paintGeometry() {
   }
   if (state.detectError) {
     host.innerHTML = '<p class="rd-stage-warn">' + esc(state.detectError) + "</p>";
+    return;
+  }
+  if (!state.geometry.elements.length && state.readDone) {
+    host.innerHTML =
+      '<p class="rd-stage-muted">The read finished without finding walls, rooms, doors or windows. Read again, draw them in, or accept the interpretation to generate from the plan image as it is.</p>';
     return;
   }
   if (!state.geometry.elements.length) {
@@ -752,18 +770,14 @@ function paintGeometry() {
   host.innerHTML =
     '<p class="rd-stage-muted">' +
     esc(
-      (counts.room || 0) +
-        " rooms, " +
-        (counts.wall || 0) +
-        " walls, " +
-        (counts.door || 0) +
-        " doors, " +
-        (counts.window || 0) +
-        " windows, " +
-        (counts.stair || 0) +
-        " stairs, " +
-        (counts.fixture || 0) +
-        " fixtures.",
+      [
+        plural(counts.wall || 0, "wall"),
+        plural(counts.room || 0, "room"),
+        plural(counts.door || 0, "door"),
+        plural(counts.window || 0, "window"),
+        plural(counts.stair || 0, "stair"),
+        plural(counts.fixture || 0, "fixture"),
+      ].join(", ") + ".",
     ) +
     "</p>" +
     (state.geometry.summary ? '<p class="rd-stage-muted">' + esc(state.geometry.summary) + "</p>" : "") +

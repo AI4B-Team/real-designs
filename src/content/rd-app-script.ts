@@ -7080,6 +7080,58 @@ export function initApp(): () => void {
       }
     }
 
+    /* Dashboard and Properties open a saved room the same way Designs does.
+       Returns false when there is nothing to open, so the caller can fall
+       back to the plain Studio view. */
+    function savedRoomFor(roomId) {
+      const d = designItems().find((x) => !x.sample && String(x.id) === String(roomId));
+      return d && d.room && (d.room.before_path || d.room.after_path) ? d.room : null;
+    }
+    function latestRoomWithPhoto(prop, preferProject) {
+      if (!prop) return null;
+      const projects = (prop.projects || []).slice();
+      if (preferProject) projects.sort((a, b) => (a === preferProject ? -1 : b === preferProject ? 1 : 0));
+      for (const pr of projects) {
+        /* Rooms arrive oldest first, so the last one with a photo is the newest. */
+        const r = (pr.rooms || [])
+          .slice()
+          .reverse()
+          .find((x) => x.before_path || x.after_path);
+        if (r) return { ...r, address: prop.address, project: pr.name };
+      }
+      return null;
+    }
+    window.rdOpenRoomInStudio = (ref) => {
+      try {
+        if (!ref) return false;
+        const id = ref.room_id || ref.id;
+        let room = id ? savedRoomFor(id) : null;
+        /* The dashboard summary can arrive before the property list does. */
+        if (!room && id && (ref.before_path || ref.after_path))
+          room = {
+            id,
+            name: ref.room_name || ref.name || null,
+            room_type: ref.room_type || null,
+            address: ref.address || null,
+            project: ref.project_name || ref.project || null,
+            version_id: ref.version_id || null,
+            before_path: ref.before_path || null,
+            after_path: ref.after_path || null,
+          };
+        if (!room) return false;
+        openInStudio(room);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    };
+    document.getElementById("propOpenStudio")?.addEventListener("click", () => {
+      const prop = PROP_TREE[SEL.p] || null;
+      const room = latestRoomWithPhoto(prop, prop ? prop.projects[SEL.pr] || null : null);
+      if (room) openInStudio(room);
+      else go("studio");
+    });
+
     async function openInStudio(r) {
       try {
         const beforeUrl = r.before_path ? await resolvePhotoUrl(r.before_path) : null;
@@ -8456,7 +8508,10 @@ ${picks
       if (st) {
         st.className = "pill " + (BATCH_ROOMS.length ? "p-ok" : "p-gray");
         st.textContent = BATCH_ROOMS.length
-          ? BATCH_ROOMS.length + " Ready · " + BATCH_ROOMS.length + " Credits"
+          ? BATCH_ROOMS.length +
+            " Ready · " +
+            BATCH_ROOMS.length +
+            (BATCH_ROOMS.length === 1 ? " Credit" : " Credits")
           : "Nothing To Run";
       }
       if (runBtn) runBtn.disabled = !BATCH_ROOMS.length || batchBusy;
@@ -12520,11 +12575,8 @@ ${picks
           return;
         }
 
-        if (need && toolInfo) {
-          showToolGate(r, name, need);
-        } else if (toolInfo) {
-          toolInfo.hidden = true;
-        }
+        /* The plan allows this tool, so no upgrade note belongs here. */
+        if (toolInfo) toolInfo.hidden = true;
       }),
     );
 
@@ -13779,6 +13831,14 @@ ${picks
         SUB = await getSubscription();
         /* Feature gating elsewhere in the app reads the normalised tier. */
         window.__rdPlan = resolveSubscriptionPlan(SUB && SUB.plan);
+        /* The plan can resolve after a tool was picked: clear an upgrade note
+           that the plan now covers. */
+        try {
+          const info = document.getElementById("toolInfo");
+          const active = document.querySelector(".rdw-rail .toolrow.on:not(.rdw-phototool)");
+          const req = normalizePlan(active && active.getAttribute("data-required-plan"));
+          if (info && !info.hidden && planAllows(window.__rdPlan, req)) info.hidden = true;
+        } catch (_) {}
         paintPlan(SUB);
         paintBillingEvents();
       } catch (e) {

@@ -88,7 +88,7 @@ export function openSaveRoomModal(opts: SaveRoomOptions): Promise<SaveRoomResult
           <label class="srm-f">Room Name
             <input type="text" data-name maxlength="120" placeholder="Front Living Room" value="${esc(opts.roomName || "")}">
           </label>
-          <label class="srm-f">Room type
+          <label class="srm-f">Room Type
             <span class="srm-row">
               <select data-type>${roomTypeOptions(suggestedType)}</select>
               <button type="button" class="srm-all" data-type-all>View all<i data-lucide="chevron-right"></i></button>

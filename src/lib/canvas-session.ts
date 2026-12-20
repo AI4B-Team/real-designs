@@ -346,7 +346,7 @@ export function statusLine(s: CanvasSession): string {
       ? `Saving ${noun(s)} ${sav.outputIndex + 1} of ${total}\u2026`
       : `Saving your ${noun(s)}\u2026`;
   if (c.failed && c.saved) return `${c.saved} of ${total} ${plural} saved \u00b7 retry the rest`;
-  if (c.failed && !c.saved) return "Save failed \u2014 retry";
+  if (c.failed && !c.saved) return "Save Failed. Retry";
   if (c.saved === total) return total > 1 ? `${total} ${plural} saved` : `${cap(noun(s))} saved`;
   if (c.saved) {
     const first = orderedOutputs(s).find((o) => o.status === "saved");

@@ -1987,7 +1987,7 @@ function paintSaveState(w) {
       : w.addressSaveState === "saved"
         ? "Saved"
         : w.addressSaveState === "error"
-          ? "Couldn\u2019t Save \u2014 Retry"
+          ? "Couldn\u2019t Save. Retry"
           : "";
   if (!span.textContent) return;
   if (w.addressSaveState === "error") span.onclick = () => autosaveAddress(w);
@@ -3216,7 +3216,7 @@ function stepSelect() {
   const organizeFailed =
     !organizing && w.analysisStatus === "failed" && (w.available || []).length > 0;
   return `${organizing ? `<div class="rv-organizing sm"><i data-lucide="loader"></i>Organizing photos…</div>` : ""}
-  ${organizeFailed ? `<div class="rv-notice"><i data-lucide="triangle-alert"></i><span>Photos could not be organized automatically. Your photos are all here — you can arrange them yourself.</span><button class="fb-link" id="rvRetryOrg">Try Again</button></div>` : ""}
+  ${organizeFailed ? `<div class="rv-notice"><i data-lucide="triangle-alert"></i><span>Photos could not be organized automatically. Your photos are all here, and you can arrange them yourself.</span><button class="fb-link" id="rvRetryOrg">Try Again</button></div>` : ""}
   ${w.enrichNotice ? `<div class="rv-notice"><i data-lucide="info"></i><span>${esc(w.enrichNotice)}</span><button class="fb-link" id="rvEnrichX">Dismiss</button></div>` : ""}
   <div class="rv-utility">
     <label class="rv-selall"><input type="checkbox" id="rvSelAll" ${all ? "checked" : ""}><b>${selectedCount} of ${totalCount} selected</b></label>
@@ -3264,7 +3264,7 @@ function emptyStateHtml(w: any) {
     const from = w.handoffFailed.origin || "the previous page";
     return `<div class="rv-empty rv-empty-err"><i data-lucide="triangle-alert"></i>
       <h3>We Couldn't Bring Over The Selected Photo</h3>
-      <p>Nothing was lost — the photos are still on ${esc(labelForOrigin(from))}.${
+      <p>Nothing was lost. The photos are still on ${esc(labelForOrigin(from))}.${
         w.handoffFailed.diagnosticId
           ? ` Reference ${esc(w.handoffFailed.diagnosticId)}.`
           : ""
@@ -3626,7 +3626,7 @@ function seWorkspace(w, s) {
 
   const status = busy
     ? `<div class="se-status busy"><i data-lucide="loader"></i>
-        <span><b>Generating This Clip</b><em>${Math.round(fr.progress || 0)}% Complete. You can leave this page — it keeps running.</em></span>
+        <span><b>Generating This Clip</b><em>${Math.round(fr.progress || 0)}% Complete. You can leave this page. It keeps running.</em></span>
         <button class="fb-link danger" id="rvSeCancel">Cancel</button></div>`
     : failed
       ? `<div class="se-status bad"><i data-lucide="triangle-alert"></i>
@@ -4337,7 +4337,7 @@ function stepBrand() {
         ? `<div class="rv-checks">
       <label class="rv-check"><input type="checkbox" data-br="outro" ${w.branding.outro ? "checked" : ""}> Closing Branded Scene</label>
       <label class="rv-check"><input type="checkbox" data-br="contact" ${w.branding.contact ? "checked" : ""}> Contact Information</label>
-      <label class="rv-check"><input type="checkbox" data-br="cta" ${w.branding.cta ? "checked" : ""}> Call To Action${kit.default_cta ? ` — ${esc(kit.default_cta)}` : ""}</label>
+      <label class="rv-check"><input type="checkbox" data-br="cta" ${w.branding.cta ? "checked" : ""}> Call To Action${kit.default_cta ? `: ${esc(kit.default_cta)}` : ""}</label>
     </div>`
         : ""
     }
@@ -4481,7 +4481,7 @@ function stepTitles() {
       w.captions
         ? sc
           ? `
-    <label class="rv-f">Scene ${i + 1} — ${esc(sc.room || "Scene")}<input id="rvSceneText" value="${esc(sc.caption || "")}" maxlength="60" placeholder="${esc(sc.room || "Scene Text")}"></label>
+    <label class="rv-f">Scene ${i + 1}: ${esc(sc.room || "Scene")}<input id="rvSceneText" value="${esc(sc.caption || "")}" maxlength="60" placeholder="${esc(sc.room || "Scene Text")}"></label>
     <div class="rv-inline">
       <button class="btn btn-ghost btn-sm" id="rvSuggestLabels"><i data-lucide="wand"></i>Suggest Labels</button>
       <button class="btn btn-ghost btn-sm" id="rvCapAll">Use Room Names Everywhere</button>
@@ -4500,7 +4500,7 @@ function stepTitles() {
       w.branding.outro
         ? `
     <div class="rv-note sm">${kit ? `Using ${esc(kit.name)}: ${esc([kit.contact_name, kit.phone, kit.email].filter(Boolean).join(" · ") || "No Contact Details Yet")}` : "Add A Brand Kit In Brand To Fill The Closing Card."}</div>
-    <label class="rv-check"><input type="checkbox" data-br="cta" ${w.branding.cta ? "checked" : ""}> Call To Action${kit?.default_cta ? ` — ${esc(kit.default_cta)}` : ""}</label>
+    <label class="rv-check"><input type="checkbox" data-br="cta" ${w.branding.cta ? "checked" : ""}> Call To Action${kit?.default_cta ? `: ${esc(kit.default_cta)}` : ""}</label>
     <label class="rv-check"><input type="checkbox" data-br="contact" ${w.branding.contact ? "checked" : ""}> Contact Details</label>
     <button class="fb-link" data-sec="brand">Edit In Brand</button>`
         : `<div class="rv-note sm">No Closing Card.</div>`
@@ -4717,7 +4717,7 @@ function shortenModalHtml() {
         </label>`,
         )
         .join("")}</div>
-      <div class="rv-note sm">Final Video: <b class="mono">${keep}</b> Scene${keep === 1 ? "" : "s"}${ok ? "" : keep > max ? ` — Still ${keep - max} Over The Limit.` : " — Keep At Least One Scene."}</div>
+      <div class="rv-note sm">Final Video: <b class="mono">${keep}</b> Scene${keep === 1 ? "" : "s"}${ok ? "" : keep > max ? `. Still ${keep - max} Over The Limit.` : ". Keep At Least One Scene."}</div>
     </div>
     <div class="rv-modal-f">
       <button class="btn btn-ghost" id="rvShortCancel">Cancel</button>
@@ -4819,7 +4819,7 @@ function previewPanel() {
       <div class="rv-note sm">${esc(activeRenderProvider().runningNotice)}${
         runsInBackground()
           ? ""
-          : " Your Video Is Created In This Browser Tab. Closing Or Refreshing This Tab Stops The Render — Your Project Is Saved And Your Credits Are Returned."
+          : " Your Video Is Created In This Browser Tab. Closing Or Refreshing This Tab Stops The Render. Your Project Is Saved And Your Credits Are Returned."
       }</div>
       <button class="btn btn-ghost btn-xs" id="rvCancelRender"${w.cancelling ? " disabled" : ""}><i data-lucide="x"></i>${w.cancelling ? "Stopping…" : "Stop Render"}</button></div>`
         : atReview(w)
@@ -4841,7 +4841,7 @@ function atReview(w) {
 /** The browser renderer needs this tab: say so before the user commits. */
 function tabNoticeHtml() {
   if (runsInBackground() || !browserRenderSupport().ok) return "";
-  return `<div class="rv-note sm" id="rvTabNote">Your Video Is Created In This Browser Tab. Keep This Tab Open Until It Finishes — Closing Or Refreshing Stops The Render And Returns Your Credits.</div>`;
+  return `<div class="rv-note sm" id="rvTabNote">Your Video Is Created In This Browser Tab. Keep This Tab Open Until It Finishes. Closing Or Refreshing Stops The Render And Returns Your Credits.</div>`;
 }
 
 function assetToScene(a) {

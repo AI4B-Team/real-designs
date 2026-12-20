@@ -337,21 +337,37 @@ function kindFrom(v: unknown): PlanElementKind | null {
   if (hit) return hit.id;
   if (raw === "walls" || raw === "partition" || raw === "exterior_wall") return "wall";
   if (raw === "space" || raw === "area" || raw === "zone" || raw === "rooms") return "room";
-  if (raw === "doorway" || raw === "opening" || raw === "entry") return "door";
-  if (raw === "glazing" || raw === "windows") return "window";
-  if (raw === "stairs" || raw === "staircase" || raw === "steps") return "stair";
-  if (
-    raw === "plumbing" ||
-    raw === "cabinet" ||
-    raw === "cabinets" ||
-    raw === "appliance" ||
-    raw === "furniture" ||
-    raw === "fireplace"
-  )
-    return "fixture";
+  if (raw === "opening") return "door";
   if (raw === "text" || raw === "note" || raw === "callout" || raw === "room_label") return "label";
   if (raw === "measurement" || raw === "dim" || raw === "dimensions") return "dimension";
   if (raw === "scale" || raw === "scale_bar") return "scale_note";
+  if (!raw) return null;
+  /* Vision models often answer with a compound or descriptive name such as
+     "interior_wall", "living_room" or "sliding_door". Annotations are matched
+     first, then openings and fixed items, so "closet_door" is a door and
+     "kitchen_island" is a fixture rather than a room. */
+  const has = (...words: string[]) => words.some((w) => raw.includes(w));
+  if (has("dimension", "measure")) return "dimension";
+  if (has("scale")) return "scale_note";
+  if (has("label", "annotation")) return "label";
+  if (has("stair", "steps")) return "stair";
+  if (has("door", "entryway")) return "door";
+  if (has("window", "glazing")) return "window";
+  if (
+    has(
+      "fixture", "island", "counter", "cabinet", "appliance", "sink", "tub", "shower", "toilet",
+      "vanity", "furniture", "sofa", "table", "plumbing", "fireplace",
+    )
+  )
+    return "fixture";
+  if (has("wall", "partition")) return "wall";
+  if (
+    has(
+      "room", "living", "kitchen", "dining", "bed", "bath", "entry", "hall", "closet", "garage",
+      "office", "laundry", "porch",
+    )
+  )
+    return "room";
   return null;
 }
 
@@ -402,18 +418,23 @@ export function normalizeGeometry(raw: unknown, floorId?: string | null): PlanGe
       floors.push({ id: forced || "floor-" + (i + 1), label: titleCase(label), index: floors.length });
   });
   if (!floors.length) floors.push({ id: forced || "floor-1", label: "Level 1", index: 0 });
+  /* A page with one level keeps every element on it. Readers name the same
+     level several ways ("1", "Level 1", "Ground Floor"); treating each spelling
+     as a new floor left the visible floor with no walls or rooms. */
+  const single = floorsRaw.length <= 1;
+  const onlyFloor = floors[0]?.id || forced || "floor-1";
 
   const elements: PlanElement[] = [];
   list.forEach((entry, i) => {
     const e = (entry || {}) as Record<string, unknown>;
-    const kind = kindFrom(e["kind"] ?? e["type"]);
+    const kind = kindFrom(e["kind"] ?? e["type"] ?? e["category"]) ?? kindFrom(e["label"] ?? e["name"]);
     if (!kind) return;
     elements.push({
       id: String(e["id"] || kind + "-" + (i + 1)),
       kind,
       label: str(e["label"], 70) || elementKindLabel(kind),
       box: normBox(e["box"]),
-      floor: forced || floorKey(e["floor"] ?? e["level"], 0),
+      floor: forced || (single ? onlyFloor : floorKey(e["floor"] ?? e["level"], 0)),
       confidence: clamp01(e["confidence"]),
       detail: str(e["detail"], 180),
       dimension: str(e["dimension"], 40),
@@ -1014,7 +1035,10 @@ export function buildFloorplanBrief(s: FloorplanSettings): FloorplanBrief {
 
   if (!s.hasSource) missing.push("Upload A Floor Plan");
   if (s.classification && !s.classification.supported) missing.push("Upload A Supported Floor Plan");
-  if (!geometryReady(g, s.floorId)) missing.push("Read Or Draw The Plan Geometry");
+  /* Accepting the interpretation of an uploaded plan is the owner's call: a
+     read that found no walls no longer blocks them once they have accepted it. */
+  if (!geometryReady(g, s.floorId) && !(s.hasSource && s.reviewed))
+    missing.push("Read Or Draw The Plan Geometry");
   if (!s.reviewed) missing.push("Review The Interpretation");
   if (type.needsStyle && !s.styleId) missing.push("Choose A Design Style");
   if (type.needsCamera && !s.camera) missing.push("Place A Camera Marker");

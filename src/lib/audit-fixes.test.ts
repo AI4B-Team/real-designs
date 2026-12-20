@@ -129,6 +129,9 @@ describe("window searches find house windows", () => {
       item("Replacement Windows Guide (Paperback)"),
       item("Casement Window", "Microsoft Store"),
       item("Home Operating System Software"),
+      item("Window View Greeting Card"),
+      item("Stained Glass Window Postcards, Set Of 12"),
+      item("Window Scene Stationery Notecards"),
     ]);
     expect(kept.map((p) => p.name)).toEqual(["36 x 48 Double Hung Vinyl Window"]);
   });

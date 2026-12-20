@@ -1302,7 +1302,7 @@ export const AUTO_STYLE: StyleRecord = {
   displayName: "Auto: Let REAL DESIGNS Decide",
   shortDescription: "We choose the strongest style for this space.",
   category: "Automatic",
-  aliases: ["No Style", "None", "Any", "Surprise Me", "Auto \u2014 Let REAL DESIGNS Decide"],
+  aliases: ["No Style", "None", "Any", "Surprise Me"],
   compatibleProjectTypes: ["interior", "exterior", "garden", "virtual-staging", "concept"],
   compatibleRoomTypes: ALL_ROOMS,
   palette: ["warm white", "sand", "taupe", "charcoal"],

@@ -16,7 +16,7 @@ export const TOOL_PROMISE =
   "Turn the current design into a polished short motion clip while preserving the room and design.";
 export const TOOL_EXPLAINER = "Create a short AI motion clip from the current image.";
 export const NOT_A_WALKTHROUGH =
-  "This animates the image on your canvas. It does not walk through rooms the camera cannot see \u2014 use Property Video for a full listing tour.";
+  "This animates the image on your canvas. It does not walk through rooms the camera cannot see. Use Property Video for a full listing tour.";
 
 /* ------------------------------------------------- provider capabilities */
 

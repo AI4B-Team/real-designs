@@ -768,14 +768,12 @@ function paintGeometry() {
   host.innerHTML =
     '<p class="rd-stage-muted">' +
     esc(
-      (counts.wall || 0) +
-        " walls, " +
-        (counts.room || 0) +
-        " rooms, " +
-        ((counts.door || 0) + (counts.window || 0) + (counts.opening || 0)) +
-        " openings, " +
-        (counts.fixture || 0) +
-        " fixtures.",
+      [
+        countNoun(counts.wall || 0, "wall"),
+        countNoun(counts.room || 0, "room"),
+        countNoun((counts.door || 0) + (counts.window || 0) + (counts.opening || 0), "opening"),
+        countNoun(counts.fixture || 0, "fixture"),
+      ].join(", ") + ".",
     ) +
     "</p>" +
     (state.geometry.summary ? '<p class="rd-stage-muted">' + esc(state.geometry.summary) + "</p>" : "") +
@@ -1168,4 +1166,9 @@ export function showSketchDrift(
     el.remove();
     handlers.onDismiss?.();
   });
+}
+
+/** "1 wall", "3 walls": the count with its noun in the right number. */
+function countNoun(n: number, noun: string): string {
+  return n + " " + noun + (n === 1 ? "" : "s");
 }

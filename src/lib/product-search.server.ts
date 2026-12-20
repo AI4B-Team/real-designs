@@ -102,7 +102,7 @@ export function isArchitecturalWindow(input: ShopSearchInput): boolean {
 }
 
 const WINDOW_FALSE_POSITIVE =
-  /\b(laptops?|windows\s*(?:7|8(?:\.1)?|10|11|xp|vista)|microsoft|(?:for\s+)?dummies|e-?books?|paperback|hardcover|books?|software|licen[sc]e\s+keys?|operating\s+systems?)\b/i;
+  /\b(laptops?|windows\s*(?:7|8(?:\.1)?|10|11|xp|vista)|microsoft|(?:for\s+)?dummies|e-?books?|paperback|hardcover|books?|software|licen[sc]e\s+keys?|operating\s+systems?|greeting\s+cards?|postcards?|stationery|notecards?)\b/i;
 
 /** Drops computer, software and book listings from a search for house windows. */
 export function dropWindowFalsePositives<T extends { name: string; merchant: string }>(
