@@ -16,6 +16,8 @@ export type SampleItem = {
   room: string;
   src: string;
   alt: string;
+  /** The redesigned view shown after Generate. Defaults to `src`. */
+  after?: string;
 };
 
 export const HERO_SAMPLES: SampleItem[] = [
@@ -48,6 +50,89 @@ export const HERO_SAMPLES: SampleItem[] = [
     alt: "Living room redesigned in a calm Japandi direction",
   },
 ];
+
+export type BuilderSpace = "interior" | "exterior" | "landscape";
+
+/**
+ * The homepage builder's samples, by space type. Choosing Exterior or
+ * Landscape swaps the whole set, so the thumbnails, the preview and the
+ * generated result always show the kind of space the visitor picked, never a
+ * living room.
+ */
+export const SPACE_SAMPLES: Record<BuilderSpace, SampleItem[]> = {
+  interior: HERO_SAMPLES.map((s, i) => (i === 0 ? { ...s, after: PHOTOS.after } : s)),
+  exterior: [
+    {
+      index: 0,
+      name: "Original Home Exterior",
+      room: "Home Exterior \u00b7 As Found",
+      src: PHOTOS.exteriorBefore,
+      after: PHOTOS.exteriorAfter,
+      alt: "Single story home exterior before any redesign, used as a sample space",
+    },
+    {
+      index: 1,
+      name: "Painted Brick Exterior",
+      room: "Home Exterior \u00b7 Painted Brick",
+      src: PHOTOS.paintedBrick,
+      alt: "Home exterior redesigned with painted brick",
+    },
+    {
+      index: 2,
+      name: "Craftsman Exterior",
+      room: "Home Exterior \u00b7 Craftsman",
+      src: PHOTOS.craftsman,
+      alt: "Home exterior redesigned in a craftsman direction",
+    },
+    {
+      index: 3,
+      name: "Ranch Exterior",
+      room: "Home Exterior \u00b7 Modern Ranch",
+      src: PHOTOS.ranch,
+      alt: "Home exterior redesigned as a modern ranch",
+    },
+  ],
+  landscape: [
+    {
+      index: 0,
+      name: "Original Backyard",
+      room: "Backyard \u00b7 As Found",
+      src: PHOTOS.yardBefore,
+      after: PHOTOS.yardAfter,
+      alt: "Bare backyard before any landscape design, used as a sample space",
+    },
+    {
+      index: 1,
+      name: "Resort Backyard",
+      room: "Backyard \u00b7 Resort",
+      src: PHOTOS.resortYard,
+      alt: "Backyard redesigned as a resort style landscape",
+    },
+  ],
+};
+
+/** What the builder summary calls the sample space for each space type. */
+export const SPACE_SAMPLE_ROOM: Record<BuilderSpace, { label: string; value: string }> = {
+  interior: { label: "Room", value: "Living Room" },
+  exterior: { label: "Area", value: "Home Exterior" },
+  landscape: { label: "Area", value: "Backyard" },
+};
+
+/** The workspace sample that matches a builder space, for the hand-off. */
+export const SPACE_APP_SAMPLE: Record<BuilderSpace, string> = {
+  interior: "living",
+  exterior: "exterior",
+  landscape: "yard",
+};
+
+export function builderSpaceOf(value: unknown): BuilderSpace {
+  const v = String(value ?? "").toLowerCase();
+  return v === "exterior" ? "exterior" : v === "landscape" || v === "garden" ? "landscape" : "interior";
+}
+
+export function samplesForSpace(space: unknown): SampleItem[] {
+  return SPACE_SAMPLES[builderSpaceOf(space)];
+}
 
 /** Wrapping index helper: next past the end returns to the start. */
 export function wrapIndex(i: number, len: number): number {

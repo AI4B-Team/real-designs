@@ -7,6 +7,7 @@ import {
   pkgShareTokenSchema,
   pkgCommentSchema,
   pkgDecisionSchema,
+  sourceUuid,
 } from "@/lib/presentation-packages.schemas";
 
 /** Owner: every presentation package in the workspace, newest first. */
@@ -281,7 +282,7 @@ export const savePackage = createServerFn({ method: "POST" })
               caption: a.caption ?? null,
               url: a.url ?? null,
               compare_url: a.compare_url ?? null,
-              source_id: a.source_id ?? null,
+              source_id: sourceUuid(a.source_id),
               meta: a.meta ?? {},
               sort_order: a.sort_order ?? i,
             }))

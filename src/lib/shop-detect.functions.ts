@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { allowedShopCategories, shopSpaceOf } from "@/lib/shop-space";
 
 /**
  * Shop The Design object detection.
@@ -16,6 +17,8 @@ const Input = z.object({
   image: z.string().min(16),
   roomType: z.string().max(60).default("Living Room"),
   categories: z.array(z.string().min(1).max(40)).min(1).max(60),
+  /* Interior, exterior or landscape. Missing means: read it from the room type. */
+  space: z.enum(["interior", "exterior", "landscape"]).optional(),
 });
 
 const CONFIDENCE_FLOOR = 0.45;
@@ -32,7 +35,16 @@ export const detectShopObjects = createServerFn({ method: "POST" })
     const billing = await charge(context.userId, "design", "object scan");
     if (!billing.ok) throw new Error(chargeErrorMessage(billing));
 
-    const allowed = data.categories;
+    /* The space decides which labels exist at all: an exterior or landscape
+       image can never come back tagged with indoor Flooring, Rug or furniture. */
+    const space = shopSpaceOf(data.roomType, data.space);
+    const allowed = allowedShopCategories(space, data.categories);
+    const spaceRule =
+      space === "interior"
+        ? ""
+        : "This is an OUTDOOR " +
+          (space === "exterior" ? "home exterior" : "landscape or yard") +
+          " photograph. Grass, lawn, soil, driveways and walkways are outdoor surfaces: never report them as indoor flooring, rugs, carpet, tile or hardwood, and never report indoor furniture. ";
     let refunded = false;
     const giveBack = async (why: string) => {
       if (refunded) return;
@@ -51,6 +63,7 @@ export const detectShopObjects = createServerFn({ method: "POST" })
               role: "system",
               content:
                 "You locate shoppable objects in an interior or exterior design image. " +
+                spaceRule +
                 "Return a normalized bounding box for each object you can actually see, in coordinates from 0 to 1 relative to the full image, where x and y are the top-left corner. " +
                 "Use ONLY these labels, exactly as written: " +
                 allowed.join(", ") +
@@ -63,7 +76,7 @@ export const detectShopObjects = createServerFn({ method: "POST" })
               content: [
                 {
                   type: "text",
-                  text: `Room type: ${data.roomType}. Locate the shoppable objects in this image.`,
+                  text: `Space type: ${space}. Room or area: ${data.roomType}. Locate the shoppable objects in this image.`,
                 },
                 { type: "image_url", image_url: { url: data.image } },
               ],

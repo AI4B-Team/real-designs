@@ -4066,6 +4066,11 @@
   gap: 10px;
   margin-bottom: 12px;
 }
+.rd-app #canvasCard > .fu-sample-bar {
+  flex: none;
+  margin: 0;
+  border-radius: 0;
+}
 .rd-app .fu-step {
   border-top: 1px solid var(--line);
   padding-top: 16px;
@@ -10927,4 +10932,23 @@
 }
 .sidemin .side-nav .nav-i .nav-badge {
   display: none;
+}
+
+/* property create, rename and delete dialog */
+.rd-app .prop-modal-err {
+  color: var(--red, #cc0000);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin: 0 0 10px;
+  text-align: left;
+}
+.rd-app .tree .tr .tr-vid {
+  flex: none;
+  margin-left: 2px;
+  display: inline-flex;
+}
+.rd-app .tree .tr .tr-vid svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
 }

@@ -8,6 +8,7 @@
  */
 
 import type { NormalizedProduct } from "@/lib/product-catalog";
+import { outdoorShopQuery, shopSpaceOf, type ShopSpace } from "@/lib/shop-space";
 import {
   wrapAffiliateUrl,
   type AffiliateConfig,
@@ -25,6 +26,8 @@ export interface ShopSearchInput {
   colors?: string[] | undefined;
   materials?: string[] | undefined;
   roomType?: string | undefined;
+  /** Interior, exterior or landscape. Outdoor images only search outdoor goods. */
+  space?: ShopSpace | undefined;
 }
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -66,6 +69,12 @@ function uniq(parts: (string | undefined)[]): string[] {
 
 /** Builds the shopping query from the detected object and design traits. */
 export function buildShopQuery(input: ShopSearchInput): string {
+  const space = shopSpaceOf(input.roomType, input.space);
+  const base = baseShopQuery(input);
+  return outdoorShopQuery(base, String(input.category || input.label || ""), space).slice(0, 160);
+}
+
+function baseShopQuery(input: ShopSearchInput): string {
   const q = String(input.query || "").trim();
   const cat = String(input.category || "").trim();
   if (q) {

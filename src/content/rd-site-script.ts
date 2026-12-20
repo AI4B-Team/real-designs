@@ -9,7 +9,14 @@ import { initExtra } from "@/content/rd-site-extra";
 import { initShowcase } from "@/content/rd-showcase";
 import { track } from "@/lib/analytics";
 import { summaryHTML, metric } from "@/lib/result-summary";
-import { HERO_SAMPLES, openSampleGallery } from "@/lib/sample-gallery";
+import {
+  SPACE_APP_SAMPLE,
+  SPACE_SAMPLE_ROOM,
+  builderSpaceOf,
+  openSampleGallery,
+  samplesForSpace,
+} from "@/lib/sample-gallery";
+import { setStartIntent } from "@/lib/onboarding";
 import { normalizeImageFile } from "@/lib/source-picker";
 
 export function initSite(): () => void {
@@ -61,14 +68,32 @@ export function initSite(): () => void {
       craftsman: PHOTOS.craftsman,
       ranch: PHOTOS.ranch,
     };
-    document.querySelectorAll(".samp").forEach((s, i) => {
-      const pals = [PHOTOS.before, PALS.coastal, PALS.farm, PALS.green];
-      const sample = HERO_SAMPLES[i];
-      s.innerHTML =
-        room(i === 0 ? "before" : "after", pals[i]) +
-        '<span class="samp-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4M11 8.5v5M8.5 11h5"/></svg></span>';
-      if (sample) s.setAttribute("aria-label", "Preview " + sample.name);
-    });
+    /* The sample thumbnails always belong to the space type chosen in Step 2:
+       Exterior shows home exteriors, Landscape shows yards. The first sample
+       is selected whenever the space changes. */
+    function paintSamples(space) {
+      const set = samplesForSpace(space);
+      document.querySelectorAll(".samp").forEach((s, i) => {
+        const sample = set[i];
+        s.style.display = sample ? "" : "none";
+        s.classList.toggle("on", i === 0);
+        if (!sample) {
+          s.innerHTML = "";
+          return;
+        }
+        s.innerHTML =
+          photo(sample.src, sample.alt) +
+          '<span class="samp-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4M11 8.5v5M8.5 11h5"/></svg></span>';
+        s.setAttribute("aria-label", "Preview " + sample.name);
+      });
+      document.querySelectorAll(".usamp").forEach((s, i) => {
+        const sample = set[i];
+        s.style.display = sample ? "" : "none";
+        s.classList.toggle("on", i === 0);
+        s.innerHTML = sample ? photo(sample.src, sample.alt) : "";
+      });
+    }
+    paintSamples("interior");
 
 
     /* ---------- hero: one continuous property tour ---------- */
@@ -605,20 +630,36 @@ export function initSite(): () => void {
       paintPicked();
     }
     drawStyles();
+    paintSamples(sp);
+    /* True once the visitor has made a choice in the builder. Only then is
+       the choice carried into the workspace. */
+    let builderTouched = !!EXPLORE_PICK;
+    document.getElementById("styleChips")?.addEventListener("click", () => {
+      builderTouched = true;
+    });
     document.querySelectorAll("#spaceChips .chip").forEach((c) =>
       c.addEventListener("click", () => {
         document.querySelectorAll("#spaceChips .chip").forEach((x) => x.classList.remove("on"));
         c.classList.add("on");
         sp = c.dataset.sp;
+        builderTouched = true;
         drawStyles();
+        /* The samples, the summary and any result already on screen follow
+           the space: a living room never stands in for an exterior or a yard. */
+        paintSamples(sp);
+        uSel = 0;
+        if (budgetTouched) setBudget(bi);
+        const shown = document.getElementById("out");
+        if (shown && !UPLOAD && !busy) shown.classList.remove("on");
       }),
     );
     function setBudget(i) {
       bi = i;
       const b = budgets[i];
+      const where = SPACE_SAMPLE_ROOM[builderSpaceOf(sp)];
       const model = {
-        primaryLabel: "Room",
-        primaryValue: "Living Room",
+        primaryLabel: where.label,
+        primaryValue: where.value,
         metrics: [
           metric("Design Intensity", b.name, "neutral"),
           metric("What Changes", b.scope),
@@ -651,6 +692,7 @@ export function initSite(): () => void {
       const target = document.querySelector('.samp[data-s="' + index + '"]') || all[index];
       if (target) target.classList.add("on");
       UPLOAD = null;
+      builderTouched = true;
       unlock();
     }
     document.querySelectorAll(".samp").forEach((s) =>
@@ -662,6 +704,7 @@ export function initSite(): () => void {
         openSampleGallery({
           start,
           selected,
+          samples: samplesForSpace(sp),
           opener: s,
           onSelect: (i) => pickSample(i),
         });
@@ -711,8 +754,28 @@ export function initSite(): () => void {
       });
     }
 
+    /* A visitor who used a sample has no photo to hand over, so the space
+       type, style and matching sample travel as a start intent. The workspace
+       reads it once after sign-in and opens Studio on that exact setup. */
+    function saveChoice() {
+      if (!builderTouched) return;
+      const space = builderSpaceOf(sp);
+      try {
+        setStartIntent({
+          workflow: "redesign",
+          space,
+          direction: st && st !== "Surprise Me" ? st : undefined,
+          sample: SPACE_APP_SAMPLE[space],
+          source: "home_builder",
+        });
+      } catch (e) {}
+    }
+
     function saveHandoff() {
-      if (!UPLOAD) return;
+      if (!UPLOAD) {
+        saveChoice();
+        return;
+      }
       const sp =
         (document.querySelector("#spaceChips .chip.on") || { dataset: {} }).dataset.sp ||
         "interior";
@@ -735,7 +798,10 @@ export function initSite(): () => void {
     }
 
     root?.addEventListener("click", (e) => {
-      if (e.target instanceof Element && e.target.closest('a[href="/auth"]')) {
+      if (
+        e.target instanceof Element &&
+        e.target.closest('a[href="/auth"], a[href^="/auth?"], a[href="/app"]')
+      ) {
         saveHandoff();
       }
     });
@@ -743,6 +809,7 @@ export function initSite(): () => void {
     document.getElementById("genBtn").addEventListener("click", () => {
       if (busy) return;
       busy = true;
+      builderTouched = true;
       unlock();
       const out = document.getElementById("out"),
         ov = document.getElementById("genOv"),
@@ -757,7 +824,14 @@ export function initSite(): () => void {
           UPLOAD.dataUrl +
           '" alt="The space you uploaded" style="width:100%;height:100%;object-fit:cover;display:block">';
       } else {
-        oi.innerHTML = room("after", PALS[OUTPAL[si]]);
+        /* The result always shows the chosen space type's own sample. */
+        const set = samplesForSpace(sp);
+        const sample = set[si] || set[0];
+        oi.innerHTML = photo(
+          sample.after || sample.src,
+          "Redesigned " + SPACE_SAMPLE_ROOM[builderSpaceOf(sp)].value.toLowerCase() + ", AI render",
+        );
+        saveChoice();
       }
       if (!ov.dataset.base) ov.dataset.base = ov.innerHTML;
       ov.innerHTML = ov.dataset.base;
@@ -829,10 +903,7 @@ export function initSite(): () => void {
   </div>`;
     rootEl.appendChild(modal);
 
-    const uPals = [PHOTOS.before, PALS.coastal, PALS.farm, PALS.green];
-    modal.querySelectorAll(".usamp").forEach((s, i) => {
-      s.innerHTML = room(i === 0 ? "before" : "after", uPals[i]);
-    });
+    paintSamples(sp);
 
     function openUpload() {
       track("upload_modal_opened");

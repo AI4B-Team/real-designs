@@ -1,3 +1,4 @@
+import { shopCategoriesFor, shopSpaceOf, type ShopSpace } from "@/lib/shop-space";
 /**
  * Product sourcing architecture for Shop the Design.
  *
@@ -88,6 +89,8 @@ export interface VisualSearchRequest {
   budgetBand?: string | undefined;
   deliveryTo?: string | undefined;
   query?: string | undefined;
+  /** Interior, exterior or landscape: outdoor images only find outdoor goods. */
+  space?: ShopSpace | undefined;
 }
 
 /** Adapter contract for a visual-product-search provider. */
@@ -113,7 +116,7 @@ export interface ObjectDetectionProvider {
   detect(
     imageUrl: string,
     roomType?: string,
-    opts?: { force?: boolean },
+    opts?: { force?: boolean; space?: ShopSpace },
   ): Promise<DetectedObject[]>;
 }
 
@@ -300,6 +303,7 @@ async function liveSearch(
       category: req.category || undefined,
       colors: req.traits?.colors?.slice(0, 8),
       materials: req.traits?.materials?.slice(0, 8),
+      ...(req.space ? { space: req.space } : {}),
     },
   });
   setProductSearchConfigured(!!res.configured);
@@ -512,6 +516,26 @@ export const CATEGORY_ICON: Record<string, string> = {
   Tile: "grid-3x3",
   Countertop: "square",
   "Paint Color": "paint-bucket",
+  Siding: "panels-top-left",
+  "Exterior Paint Color": "paint-bucket",
+  "Front Door": "door-closed",
+  "Garage Door": "warehouse",
+  Window: "app-window",
+  Roofing: "home",
+  "Outdoor Lighting": "lamp-wall-up",
+  "House Numbers": "hash",
+  Mailbox: "mailbox",
+  Planter: "flower-2",
+  "Patio Furniture": "armchair",
+  Pavers: "grid-2x2",
+  Fencing: "fence",
+  Lawn: "sprout",
+  Landscaping: "trees",
+  Mulch: "leaf",
+  "Fire Pit": "flame",
+  Pergola: "tent",
+  "Outdoor Rug": "grid-2x2",
+  "Water Feature": "droplets",
 };
 
 export function categoryIcon(category: string): string {
@@ -531,9 +555,10 @@ export const visionDetection: ObjectDetectionProvider = {
   async detect(
     imageUrl: string,
     roomType?: string,
-    opts?: { force?: boolean },
+    opts?: { force?: boolean; space?: ShopSpace },
   ): Promise<DetectedObject[]> {
-    const key = String(imageUrl || "") + "::" + String(roomType || "");
+    const space = shopSpaceOf(roomType, opts?.space);
+    const key = String(imageUrl || "") + "::" + String(roomType || "") + "::" + space;
     if (!opts?.force && detectCache.has(key))
       return detectCache.get(key)!.map((o) => ({ ...o, box: { ...o.box } }));
     const { detectShopObjects } = await import("@/lib/shop-detect.functions");
@@ -541,7 +566,8 @@ export const visionDetection: ObjectDetectionProvider = {
       data: {
         image: imageUrl,
         roomType: roomType || "Living Room",
-        categories: PRODUCT_CATEGORIES,
+        space,
+        categories: shopCategoriesFor(space),
       },
     });
     const objects: DetectedObject[] = (res.objects || []).map((o, i) => ({

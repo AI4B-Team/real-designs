@@ -24,14 +24,21 @@ const UpsellInput = z.object({
 export const createCheckoutSession = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => CheckoutInput.parse(input))
   .handler(async ({ data }) => {
-    const { createStripeTestCheckoutSession } = await import("@/lib/stripe-checkout.server");
+    const { createStripeTestCheckoutSession, userIdFromAuthHeader } = await import(
+      "@/lib/stripe-checkout.server"
+    );
     const safeOrigin = data.origin || SITE_URL;
+    /* A signed-in buyer is named on the session, so the purchase lands on
+       their account. The id comes from their verified sign-in, never from the
+       request body. Guests can still check out. */
+    const userId = await userIdFromAuthHeader(getRequest()?.headers.get("authorization") ?? null);
     return createStripeTestCheckoutSession(
       {
         sku: data.sku,
         billing: data.billing,
         includeOrderBump: data.includeOrderBump,
         ...(data.email ? { email: data.email } : {}),
+        ...(userId ? { userId } : {}),
       },
       safeOrigin,
     );

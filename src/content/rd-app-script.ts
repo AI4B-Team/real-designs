@@ -86,6 +86,9 @@ import {
   listRoomVersions,
   setVersionStatusBulk,
   deleteVersions,
+  createProperty,
+  renameProperty,
+  deleteProperty,
 } from "@/lib/workspace.functions";
 import {
   saveStudioRoom,
@@ -528,6 +531,14 @@ import {
   withdrawPlanRequest,
   listBillingEvents,
 } from "@/lib/subscription.functions";
+import { createCheckoutSession } from "@/lib/stripe-checkout.functions";
+import {
+  BUDGET_BADGE,
+  BUDGET_TITLE,
+  PROJECT_BUDGET_COST,
+  PROJECT_BUDGET_DESC,
+  PROJECT_BUDGET_TITLE,
+} from "@/lib/budget-copy";
 
 export function initApp(): () => void {
   installRdToast();
@@ -2238,6 +2249,10 @@ export function initApp(): () => void {
         sub = document.getElementById("propSub"),
         rs = document.getElementById("roomsSub");
       if (t) t.textContent = prop ? prop.address : "No Property Selected";
+      ["propRename", "propDelete"].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) b.disabled = !prop;
+      });
       if (sub)
         sub.textContent =
           prop && proj
@@ -2325,7 +2340,7 @@ export function initApp(): () => void {
       if (!el) return;
       if (!PROP_TREE.length) {
         el.innerHTML =
-          '<p style="font-size:.79rem;color:var(--mute-2)">No Properties Yet. Saving a room in Studio creates one.</p>';
+          '<p style="font-size:.79rem;color:var(--mute-2)">No Properties Yet. Use New Property to add one, or save a room in Studio.</p>';
         paintRooms();
         paintStudioSub();
         return;
@@ -2333,7 +2348,7 @@ export function initApp(): () => void {
       const rows = [];
       PROP_TREE.forEach((p, pi) => {
         rows.push(
-          `<div class="tr l1 ${pi === SEL.p ? "on" : ""}" data-pi="${pi}" data-pri="0"><i data-lucide="map-pin"></i><span class="tr-label" title="${p.address}">${p.address}</span><span class="meta">${p.has_dna ? "DNA Locked" : "No DNA"}</span><button class="tr-vid" data-vid-prop="${p.id}" data-vid-label="${p.address}" title="Create Video" aria-label="Create Video"><i data-lucide="clapperboard"></i></button></div>`,
+          `<div class="tr l1 ${pi === SEL.p ? "on" : ""}" data-pi="${pi}" data-pri="0"><i data-lucide="map-pin"></i><span class="tr-label" title="${p.address}">${p.address}</span><span class="meta">${p.has_dna ? "DNA Locked" : "No DNA"}</span><button class="tr-vid" data-vid-prop="${p.id}" data-vid-label="${p.address}" title="Create Video" aria-label="Create Video"><i data-lucide="clapperboard"></i></button><button class="tr-vid" data-prop-rename="${p.id}" title="Rename Property" aria-label="Rename Property"><i data-lucide="pencil-line"></i></button><button class="tr-vid" data-prop-delete="${p.id}" title="Delete Property" aria-label="Delete Property"><i data-lucide="trash-2"></i></button></div>`,
         );
         p.projects.forEach((pr, pri) => {
           rows.push(
@@ -2365,6 +2380,14 @@ export function initApp(): () => void {
           } catch (_) {}
         }),
       );
+      el.querySelectorAll("[data-prop-rename],[data-prop-delete]").forEach((b) =>
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const rid = b.getAttribute("data-prop-rename");
+          if (rid) openRenameProperty(rid);
+          else openDeleteProperty(b.getAttribute("data-prop-delete"));
+        }),
+      );
       lucide.createIcons();
       paintRooms();
       try {
@@ -2372,6 +2395,155 @@ export function initApp(): () => void {
       } catch (_) {}
       paintStudioSub();
     }
+
+    /* ---------------- property create, rename, delete ----------------
+       One small dialog serves all three. Each change is written by the server
+       for the signed-in owner only, then every list and selector that names a
+       property is reloaded from the account. */
+    function propertyDialog(o) {
+      return new Promise((resolve) => {
+        document.getElementById("propModal")?.remove();
+        const m = document.createElement("div");
+        m.id = "propModal";
+        m.className = "up-modal on";
+        m.innerHTML =
+          '<div class="up-scrim" data-close></div><div class="up-card" role="dialog" aria-modal="true" aria-labelledby="propModalT">' +
+          '<h3 id="propModalT">' + escapeHtml(o.title) + "</h3>" +
+          "<p>" + escapeHtml(o.body) + "</p>" +
+          (o.input
+            ? '<div class="field"><label for="propModalIn">Property Name Or Address</label>' +
+              '<input id="propModalIn" type="text" maxlength="200" autocomplete="off" placeholder="123 Main St, Tampa, FL" value="' +
+              escapeHtml(o.value || "") + '"></div>'
+            : "") +
+          '<p class="prop-modal-err" id="propModalErr" role="alert" hidden></p>' +
+          '<div class="up-act"><button class="btn ' + (o.danger ? "btn-dark" : "btn-primary") +
+          '" id="propModalGo" type="button">' + escapeHtml(o.confirm) + "</button>" +
+          '<button class="btn btn-ghost" type="button" data-close>Cancel</button></div></div>';
+        (document.querySelector(".rd-app") || document.body).appendChild(m);
+        const input = m.querySelector("#propModalIn");
+        const go = m.querySelector("#propModalGo");
+        const err = m.querySelector("#propModalErr");
+        let working = false;
+        const close = (v) => {
+          document.removeEventListener("keydown", onKey, true);
+          m.remove();
+          resolve(v);
+        };
+        const submit = async () => {
+          if (working) return;
+          const value = input ? String(input.value || "").trim() : "";
+          if (input && value.length < 3) {
+            err.textContent = "Enter A Property Name Or Address.";
+            err.hidden = false;
+            input.focus();
+            return;
+          }
+          working = true;
+          go.disabled = true;
+          err.hidden = true;
+          try {
+            close(await o.run(value));
+          } catch (e) {
+            working = false;
+            go.disabled = false;
+            err.textContent = (e && e.message) || "That Did Not Go Through. Try Again In A Moment.";
+            err.hidden = false;
+          }
+        };
+        const onKey = (e) => {
+          if (e.key === "Escape" && !working) close(null);
+          if (e.key === "Enter" && input && document.activeElement === input) {
+            e.preventDefault();
+            submit();
+          }
+        };
+        document.addEventListener("keydown", onKey, true);
+        m.addEventListener("click", (e) => {
+          if (!working && e.target.closest && e.target.closest("[data-close]")) close(null);
+        });
+        go.addEventListener("click", submit);
+        if (input) {
+          input.focus();
+          input.select();
+        } else go.focus();
+      });
+    }
+
+    async function afterPropertyChange(selectId) {
+      await loadProperties();
+      if (selectId) {
+        const i = PROP_TREE.findIndex((p) => p.id === selectId);
+        if (i >= 0) {
+          SEL = { p: i, pr: 0 };
+          paintTree();
+        }
+      }
+      /* Dashboard counts, Project Budget, Presentations and every property
+         picker listen for this and reload their own copy. */
+      try {
+        window.dispatchEvent(new Event("rd:saved"));
+      } catch (_) {}
+    }
+
+    async function openNewProperty() {
+      const made = await propertyDialog({
+        title: "New Property",
+        body: "Add a property by its name or address. Rooms, photos and designs can be saved to it afterwards.",
+        input: true,
+        confirm: "Create Property",
+        run: (address) => createProperty({ data: { address } }),
+      });
+      if (!made) return;
+      await afterPropertyChange(made.id);
+      window.rdToast && window.rdToast("Property Created");
+    }
+    window.rdNewProperty = () => openNewProperty();
+
+    async function openRenameProperty(id) {
+      const prop = PROP_TREE.find((p) => p.id === id);
+      if (!prop) return;
+      const done = await propertyDialog({
+        title: "Rename Property",
+        body: "The new name shows everywhere this property appears.",
+        input: true,
+        value: prop.address,
+        confirm: "Save Name",
+        run: (address) => renameProperty({ data: { id, address } }),
+      });
+      if (!done) return;
+      await afterPropertyChange(id);
+      window.rdToast && window.rdToast("Property Renamed");
+    }
+
+    async function openDeleteProperty(id) {
+      const prop = PROP_TREE.find((p) => p.id === id);
+      if (!prop) return;
+      const rooms = prop.projects.reduce((n, pr) => n + pr.rooms.length, 0);
+      const done = await propertyDialog({
+        title: "Delete This Property?",
+        body:
+          '"' + prop.address + '" will be deleted, along with ' +
+          (rooms ? "its " + rooms + (rooms === 1 ? " room" : " rooms") + ", their designs and " : "") +
+          "any budget lines. Photos, videos and presentations stay on your account. This cannot be undone.",
+        danger: true,
+        confirm: "Delete Property",
+        run: () => deleteProperty({ data: { id } }),
+      });
+      if (!done) return;
+      SEL = { p: 0, pr: 0 };
+      await afterPropertyChange(null);
+      window.rdToast && window.rdToast("Property Deleted");
+    }
+
+    document.getElementById("propNew")?.addEventListener("click", () => openNewProperty());
+    document.getElementById("propRename")?.addEventListener("click", () => {
+      const p = PROP_TREE[SEL.p];
+      if (p) openRenameProperty(p.id);
+    });
+    document.getElementById("propDelete")?.addEventListener("click", () => {
+      const p = PROP_TREE[SEL.p];
+      if (p) openDeleteProperty(p.id);
+    });
 
     async function loadProperties() {
       if (!document.getElementById("tree")) return;
@@ -4061,7 +4233,7 @@ export function initApp(): () => void {
       if (Object.keys(locks).length) return true;
       const note = document.getElementById("agentNote");
       if (note && note.value.trim()) return true;
-      const tool = document.querySelector("#fTool .toolrow.on");
+      const tool = document.querySelector(".rdw-rail .toolrow.on:not(.rdw-phototool)");
       if (tool && tool.getAttribute("data-tool") !== "Redesign") return true;
       const band = document.querySelector(".bchip.on");
       if (band && band.dataset.b !== "1") return true;
@@ -4190,6 +4362,11 @@ export function initApp(): () => void {
         const it = e.target.closest("[data-create]");
         if (!it) return;
         close();
+        if (it.getAttribute("data-create") === "property") {
+          go("props");
+          openNewProperty();
+          return;
+        }
         go("studio");
         try {
           window.rdStudioStart && window.rdStudioStart(it.getAttribute("data-create"));
@@ -7008,8 +7185,26 @@ export function initApp(): () => void {
      * Save Room dialog opens over the visible result and the version is written
      * as soon as the room exists. Nothing is discarded on failure.
      */
+    /* A sample photo is a bundled image with no stored copy. Once a design is
+       generated from it the sample needs one, or the room could never be
+       saved. Nothing is stored before the first render. */
+    async function ensureSampleSourcePath() {
+      if (STUDIO_SRC !== "intentional_sample" || studioSourcePath()) return;
+      const img = document.querySelector("#cBefore img");
+      if (!img || !img.src) return;
+      try {
+        const path = await uploadRenderDataUrl(await toDataUrl(img.src, 1600));
+        if (STUDIO_SRC === "intentional_sample" && STUDIO_CTX && !STUDIO_CTX.sourcePath)
+          STUDIO_CTX.sourcePath = path;
+      } catch (err) {
+        console.error("[studio] sample source upload failed", err);
+      }
+      paintSaveRoomBtn();
+    }
+
     async function finalizeGeneratedDesign(afterPath) {
       if (!afterPath) return null; /* upload failed: Retry Save owns this case */
+      await ensureSampleSourcePath();
       if (STUDIO_CTX && STUDIO_CTX.roomId) return attachVersionToRoom(afterPath);
       const saved = await openStudioSaveRoom();
       if (!saved) {
@@ -8576,7 +8771,13 @@ ${picks
       const v = el && el.value ? el.value.trim() : "";
       const session = OUTPUTS && OUTPUTS.roomTypeName ? String(OUTPUTS.roomTypeName).trim() : "";
       const ctx = STUDIO_CTX && STUDIO_CTX.room ? String(STUDIO_CTX.room).trim() : "";
-      return session || v || ctx || "";
+      /* A sample (or any photo with no saved room yet) still has the room the
+         panel shows as selected: that visible choice is the room type. */
+      const panel =
+        STUDIO_SRC !== SRC_EMPTY
+          ? String((document.getElementById("fRoom") || {}).value || "").trim()
+          : "";
+      return session || v || ctx || panel || "";
     }
 
     function studioSrc(which) {
@@ -10578,7 +10779,7 @@ ${picks
             [
               [
                 "clock",
-                "Budget & Scope — Coming Soon",
+                "Priced Budgets: Coming Soon",
                 "Budgeting is paused for now while we finish licensing verified local contractor cost data for your market. Nothing is priced or estimated in the meantime; this turns on automatically once that data is in place.",
               ],
             ],
@@ -11685,7 +11886,8 @@ ${picks
     /* ---------- studio: visual style selection ---------- */
     let CANVAS_STYLE: any = null;
     function activeToolName() {
-      const r = document.querySelector(".toolrow.on[data-tool]") as any;
+      const r = (document.querySelector(".rdw-rail .toolrow.on:not(.rdw-phototool)[data-tool]") ||
+        document.querySelector(".toolrow.on[data-tool]")) as any;
       return (r && r.getAttribute("data-tool")) || "Redesign";
     }
     function canvasStyleSelected() {
@@ -11919,7 +12121,8 @@ ${picks
     function paintSpaceTools() {
       const space = currentSpace();
       /* Only the Studio tool list: other views keep their own rows. */
-      const rows = Array.from(document.querySelectorAll("#fTool .toolrow:not(.rdw-phototool)"));
+      /* Object Edit sits in the rail below the list, so the rail is the scope. */
+      const rows = Array.from(document.querySelectorAll(".rdw-rail .toolrow:not(.rdw-phototool)"));
       rows.forEach((r: any) => {
         const nm = r.getAttribute("data-tool") || "";
         /* A tool already gated elsewhere (Budget "Coming Soon", plan locks)
@@ -11950,7 +12153,7 @@ ${picks
       });
       /* While Edit owns the Designer, no generation tool may look selected. */
       const editingPhoto = !!document.querySelector(".studio.rdw.editing-photo");
-      if (!editingPhoto && !document.querySelector("#fTool .toolrow.on")) {
+      if (!editingPhoto && !document.querySelector(".rdw-rail .toolrow.on:not(.rdw-phototool)")) {
         const fb = document.querySelector(
           '#fTool .toolrow[data-tool="' + fallbackTool(space) + '"]',
         ) as any;
@@ -12238,7 +12441,7 @@ ${picks
             sb.style.width = pl + "%";
             sb.className = pl <= 10 ? "low" : "";
           }
-          if (ss) ss.textContent = "One Balance Covers Designs, Budgets, Plans And Video";
+          if (ss) ss.textContent = "One Balance Covers Designs, Plans And Video";
         }
       } catch (_) {}
     }
@@ -12998,7 +13201,8 @@ ${picks
     /* ---------- live credit meter, billing pane and upgrade prompts ---------- */
     const COST_ROWS = [
       ["Design", "1 Credit", "A photoreal redesign of one photo"],
-      ["Budget", "3 Credits", "Line items, quantities and local rates"],
+      [PROJECT_BUDGET_TITLE, PROJECT_BUDGET_COST, PROJECT_BUDGET_DESC],
+      [BUDGET_TITLE, BUDGET_BADGE, "Automatic pricing from local contractor cost data"],
       ["3D Plan", "6 Credits", "A furnished plan from your photo"],
       ["Video", "40 Credits", "A cinematic walkthrough clip"],
     ];
@@ -13120,7 +13324,8 @@ ${picks
         val.textContent = 5 - leftToday + " / 5 Used";
         bar.style.width = ((5 - leftToday) / 5) * 100 + "%";
         bar.className = leftToday <= 1 ? "low" : "";
-        note.textContent = "Resets at midnight. Budgets, 3D plans and video need a paid plan.";
+        note.textContent =
+          "Resets at midnight. Project Budget is included. 3D plans and video need a paid plan.";
       } else {
         lab.textContent = "Credit Balance";
         val.textContent = c.balance.toLocaleString();
@@ -13313,7 +13518,7 @@ ${picks
             (PLAN_NAME[s.pending_request.plan] || s.pending_request.plan) +
             " requested on " +
             fmtDate(s.pending_request.created_at) +
-            ". It starts once checkout is switched on and your payment clears.";
+            ". It starts as soon as your checkout payment clears.";
         } else pend.style.display = "none";
       }
 
@@ -13329,7 +13534,7 @@ ${picks
               ' btn-xs" data-plan="' +
               p[0] +
               '">' +
-              (up ? "Request" : p[0] === "free" ? "Move To Free" : "Downgrade") +
+              (up ? "Upgrade" : p[0] === "free" ? "Move To Free" : "Downgrade") +
               "</button>";
           return (
             '<div class="rowi"><div class="rowt"><b>' +
@@ -13368,6 +13573,31 @@ ${picks
       }
     }
 
+    /* Opens checkout for a paid plan. The price, billing period and card form
+       are on the checkout page; nothing is charged before the buyer confirms
+       there. A failure leaves the request in place with Complete Checkout. */
+    async function startPlanCheckout(plan) {
+      const email = String((document.getElementById("pfEmail") || {}).value || "").trim();
+      try {
+        const res = await createCheckoutSession({
+          data: {
+            sku: plan,
+            billing: "yr",
+            includeOrderBump: false,
+            ...(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? { email } : {}),
+            origin: window.location.origin,
+          },
+        });
+        if (!res || !res.url) throw new Error("No checkout link");
+        window.location.assign(res.url);
+      } catch (err) {
+        console.error("[billing] checkout did not open", err);
+        await refreshPlan();
+        window.rdToast &&
+          window.rdToast("Checkout Did Not Open. Use Complete Checkout To Try Again.");
+      }
+    }
+
     /* Scoped to the billing pane on purpose. A bare [data-plan] selector also
        matched the Studio tool rows (which record the plan a tool needs), so
        clicking Redesign posted an empty plan into the enum validator. */
@@ -13375,12 +13605,19 @@ ${picks
       const rows = document.getElementById("planRows");
       if (!rows || !e.target.closest) return;
       const t = e.target.closest(
-        "#p-billing [data-plan],#p-billing #planCancel,#p-billing #planResume,#p-billing #planWithdraw",
+        "#p-billing [data-plan],#p-billing #planCancel,#p-billing #planResume,#p-billing #planWithdraw,#p-billing #planCheckout",
       );
       if (!t) return;
       t.disabled = true;
       try {
-        if (t.id === "planCancel" || t.id === "planResume") {
+        if (t.id === "planCheckout") {
+          const want = normalizePlan(SUB && SUB.pending_request && SUB.pending_request.plan);
+          if (want) {
+            await startPlanCheckout(want);
+            t.disabled = false;
+            return;
+          }
+        } else if (t.id === "planCancel" || t.id === "planResume") {
           await setCancelAtPeriodEnd({ data: { cancel: t.id === "planCancel" } });
         } else if (t.id === "planWithdraw") {
           await withdrawPlanRequest();
@@ -13409,6 +13646,13 @@ ${picks
             }
           }
           await changePlan({ data: { plan } });
+          /* An upgrade is paid for before it starts: the request is recorded,
+             then the buyer goes straight to checkout for that plan. */
+          if (planRank(plan) > planRank((SUB && SUB.plan) || "free")) {
+            await startPlanCheckout(plan);
+            t.disabled = false;
+            return;
+          }
         }
         await refreshPlan();
         window.dispatchEvent(new Event("rd:credits-changed"));
@@ -13597,6 +13841,18 @@ ${picks
       return rooms.length ? rooms[rooms.length - 1] : null;
     }
     /* Shop the Design: launch the sourcing workspace from Studio or any saved design. */
+    /* Interior, exterior or landscape for the design being shopped: the saved
+       room's own type when there is one, otherwise the Studio space chips. */
+    function shopSpaceForRoom(room) {
+      const label = room && (room.room_type || room.name);
+      if (label) {
+        const sp = rdRoomSpace(label);
+        if (sp !== "interior") return sp;
+        return undefined; /* let the room label decide (porch, yard, patio) */
+      }
+      const pt = currentProjectType();
+      return pt === "exterior" ? "exterior" : pt === "garden" ? "landscape" : "interior";
+    }
     async function shopCtxFromRoom(room, image) {
       const prop = curProp();
       const proj = prop ? prop.projects[SEL.pr] : null;
@@ -13609,6 +13865,7 @@ ${picks
         go,
         image: img || "",
         roomType: (room && (room.room_type || room.name)) || "Living Room",
+        space: shopSpaceForRoom(room),
         roomId: String((room && room.id) || "room-current"),
         roomLabel: (room && room.name) || "Current Room",
         propertyId: String((prop && prop.id) || "prop-current"),
@@ -13628,7 +13885,15 @@ ${picks
         showAlert("Generate or open a design first, then shop it.");
         return;
       }
-      openShop(await shopCtxFromRoom(room, src));
+      const sctx = await shopCtxFromRoom(room, src);
+      /* A design on the Studio canvas is shopped in the space Studio shows. */
+      if (src) {
+        const pt = currentProjectType();
+        sctx.space = pt === "exterior" ? "exterior" : pt === "garden" ? "landscape" : "interior";
+        const liveRoom = currentRoomType();
+        if (liveRoom) sctx.roomType = liveRoom;
+      }
+      openShop(sctx);
     }
     const stShop = document.getElementById("stShop");
     if (stShop) stShop.addEventListener("click", shopFromStudio);
@@ -13817,6 +14082,15 @@ ${picks
       },
       true,
     );
+    /* The same hand-off for a choice restored after sign-in (a sample picked
+       in the website builder): selected now, and once more after the sample
+       photo has loaded. */
+    (window as any).rdApplyWebsiteStyle = (choice: any) => {
+      if (!choice || !choice.style) return false;
+      const ok = applyWebsiteStyle(choice);
+      EXPLORE_PENDING = choice;
+      return ok;
+    };
     try {
       (window as any).__rdWebsiteStyleAfterSource = () => {
         const c = EXPLORE_PENDING;

@@ -2,7 +2,7 @@ import { memo } from "react";
 
 import { ShellIcon } from "./ShellIcon";
 
-/** Primary "Create" split button and its Design / Video menu. */
+/** Primary "Create" split button and its Design / Video / New Property menu. */
 export const CreateMenu = memo(function CreateMenu() {
   return (
     <div className="help-wrap create-wrap">
@@ -24,6 +24,10 @@ export const CreateMenu = memo(function CreateMenu() {
         <button className="acct-i" data-create="video">
           <ShellIcon name="clapperboard" />
           Video
+        </button>
+        <button className="acct-i" data-create="property">
+          <ShellIcon name="map-pin-plus" />
+          New Property
         </button>
       </div>
     </div>

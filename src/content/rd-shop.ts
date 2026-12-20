@@ -27,6 +27,7 @@ import {
   isPriceStale,
   AFFILIATE_DISCLOSURE,
 } from "@/lib/product-catalog";
+import { dotLabelSide, sellerLine, shopCategoriesFor, shopSpaceOf } from "@/lib/shop-space";
 import {
   addProduct,
   listProducts,
@@ -143,10 +144,63 @@ function shell() {
 <div class="shop-toast" id="shopToast"></div>`;
 }
 
+/* ---------------- product imagery ----------------
+   A product either shows its real photo or one clean category tile. A photo
+   that fails to load, or loads as an empty pixel, is swapped for the tile, so
+   a card never shows a blank grey box. */
+function noImgTile(p, cls) {
+  const cat = String((p && p.category) || "").trim();
+  return `<div class="shop-noimgtile ${cls || ""}" role="img" aria-label="${esc((cat || "Product") + " placeholder")}"><i data-lucide="${esc(categoryIcon(cat))}"></i><span>${esc(cat && cat !== "Other" ? cat : "No Product Image")}</span></div>`;
+}
+function validImageUrl(u) {
+  return typeof u === "string" && /^(https?:)?\/\//i.test(u.trim());
+}
+function productImg(p, cls, attrs) {
+  const url = ((p && p.images) || []).find(validImageUrl);
+  if (!url) return noImgTile(p, cls);
+  return `<img class="${cls || ""}" ${attrs || ""} src="${esc(url.trim())}" alt="${esc(p.name || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-shop-img="${esc(String(p.category || ""))}" data-shop-cls="${esc(cls || "")}">`;
+}
+function swapBrokenImage(img) {
+  if (!img || !img.isConnected || !img.hasAttribute("data-shop-img")) return;
+  const tile = document.createElement("div");
+  tile.innerHTML = noImgTile(
+    { category: img.getAttribute("data-shop-img") },
+    img.getAttribute("data-shop-cls") || "",
+  );
+  const el = tile.firstElementChild;
+  if (!el) return;
+  img.replaceWith(el);
+  try {
+    createIcons({ icons });
+  } catch (_) {}
+}
+let imageGuardOn = false;
+function guardProductImages() {
+  if (imageGuardOn || typeof document === "undefined") return;
+  imageGuardOn = true;
+  /* error and load do not bubble, so both are caught on the way down. */
+  document.addEventListener(
+    "error",
+    (e) => {
+      const t = e.target;
+      if (t && t.tagName === "IMG") swapBrokenImage(t);
+    },
+    true,
+  );
+  document.addEventListener(
+    "load",
+    (e) => {
+      const t = e.target;
+      if (t && t.tagName === "IMG" && t.hasAttribute("data-shop-img") && t.naturalWidth < 8)
+        swapBrokenImage(t);
+    },
+    true,
+  );
+}
+
 function spThumb(p) {
-  const url = (p.images || []).find((u) => !!u);
-  if (url) return `<img src="${esc(url)}" alt="${esc(p.name || "")}">`;
-  return `<div class="shop-noimgtile"><i data-lucide="${esc(categoryIcon(p.category))}"></i><span>No Product Image</span></div>`;
+  guardProductImages();
+  return productImg(p, "");
 }
 
 let host = null;
@@ -161,6 +215,7 @@ export function openShop(ctx) {
   host.innerHTML = shell();
   host.classList.add("on");
   document.body.style.overflow = "hidden";
+  guardProductImages();
   mount(ctx || {});
   track("shop_opened", { design: ctx && ctx.designLabel, room: ctx && ctx.roomLabel });
 }
@@ -191,6 +246,9 @@ function mount(ctx) {
   const design = {
     image: ctx.image || "",
     roomType: ctx.roomType || "Living Room",
+    /* Interior, exterior or landscape: decides which objects can be tagged
+       and which products can be matched. */
+    space: shopSpaceOf(ctx.roomType, ctx.space),
     roomId: String(ctx.roomId || "room-unassigned"),
     roomLabel: ctx.roomLabel || "Unassigned Room",
     propertyId: String(ctx.propertyId || "prop-unassigned"),
@@ -251,7 +309,10 @@ function mount(ctx) {
     $("shopDotLayer").innerHTML = "";
     scanFailed = false;
     try {
-      objects = await visionDetection.detect(design.image, design.roomType, { force: !!force });
+      objects = await visionDetection.detect(design.image, design.roomType, {
+        force: !!force,
+        space: design.space,
+      });
       const locked = lockedCategories(design.roomId);
       objects.forEach((o) => (o.locked = locked.indexOf(o.category) > -1));
       paintDots();
@@ -308,7 +369,7 @@ function mount(ctx) {
       .map((o) => {
         const on = active && active.id === o.id;
         return (
-          `<button class="shop-dot${on ? " on" : ""}${o.locked ? " locked" : ""}" data-dot="${o.id}" style="left:${(o.box.x + o.box.w / 2) * 100}%;top:${(o.box.y + o.box.h / 2) * 100}%" title="${esc(o.label)}"><span></span><em>${esc(o.label)}${typeof o.confidence === "number" && o.origin === "auto" ? ` · ${Math.round(o.confidence * 100)}%` : ""}</em></button>` +
+          `<button class="shop-dot${on ? " on" : ""}${o.locked ? " locked" : ""} ${dotLabelSide(o.box.x + o.box.w / 2, o.box.y + o.box.h / 2)}" data-dot="${o.id}" style="left:${(o.box.x + o.box.w / 2) * 100}%;top:${(o.box.y + o.box.h / 2) * 100}%" title="${esc(o.label)}"><span></span><em>${esc(o.label)}${typeof o.confidence === "number" && o.origin === "auto" ? ` · ${Math.round(o.confidence * 100)}%` : ""}</em></button>` +
           (on
             ? `<div class="shop-hbox" data-box="${o.id}" style="left:${o.box.x * 100}%;top:${o.box.y * 100}%;width:${o.box.w * 100}%;height:${o.box.h * 100}%"><i class="shop-hres" data-res="${o.id}"></i></div>`
             : "")
@@ -415,9 +476,7 @@ function mount(ctx) {
   /* ---------------- product imagery ---------------- */
   /** Products with no real photography show one shared empty state, never the room photo. */
   function thumb(p, cls) {
-    const url = (p.images || []).find((u) => !!u);
-    if (url) return `<img class="${cls || ""}" src="${esc(url)}" alt="${esc(p.name || "")}">`;
-    return `<div class="shop-noimgtile ${cls || ""}"><i data-lucide="${esc(categoryIcon(p.category))}"></i><span>No Product Image</span></div>`;
+    return productImg(p, cls || "");
   }
 
   function isSaved(id) {
@@ -468,6 +527,7 @@ function mount(ctx) {
           crop: o.box,
           category: o.category,
           query: o.label || undefined,
+          space: design.space,
           traits: { colors: design.colors, materials: design.materials },
         })
       : [];
@@ -1002,7 +1062,7 @@ function mount(ctx) {
       <div class="shop-card-img">${thumb(p)}${saveBtn(p)}</div>
       <div class="shop-card-b">
         <div class="shop-card-t"><b>${esc(p.name)}</b><span class="shop-price">${money(priceOf(p))}${p.salePrice && p.regularPrice && p.regularPrice > p.salePrice ? `<s>${money(p.regularPrice)}</s>` : ""}</span></div>
-        <div class="shop-meta">${esc(p.brand)} &middot; ${esc(p.merchant)}${dims ? " &middot; " + dims : ""}</div>
+        <div class="shop-meta">${esc(sellerLine(p))}${dims ? " &middot; " + dims : ""}</div>
         <div class="shop-tagrow">
           <span class="shop-tag ${mt === "exact" ? "ok" : "amb"}">${matchLabel}</span>
           ${availabilityTag(p)}
@@ -1041,7 +1101,7 @@ function mount(ctx) {
     const thumbs = imgs.slice(0, 5);
     const multi = imgs.length > 1;
     return `<div class="shop-dr-gal" id="drGal">
-      <div class="shop-img-box"><img id="drGalMain" src="${esc(imgs[0])}" alt="${esc(p.name)}">
+      <div class="shop-img-box"><img id="drGalMain" src="${esc(imgs[0])}" alt="${esc(p.name)}" referrerpolicy="no-referrer" data-shop-img="${esc(String(p.category || ""))}" data-shop-cls="">
         ${multi ? `<button class="shop-gal-nav prev" data-gal="prev" aria-label="Previous Image"><i data-lucide="chevron-left"></i></button><button class="shop-gal-nav next" data-gal="next" aria-label="Next Image"><i data-lucide="chevron-right"></i></button><span class="shop-gal-count" id="drGalCount">1 of ${imgs.length}</span>` : ""}
       </div>
       ${multi ? `<div class="shop-gal-thumbs">${thumbs.map((u, i) => `<button class="shop-gal-th${i === 0 ? " on" : ""}" data-gal-i="${i}" aria-label="Image ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>` : ""}
@@ -1091,7 +1151,7 @@ function mount(ctx) {
         ${galleryHtml(p)}
 
         <h4>${esc(p.name)}</h4>
-        <div class="shop-meta">${esc(p.brand)} &middot; ${esc(p.merchant)}</div>
+        <div class="shop-meta">${esc(sellerLine(p))}</div>
         <div class="shop-dr-price">${money(priceOf(p))}${p.salePrice ? `<s>${money(p.regularPrice)}</s>` : ""}<span class="shop-tag ${p.availability === "in_stock" ? "ok" : "amb"}">${availabilityLabel(p.availability)}</span></div>
         <div class="shop-tagrow"><span class="shop-tag ${mt === "exact" ? "ok" : "amb"}">${matchTypeLabel(mt)}</span><span class="shop-tag">${matchStrengthLabel(p.matchStrength)}</span></div>
         <div class="shop-dr-sec"><b>Why This Was Matched</b><ul>${p.matchNotes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>
@@ -1347,8 +1407,8 @@ function mount(ctx) {
     $("shopDraw").classList.remove("on");
     if (box.w < 0.03 || box.h < 0.03) return;
     const cat = window.prompt(
-      "What Is This Item? For example: " + PRODUCT_CATEGORIES.slice(0, 5).join(", "),
-      "Chair",
+      "What Is This Item? For example: " + shopCategoriesFor(design.space).slice(0, 5).join(", "),
+      shopCategoriesFor(design.space)[0] || "Chair",
     );
     if (!cat) return;
     const o = {
@@ -1499,7 +1559,7 @@ export function renderSelectedProducts(mountEl, go) {
     ${groups[k]
       .map(
         (r) => `<div class="sp-row">${spThumb(r)}
-      <div class="sp-main"><b>${esc(r.name)}</b><span>${esc(r.brand)} &middot; ${esc(r.merchant)} &middot; ${esc(r.priceTier || "Unassigned Price Tier")} &middot; ${esc(r.phase)}</span></div>
+      <div class="sp-main"><b>${esc(r.name)}</b><span>${esc(sellerLine(r))} &middot; ${esc(r.priceTier || "Unassigned Price Tier")} &middot; ${esc(r.phase)}</span></div>
       <span class="shop-tag">${STATUS_LABEL[r.status]}</span>
       <span class="sp-price">${money(priceOf(r))}${r.quantity > 1 ? ` &times; ${r.quantity}` : ""}<em class="shop-checked">${esc(lastCheckedLabel(r.lastVerified))}</em></span>
       <a class="btn btn-ghost btn-xs" href="${esc(r.affiliateUrl || r.productUrl)}" target="_blank" rel="noopener noreferrer sponsored"><i data-lucide="external-link"></i>Retailer</a>

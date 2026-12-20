@@ -35,6 +35,17 @@ function place(el: Element, text: string) {
   left = Math.max(pad, Math.min(left, window.innerWidth - bw - pad));
   let top = r.top - bh - 8;
   if (top < pad) top = r.bottom + 8;
+  /* A vertical tool rail shows its hints beside the tool, never above it,
+     where a centered bubble would spill across the sidebar on its left. */
+  const rail = el.closest(".rdw-rail");
+  const sideways = !!rail && getComputedStyle(rail).flexDirection !== "row";
+  b.classList.toggle("rail-tip", sideways);
+  if (sideways) {
+    const w = b.offsetWidth;
+    const h = b.offsetHeight;
+    left = Math.min(r.right + 10, window.innerWidth - w - pad);
+    top = Math.max(pad, Math.min(r.top + r.height / 2 - h / 2, window.innerHeight - h - pad));
+  }
   b.style.left = `${Math.round(left)}px`;
   b.style.top = `${Math.round(top)}px`;
 }

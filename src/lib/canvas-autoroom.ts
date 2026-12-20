@@ -50,7 +50,9 @@ function isSavedSource(): boolean {
     (window as any).rdStudioOpenedFromSaved?.() === true ||
     kind === "saved_draft" ||
     kind === "existing_design" ||
-    kind === "existing_property"
+    kind === "existing_property" ||
+    /* A sample space names its own room: detection never relabels it. */
+    kind === "intentional_sample"
   );
 }
 

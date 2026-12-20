@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { propLabel } from "@/lib/property-label";
+import { cleanAddressText, normalizeAddress } from "@/lib/property-address";
 
 /**
  * Saved projects.
@@ -458,6 +459,96 @@ export const copyPropertyDna = createServerFn({ method: "POST" })
       .eq("id", data.to_id);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+/* ---------------------------------------------------------------- properties
+   Create, rename and delete run as the signed-in user, so row-level security
+   applies, and rename and delete also name the owner explicitly: a property
+   that belongs to anyone else is never touched, whatever id is sent. */
+
+const PropertyAddress = z
+  .string()
+  .transform((v) => cleanAddressText(v, 200))
+  .pipe(z.string().min(3, "Enter A Property Name Or Address.").max(200));
+
+async function addressTaken(
+  supabase: { from: (t: "properties") => any },
+  userId: string,
+  address: string,
+  exceptId?: string,
+): Promise<boolean> {
+  const { data: rows, error } = await supabase
+    .from("properties")
+    .select("id, address, normalized_address")
+    .eq("owner_id", userId)
+    .limit(1000);
+  if (error) throw new Error(error.message);
+  const key = normalizeAddress(address);
+  return ((rows ?? []) as Array<{ id: string; address: string | null }>).some(
+    (r) => r.id !== exceptId && normalizeAddress(r.address) === key,
+  );
+}
+
+export const createProperty = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ address: PropertyAddress }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    if (await addressTaken(supabase, userId, data.address))
+      throw new Error("You Already Have A Property With That Address.");
+    const { data: row, error } = await supabase
+      .from("properties")
+      .insert({
+        owner_id: userId,
+        address: data.address,
+        normalized_address: normalizeAddress(data.address),
+      } as never)
+      .select("id, address")
+      .single();
+    if (error) throw new Error(error.message);
+    return { id: row.id as string, address: row.address as string };
+  });
+
+export const renameProperty = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ id: z.string().uuid(), address: PropertyAddress }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    if (await addressTaken(supabase, userId, data.address, data.id))
+      throw new Error("You Already Have A Property With That Address.");
+    const { data: row, error } = await supabase
+      .from("properties")
+      .update({
+        address: data.address,
+        normalized_address: normalizeAddress(data.address),
+      } as never)
+      .eq("id", data.id)
+      .eq("owner_id", userId)
+      .select("id, address")
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) throw new Error("That Property Is Not Available On Your Account.");
+    return { id: row.id as string, address: row.address as string };
+  });
+
+/** Removes the property with its projects, rooms, versions and budget lines.
+    Photos, videos and presentations are kept and simply lose the property. */
+export const deleteProperty = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: rows, error } = await supabase
+      .from("properties")
+      .delete()
+      .eq("id", data.id)
+      .eq("owner_id", userId)
+      .select("id");
+    if (error) throw new Error(error.message);
+    if (!rows || !rows.length) throw new Error("That Property Is Not Available On Your Account.");
+    return { ok: true as const, id: data.id };
   });
 
 /** A scenario is a second project under the same property (for example a rental grade pass). */

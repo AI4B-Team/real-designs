@@ -3207,3 +3207,11 @@
   font-weight: 500;
   font-size: 0.78rem;
 }
+
+/* Tool rail hints open to the right of the rail and wrap instead of running
+   across the sidebar. */
+.rd-tt.rail-tip {
+  z-index: 9500;
+  max-width: 260px;
+  white-space: normal;
+}

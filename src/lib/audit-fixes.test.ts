@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest";
+import { sourceUuid } from "@/lib/presentation-packages.schemas";
+import {
+  allowedShopCategories,
+  dotLabelSide,
+  outdoorShopQuery,
+  sellerLine,
+  shopCategoriesFor,
+  shopSpaceOf,
+} from "@/lib/shop-space";
+import { buildShopQuery } from "@/lib/product-search.server";
+import { SPACE_APP_SAMPLE, SPACE_SAMPLES, SPACE_SAMPLE_ROOM } from "@/lib/sample-gallery";
+import * as budgetCopy from "@/lib/budget-copy";
+
+const ID = "3f2b8c1e-9a4d-4e7b-8c21-5d6f7a8b9c0d";
+
+describe("presentation source ids", () => {
+  it("strips the builder prefix so only a uuid reaches the uuid column", () => {
+    for (const prefix of ["d_", "m_", "v_", "b_"]) expect(sourceUuid(prefix + ID)).toBe(ID);
+    expect(sourceUuid(ID)).toBe(ID);
+    expect(sourceUuid(ID.toUpperCase())).toBe(ID);
+  });
+  it("writes null for anything that is not a uuid", () => {
+    for (const bad of ["d_", "manual-1700000000", "", null, undefined, 42])
+      expect(sourceUuid(bad)).toBeNull();
+  });
+});
+
+describe("Shop This Design space context", () => {
+  const INDOOR = ["Flooring", "Rug", "Sofa", "Tile", "Countertop"];
+  it("reads exterior and landscape from the hint or the room label", () => {
+    expect(shopSpaceOf("Living Room")).toBe("interior");
+    expect(shopSpaceOf("Front Exterior")).toBe("exterior");
+    expect(shopSpaceOf("Backyard")).toBe("landscape");
+    expect(shopSpaceOf("Kitchen", "garden")).toBe("landscape");
+    expect(shopSpaceOf("Kitchen", "exterior")).toBe("exterior");
+  });
+  it("never offers indoor flooring, rugs or furniture for an outdoor image", () => {
+    for (const space of ["exterior", "landscape"] as const) {
+      const cats = shopCategoriesFor(space);
+      for (const c of INDOOR) expect(cats).not.toContain(c);
+      expect(cats).toContain("Lawn");
+      expect(cats).toContain("Landscaping");
+      expect(cats).toContain("Outdoor Lighting");
+      /* Even when the caller asks for the indoor list, the server drops it. */
+      const allowed = allowedShopCategories(space, [...INDOOR, "Lawn"]);
+      expect(allowed).toEqual(["Lawn"]);
+      expect(allowedShopCategories(space, INDOOR)).toEqual(cats);
+    }
+    expect(shopCategoriesFor("exterior")).toContain("Siding");
+    expect(allowedShopCategories("interior", INDOOR)).toEqual(INDOOR);
+  });
+  it("searches outdoor goods for outdoor images and leaves interior queries alone", () => {
+    expect(outdoorShopQuery("Lawn", "Lawn", "landscape")).toMatch(/lawn|sod/);
+    expect(outdoorShopQuery("Lawn", "Lawn", "landscape")).not.toMatch(/rug|hardwood|flooring/);
+    expect(outdoorShopQuery("Planter", "Planter", "exterior")).toMatch(/outdoor/);
+    expect(outdoorShopQuery("Fire Pit", "Fire Pit", "landscape")).toBe("outdoor Fire Pit");
+    expect(outdoorShopQuery("Rug", "Rug", "interior")).toBe("Rug");
+    expect(buildShopQuery({ query: "Lawn", category: "Lawn", space: "exterior" })).toMatch(/sod/);
+    expect(buildShopQuery({ query: "Rug", category: "Rug" })).toBe("Rug");
+  });
+  it("shows a retailer once when brand and retailer are the same", () => {
+    expect(sellerLine({ brand: "Lowe's", merchant: "Lowe's" })).toBe("Lowe's");
+    expect(sellerLine({ brand: "Home Depot", merchant: "home depot " })).toBe("Home Depot");
+    expect(sellerLine({ brand: "Kohler", merchant: "Lowe's" })).toBe("Kohler \u00b7 Lowe's");
+    expect(sellerLine({ brand: "", merchant: "IKEA" })).toBe("IKEA");
+  });
+  it("flips a hotspot label that would run off the right edge", () => {
+    expect(dotLabelSide(0.95, 0.5)).toContain("lbl-left");
+    expect(dotLabelSide(0.2, 0.5)).toBe("");
+  });
+});
+
+describe("homepage builder samples", () => {
+  it("never shows a living room for Exterior or Landscape", () => {
+    for (const space of ["exterior", "landscape"] as const) {
+      expect(SPACE_SAMPLES[space].length).toBeGreaterThan(0);
+      for (const s of SPACE_SAMPLES[space]) {
+        expect(s.name + s.room + s.alt).not.toMatch(/living room/i);
+        expect(s.src).toBeTruthy();
+      }
+      expect(SPACE_SAMPLE_ROOM[space].value).not.toMatch(/living/i);
+      expect(SPACE_APP_SAMPLE[space]).not.toBe("living");
+    }
+    expect(SPACE_SAMPLE_ROOM.interior.value).toBe("Living Room");
+    expect(SPACE_APP_SAMPLE.exterior).toBe("exterior");
+    expect(SPACE_APP_SAMPLE.landscape).toBe("yard");
+  });
+});
+
+describe("budget copy", () => {
+  it("has no em dash and keeps the live tracker apart from priced budgets", () => {
+    for (const v of Object.values(budgetCopy)) expect(String(v)).not.toMatch(/\u2014|&mdash;/);
+    expect(budgetCopy.PROJECT_BUDGET_TITLE).toBe("Project Budget");
+    expect(budgetCopy.PROJECT_BUDGET_COST).not.toMatch(/coming soon/i);
+    expect(budgetCopy.BUDGET_TITLE).not.toBe(budgetCopy.PROJECT_BUDGET_TITLE);
+    expect(budgetCopy.BUDGET_BADGE).toBe("Coming Soon");
+  });
+});

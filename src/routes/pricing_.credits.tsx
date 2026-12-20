@@ -5,6 +5,12 @@ import { SiteFooter, SiteHeader } from "@/components/seo/SiteChrome";
 import { breadcrumbLd, faqLd, jsonLd } from "@/lib/json-ld";
 import { absoluteUrl } from "@/lib/site";
 import "@/styles/rd-site.css";
+import {
+  BUDGET_BADGE,
+  BUDGET_TITLE,
+  PROJECT_BUDGET_COST,
+  PROJECT_BUDGET_TITLE,
+} from "@/lib/budget-copy";
 
 const TITLE = "Credits, Top Ups & Project Packs | REAL DESIGNS";
 const DESC =
@@ -58,7 +64,8 @@ const COSTS: [string, string][] = [
   ["Before and after presentation", "1 credit"],
   ["2D to 3D floor plan", "6 credits"],
   ["Video walkthrough", "40 credits"],
-  ["Project Budget", "Coming Soon"],
+  [PROJECT_BUDGET_TITLE, PROJECT_BUDGET_COST],
+  [BUDGET_TITLE, BUDGET_BADGE],
 ];
 
 const TOPUPS: [string, string, string][] = [

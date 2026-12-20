@@ -2,6 +2,18 @@ import { z } from "zod";
 import { toPlainText } from "@/lib/safe-html";
 
 
+const UUID_IN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+/**
+ * The builder labels its picks with a source prefix ("d_", "m_", "v_", "b_").
+ * The stored column is a uuid, so only the bare id (or null) may reach it.
+ */
+export function sourceUuid(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const m = UUID_IN.exec(value.trim());
+  return m ? m[0].toLowerCase() : null;
+}
+
 export const pkgIdSchema = z.object({ id: z.string().uuid() });
 
 export const pkgAssetSchema = z.object({

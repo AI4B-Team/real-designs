@@ -92,7 +92,11 @@ function currentSpace(): string {
 }
 
 function currentTool(): string {
-  const on = document.querySelector("#fTool .toolrow.on") as HTMLElement | null;
+  /* Object Edit lives in the rail below the tool list, so the rail (not the
+     list) is the scope. The photo Edit row is a mode, never a generation tool. */
+  const on = document.querySelector(
+    ".rdw-rail .toolrow.on:not(.rdw-phototool)",
+  ) as HTMLElement | null;
   return on?.dataset["tool"] || "Redesign";
 }
 
@@ -217,7 +221,7 @@ export function setCanvasTool(tool: "edit-photo" | null) {
   const btn = document.getElementById("rdwEditPhotoTool");
   const on = tool === "edit-photo";
   const rows = Array.from(
-    document.querySelectorAll<HTMLElement>("#fTool .toolrow:not(.rdw-phototool)"),
+    document.querySelectorAll<HTMLElement>(".rdw-rail .toolrow:not(.rdw-phototool)"),
   );
   if (on) {
     const prev = rows.find((r) => r.classList.contains("on"));
@@ -704,9 +708,16 @@ export function initCanvasWorkspace() {
     }
     /* Object Edit is a normal Canvas tool: the app script owns the state
        change, exactly as it does for every other row in the rail. */
+    /* The app script repaints the rail icons while it handles the same click,
+       which detaches the icon that was clicked. The event path still names the
+       row, so a click on the icon counts exactly like a click on the label. */
+    const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+    const railRow = path.some(
+      (n) => n instanceof Element && n.matches(".rdw-rail .toolrow:not(.rdw-phototool)"),
+    );
     if (
-      t.closest("#fTool .toolrow:not(.rdw-phototool)") ||
-      t.closest("#rdwObjTool") ||
+      railRow ||
+      t.closest(".rdw-rail .toolrow:not(.rdw-phototool)") ||
       t.closest("#spChips .chip")
     ) {
       /* Switching tools is a Canvas state change, never navigation. */

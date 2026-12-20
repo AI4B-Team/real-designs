@@ -1629,3 +1629,81 @@
   font-size: 0.68rem;
   color: var(--mute-2);
 }
+
+/* ---- audit fixes: labels and prices never clip ---- */
+/* A hotspot label flips to the side of its dot that has room, so a label on
+   the right edge of the image reads in full instead of being cut off. */
+.shop-dot.lbl-left em {
+  left: auto;
+  right: calc(100% + 6px);
+}
+.shop-dot.lbl-down em {
+  top: calc(100% + 6px);
+  transform: none;
+}
+.shop-dot.lbl-up em {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform: none;
+}
+.shop-dot em {
+  max-width: min(240px, 46vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Names shrink and wrap; prices keep their full width. */
+.shop-card-t b,
+.shop-mini > div,
+.sp-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shop-price,
+.sp-price,
+.shop-dr-price,
+.shop-roll b {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.shop-card-t .shop-price {
+  padding-left: 4px;
+  text-align: right;
+}
+.sp-price {
+  padding: 0 4px;
+  text-align: right;
+}
+.shop-roll div {
+  gap: 12px;
+  align-items: baseline;
+}
+.shop-roll div span {
+  min-width: 0;
+}
+.shop-dr-b {
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+.shop-mini .icon-btn,
+.shop-mini img,
+.shop-mini .shop-noimgtile {
+  flex-shrink: 0;
+}
+.shop-meta {
+  overflow-wrap: anywhere;
+}
+/* The category tile that stands in for a missing or broken product photo. */
+.shop-noimgtile {
+  border: 1px solid var(--line, #e6e3dd);
+  background: linear-gradient(160deg, #faf9f6, #f0eee9);
+  text-align: center;
+  padding: 6px;
+  box-sizing: border-box;
+}
+.shop-noimgtile span {
+  font-weight: 700;
+  line-height: 1.25;
+}
+.sp-row img,
+.shop-mini img {
+  background: #f4f3f0;
+}

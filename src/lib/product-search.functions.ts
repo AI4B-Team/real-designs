@@ -10,6 +10,7 @@ const SearchInput = z.object({
   colors: z.array(z.string().max(40)).max(8).optional(),
   materials: z.array(z.string().max(40)).max(8).optional(),
   roomType: z.string().max(60).optional(),
+  space: z.enum(["interior", "exterior", "landscape"]).optional(),
 });
 
 export interface ShopSearchResponse {

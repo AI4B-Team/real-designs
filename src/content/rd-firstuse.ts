@@ -217,7 +217,7 @@ export function mountFirstUse(ctx: Ctx) {
       key: "exterior",
       name: "Home Exterior",
       space: "exterior",
-      room: "Living Room",
+      room: "Facade",
       photo: photos["paintedBrick"] || photos["ranch"] || "",
       alt: "Sample single family home exterior",
     },
@@ -225,7 +225,7 @@ export function mountFirstUse(ctx: Ctx) {
       key: "yard",
       name: "Backyard Or Landscape",
       space: "landscape",
-      room: "Living Room",
+      room: "Backyard",
       photo: photos["resortYard"] || photos["after"] || "",
       alt: "Sample backyard before landscaping",
     },
@@ -278,7 +278,15 @@ export function mountFirstUse(ctx: Ctx) {
   function applyRoom(room: string) {
     const sel = document.getElementById("fRoom") as HTMLSelectElement | null;
     if (!sel) return;
-    const opt = Array.from(sel.options).find((o) => o.text.toLowerCase() === room.toLowerCase());
+    let opt = Array.from(sel.options).find((o) => o.text.toLowerCase() === room.toLowerCase());
+    /* Exterior and landscape areas are not in the starting list: add the one
+       asked for instead of silently leaving an interior room selected. */
+    if (!opt && room) {
+      opt = document.createElement("option");
+      opt.value = room;
+      opt.textContent = room;
+      sel.appendChild(opt);
+    }
     if (opt) {
       sel.value = opt.value;
       sel.dispatchEvent(new Event("input", { bubbles: true }));
@@ -343,7 +351,9 @@ export function mountFirstUse(ctx: Ctx) {
       bn = document.createElement("div");
       bn.id = "fuSampleBar";
       bn.className = "note fu-sample-bar";
-      host.parentElement?.insertBefore(bn, host);
+      /* Inside the canvas card, above the photo. As a sibling it took the
+         canvas's place in the Studio layout and hid the photo. */
+      host.insertBefore(bn, host.firstChild);
     }
     bn.innerHTML =
       '<i data-lucide="flask-conical"></i><span><b>Sample Space.</b> ' +
@@ -1085,12 +1095,32 @@ export function mountFirstUse(ctx: Ctx) {
       });
     }
     if (intent.sample) {
-      const s = SAMPLES.find((x) => x.key === intent.sample);
+      /* The sample always matches the space that was chosen: an Exterior or
+         Landscape choice never opens on the living room sample. */
+      const wantSpace = intent.space === "garden" ? "landscape" : intent.space || "";
+      const s =
+        SAMPLES.find((x) => x.key === intent.sample && (!wantSpace || x.space === wantSpace)) ||
+        SAMPLES.find((x) => !!wantSpace && x.space === wantSpace) ||
+        SAMPLES.find((x) => x.key === intent.sample);
       if (s) {
         state.sample = s.key;
+        state.sourceKind = "photo";
+        state.space = s.space;
+        state.room = intent.room || s.room;
         setSourceImage(s.photo, s.alt, "intentional_sample");
+        /* Loading a photo resets the setup, so the space, the room and the
+           style are applied again after it. */
+        applySpace(s.space);
+        applyRoom(state.room);
         sampleBanner(true, s.name);
       }
+    }
+    if (intent.direction) {
+      state.direction = intent.direction;
+      const carry = (window as any).rdApplyWebsiteStyle;
+      if (typeof carry === "function")
+        carry({ style: intent.direction, space: intent.space || state.space });
+      else applyDirection(intent.direction);
     }
     track("cta_context_restored", {
       workflow: intent.workflow || null,

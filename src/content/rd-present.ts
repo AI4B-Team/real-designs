@@ -10,6 +10,7 @@ import { getPropertyTree, listSavedEstimates } from "@/lib/workspace.functions";
 import { listMediaAssets } from "@/lib/property-media.functions";
 import { listVideos } from "@/lib/reveal.functions";
 import { budgetsLive, budgetAvailability } from "@/lib/budget-coming-soon";
+import { sourceUuid } from "@/lib/presentation-packages.schemas";
 import { presentationReadiness } from "@/lib/presentation-publish";
 import { buildApprovalEmail } from "@/lib/approval-link";
 import { productionSafeOrigin } from "@/lib/approval-link";
@@ -575,8 +576,9 @@ async function openBuilder(id) {
           sort_order: i,
         }));
       p.assets.forEach((a) => {
-        if (!a.source_id) return;
-        d.picked[a.source_id] = {
+        // Picks are keyed by the prefixed builder id; the stored id is a bare uuid.
+        const pickId = (a.meta && a.meta.pick_id) || a.source_id || "a_" + a.id;
+        d.picked[pickId] = {
           section_key: a.section_key,
           kind: a.kind,
           title: a.title,
@@ -613,8 +615,8 @@ async function saveDraft() {
       caption: a.caption || null,
       url: a.url || null,
       compare_url: a.compare_url || null,
-      source_id: sid,
-      meta: a.meta || {},
+      source_id: sourceUuid(sid),
+      meta: Object.assign({}, a.meta || {}, { pick_id: sid }),
       sort_order: i,
     }));
   try {
@@ -914,7 +916,7 @@ async function duplicatePresentation(id) {
           caption: a.caption,
           url: a.url,
           compare_url: a.compare_url,
-          source_id: a.source_id,
+          source_id: sourceUuid(a.source_id),
           meta: a.meta || {},
           sort_order: i,
         })),
