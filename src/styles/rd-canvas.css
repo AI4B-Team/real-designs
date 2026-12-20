@@ -3138,7 +3138,8 @@
    rendering can never disagree.
    --------------------------------------------------------------------- */
 .rd-app #cBefore {
-  position: relative;
+  position: absolute;
+  inset: 0;
 }
 .rd-app .rd-so {
   position: absolute;

@@ -140,7 +140,7 @@ function Compare({ item }: { item: PresentationItem }) {
       ) : mode === "slider" && has ? (
         <div className="sp-stage sp-slider">
           <img src={item.compareUrl!} alt={`${item.title} before`} />
-          <div className="sp-slider-top" style={{ width: `${pos}%` }}>
+          <div className="sp-slider-top" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
             <img src={item.url} alt={`${item.title} after`} />
           </div>
           <input

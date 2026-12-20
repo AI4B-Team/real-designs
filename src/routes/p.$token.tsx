@@ -274,7 +274,7 @@ function SharedPresentation() {
             {hasCompare ? (
               <>
                 <span className="pp-tag pp-tag-before">Before</span>
-                <div className="pp-after" style={{ width: split + "%" }}>
+                <div className="pp-after" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
                   <img src={deck.after_url!} alt={`${deck.room_name} after the redesign`} />
                   <span className="pp-tag pp-tag-after">After</span>
                 </div>
