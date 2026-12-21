@@ -9,6 +9,7 @@ export async function signRoomPhoto(path: string | null) {
 export interface PropertyRoomPhoto {
   room_id: string;
   room_name: string;
+  room_type: string | null;
   /** The newest finished design for the room, when it has one. */
   design_path: string | null;
   design_version_id: string | null;
@@ -29,7 +30,7 @@ export async function listPropertyRoomPhotos(
   const { data, error } = await client
     .from("rooms")
     .select(
-      `id, name, source_path, created_at,
+      `id, name, room_type, source_path, created_at,
        projects!inner ( property_id, properties!inner ( owner_id ) ),
        versions ( id, version_no, status, after_path, created_at )`,
     )
@@ -50,6 +51,7 @@ export async function listPropertyRoomPhotos(
     return {
       room_id: String(room.id),
       room_name: String(room.name ?? "").trim() || "Room",
+      room_type: (room.room_type ?? null) as string | null,
       design_path: (latest?.after_path ?? null) as string | null,
       design_version_id: latest ? String(latest.id) : null,
       source_path: (room.source_path ?? null) as string | null,
@@ -57,21 +59,28 @@ export async function listPropertyRoomPhotos(
   });
 }
 
-/** Signed thumbnails keyed by room name: the newest design, else the original photo. */
+/** Signed thumbnails keyed by room name, with room type as a fallback. */
 export async function signPropertyRoomThumbnails(
   client: any,
   propertyId: string,
   ownerId: string,
 ): Promise<Record<string, string>> {
   const rooms = await listPropertyRoomPhotos(client, propertyId, ownerId);
-  const out: Record<string, string> = {};
-  await Promise.all(
+  const urls = await Promise.all(
     rooms.map(async (room) => {
       const path = room.design_path ?? room.source_path;
-      if (!path) return;
-      const url = await signRoomPhoto(path);
-      if (url) out[room.room_name] ??= url;
+      return path ? signRoomPhoto(path) : null;
     }),
   );
+  const out: Record<string, string> = {};
+  rooms.forEach((room, index) => {
+    const url = urls[index];
+    if (url) out[room.room_name] ??= url;
+  });
+  rooms.forEach((room, index) => {
+    const url = urls[index];
+    const roomType = room.room_type?.trim();
+    if (url && roomType) out[roomType] ??= url;
+  });
   return out;
 }
