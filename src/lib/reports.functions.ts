@@ -260,7 +260,10 @@ export const getWorkspaceReport = createServerFn({ method: "GET" })
       (d) => pkgIds.has(d.package_id) && inRangeOrAll(d.created_at),
     );
 
-    const viewed = activity.filter((a) => a.kind === "view").length;
+    const viewedKinds = new Set(["view", "viewed", "open", "opened"]);
+    const viewed = activity.filter((a) =>
+      viewedKinds.has(String(a.kind ?? "").toLowerCase()),
+    ).length;
     const changes = decisions.filter((d) => d.decision === "changes").length;
     const approvedPres = decisions.filter((d) => d.decision === "approved").length;
 

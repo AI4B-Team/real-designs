@@ -282,6 +282,38 @@
 .rp-tbl .mut {
   color: #6b7280;
 }
+.rp-tbl-cr {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 0;
+}
+.rp-tbl-cr th,
+.rp-tbl-cr td {
+  padding: 9px 8px;
+}
+.rp-tbl-cr th:nth-child(1) {
+  width: 20%;
+}
+.rp-tbl-cr th:nth-child(2) {
+  width: 24%;
+}
+.rp-tbl-cr th:nth-child(4) {
+  width: 12%;
+}
+.rp-tbl-cr th:nth-child(5) {
+  width: 13%;
+}
+.rp-tbl-cr th:nth-child(3),
+.rp-tbl-cr td:nth-child(3) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 640px) {
+  .rp-tbl-cr {
+    min-width: 560px;
+  }
+}
 
 .rp-pill {
   display: inline-block;

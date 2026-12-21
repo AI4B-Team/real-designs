@@ -444,6 +444,17 @@ function progressHtml() {
   </div></div>`;
 }
 
+function cleanCreditNote(note) {
+  const cleaned = String(note || "-")
+    .replace(/\s*\[[0-9a-f-]{8,}\]/gi, "")
+    .replace(/_/g, " ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return (cleaned || "-").replace(/\b[a-z][a-z0-9]*\b/g, (word) =>
+    word.charAt(0).toUpperCase() + word.slice(1),
+  );
+}
+
 function creditsHtml() {
   if (S.error && !S.data) return "";
   const inner = () => {
@@ -485,15 +496,15 @@ function creditsHtml() {
                   }%"></i></span><b>${e[1]}</b></div>`,
               )
               .join("")}</div>${chart}
-          <div class="rp-tw"><table class="rp-tbl" style="min-width:520px">
+          <div class="rp-tw"><table class="rp-tbl rp-tbl-cr">
             <thead><tr><th>Date</th><th>Action</th><th>Property Or Note</th><th class="n">Credits</th><th class="n">Balance</th></tr></thead>
             <tbody>${tx
               .slice(0, 12)
               .map(
                 (t) =>
-                  `<tr><td>${fmtDate(t.created_at)}</td><td>${esc(CREDIT_LABEL[t.action] || t.action)}</td><td class="mut">${esc(
-                    t.note || "-",
-                  )}</td><td class="n">${t.delta < 0 ? Math.abs(t.delta) : "+" + t.delta}</td><td class="n">${t.balance_after}</td></tr>`,
+                  `<tr><td>${fmtDate(t.created_at)}</td><td>${esc(CREDIT_LABEL[t.action] || t.action)}</td><td class="mut" title="${esc(
+                    cleanCreditNote(t.note),
+                  )}">${esc(cleanCreditNote(t.note))}</td><td class="n">${t.delta < 0 ? Math.abs(t.delta) : "+" + t.delta}</td><td class="n">${t.balance_after}</td></tr>`,
               )
               .join("")}</tbody>
           </table></div>`
@@ -550,6 +561,8 @@ function actLabel(kind) {
   const m = {
     view: "Viewed The Presentation",
     viewed: "Viewed The Presentation",
+    open: "Viewed The Presentation",
+    opened: "Viewed The Presentation",
     comment: "Left A Comment",
     comments: "Left A Comment",
     decision: "Made A Decision",
