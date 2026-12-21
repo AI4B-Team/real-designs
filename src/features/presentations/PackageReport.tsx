@@ -452,7 +452,7 @@ export function PackageReport({
                 else
                   document
                     .getElementById(`item-${i + 1}`)
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    ?.scrollIntoView?.({ behavior: "smooth", block: "start" });
               }}
             >
               {it.url ? <img src={it.url} alt="" loading="lazy" /> : <span />}
@@ -550,7 +550,7 @@ export function PackageReport({
       setPanel(next);
       setProposalView("scope");
       setTimeout(
-        () => document.getElementById("sp-proposal-decide")?.scrollIntoView({ behavior: "smooth", block: "center" }),
+        () => document.getElementById("sp-proposal-decide")?.scrollIntoView?.({ behavior: "smooth", block: "center" }),
         40,
       );
     };
@@ -747,7 +747,7 @@ export function PackageReport({
                     onClick={() =>
                       document
                         .querySelector(".sp-hero")
-                        ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                        ?.scrollIntoView?.({ behavior: "smooth", block: "start" })
                     }
                   >
                     Return To Presentation

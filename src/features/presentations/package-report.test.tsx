@@ -14,6 +14,10 @@ vi.mock("@/lib/presentation-packages.functions", () => ({
 
 import { PackageReport } from "./PackageReport";
 
+if (typeof Element.prototype.scrollIntoView !== "function") {
+  Element.prototype.scrollIntoView = vi.fn();
+}
+
 const pack = {
   title: "Maple Street Renovation",
   property_label: "18 Maple St",

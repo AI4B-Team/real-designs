@@ -1227,11 +1227,11 @@ export function mountStudioStart(ctx: StudioStartCtx) {
   function sourceHeading(tab: string): { title: string; copy: string } {
     if (tab === "describe")
       return {
-        title: "Choose a Source",
+        title: "Choose A Source",
         copy: "Pick where your photos come from, or describe the space instead.",
       };
     return {
-      title: "Choose a Source",
+      title: "Choose A Source",
       copy:
         state.door === "video"
           ? "Upload a property shoot or choose photos and designs you already have."

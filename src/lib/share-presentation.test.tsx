@@ -10,6 +10,8 @@ import {
   buildItems,
   canRequestChanges,
   commentsFor,
+  formatDay,
+  formatStamp,
   gateMessage,
   permissionsFrom,
   preparedByLine,
@@ -135,5 +137,13 @@ describe("presentation model", () => {
     expect(gateMessage("expired")).toBe(
       "This presentation link has expired. Contact the sender for a new link.",
     );
+  });
+});
+
+describe("presentation date formatting", () => {
+  it("uses the same UTC date and time during server rendering and hydration", () => {
+    const value = "2026-01-15T23:30:00-05:00";
+    expect(formatDay(value)).toBe("January 16, 2026");
+    expect(formatStamp(value)).toBe("January 16, 2026 at 4:30 AM");
   });
 });
