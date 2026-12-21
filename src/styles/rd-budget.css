@@ -302,6 +302,12 @@
 .rd-app .pb-table .pb-act .btn + .btn {
   margin-left: 6px;
 }
+@media (min-width: 861px) {
+  .rd-app .pb-table .pb-status,
+  .rd-app .pb-table .pb-num {
+    text-align: center;
+  }
+}
 .rd-app .pb-item b {
   display: block;
   font-weight: 600;

@@ -982,7 +982,9 @@ export function ProjectBudgetView(deps: ProjectBudgetDeps) {
                     <th scope="col">Category</th>
                     <th scope="col">Item Name</th>
                     <th scope="col">Vendor</th>
-                    <th scope="col">Status</th>
+                    <th scope="col" className="pb-status">
+                      Status
+                    </th>
                     <th scope="col" className="pb-num">
                       Estimated
                     </th>
@@ -1009,7 +1011,7 @@ export function ProjectBudgetView(deps: ProjectBudgetDeps) {
                           {lineDetail(it) ? <small>{lineDetail(it)}</small> : null}
                         </td>
                         <td data-label="Vendor">{it.vendor || <span className="pb-dim">None</span>}</td>
-                        <td data-label="Status">
+                        <td data-label="Status" className="pb-status">
                           <span className={`pb-pill pb-s-${it.status}`}>{BUDGET_STATUS_LABEL[it.status]}</span>
                         </td>
                         <td data-label="Estimated" className="pb-num">
