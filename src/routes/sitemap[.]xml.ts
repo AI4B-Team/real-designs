@@ -36,6 +36,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/room/modern-organic-living", changefreq: "weekly", priority: "0.7" },
           { path: "/founders", changefreq: "weekly", priority: "0.6" },
           { path: "/resources", changefreq: "weekly", priority: "0.7" },
+          { path: "/webinar", changefreq: "weekly", priority: "0.8" },
           { path: "/free", changefreq: "weekly", priority: "0.7" },
           { path: "/about", changefreq: "monthly", priority: "0.6" },
           { path: "/contact", changefreq: "yearly", priority: "0.5" },

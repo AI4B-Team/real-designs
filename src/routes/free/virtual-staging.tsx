@@ -5,10 +5,34 @@ import { FreeToolTemplate } from "@/components/seo/FreeToolTemplate";
 import { PHOTOS } from "@/content/rd-photos";
 import "@/styles/rd-site.css";
 import { absoluteUrl } from "@/lib/site";
+import { faqLd } from "@/lib/json-ld";
 
 const TITLE = "Free Virtual Staging From A Photo | REAL DESIGNS";
 const DESC =
   "Furnish an empty room from one photo, free and with no signup. Architecture stays fixed so the staged image still shows the real property.";
+
+const FAQS = [
+  {
+    q: "Do I Have To Disclose That The Staging Is Virtual?",
+    a: "Assume yes. Most MLSs and many state licensing bodies require images with virtual furnishings to be identified as such, and requirements vary and change. Confirm the exact wording and placement with your MLS and your state body. Labeling costs you nothing and removes an entire category of complaint.",
+  },
+  {
+    q: "Can You Stage A Room That Still Has Furniture In It?",
+    a: "Yes. The existing furniture is removed first and the room is restaged, which is often better than photographing around a tenant's belongings. What cannot be removed is anything permanent or anything hiding a defect, because that crosses from presentation into misrepresentation.",
+  },
+  {
+    q: "Will The Furniture Be The Right Size For The Room?",
+    a: "Scale is derived from the geometry in the photo rather than pasted from a catalogue, so pieces are placed against the real dimensions of the space. Shoot from a corner at chest height and keep the camera level, since a tilted camera distorts the room and anything placed inside it.",
+  },
+  {
+    q: "How Many Photos Can I Stage For Free?",
+    a: "Your first image is free with no account. A free account adds a small daily allowance, and agents staging full galleries every week are better served by a paid plan. There is no card required to try it and nothing starts billing on its own.",
+  },
+  {
+    q: "Can I Use These Images For Print And Social As Well As The MLS?",
+    a: "Yes, subject to the same disclosure rules and to your brokerage advertising policy. Keep the disclosure with the image wherever it travels, because a staged photo reposted to social without its caption is the exact situation the rules were written for.",
+  },
+];
 
 export const Route = createFileRoute("/free/virtual-staging")({
   head: () => ({
@@ -59,6 +83,20 @@ export const Route = createFileRoute("/free/virtual-staging")({
           ],
         }),
       },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "REAL DESIGNS Free Virtual Staging",
+          url: absoluteUrl("/free/virtual-staging"),
+          applicationCategory: "DesignApplication",
+          operatingSystem: "Web",
+          description: DESC,
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        }),
+      },
+      faqLd(FAQS),
     ],
   }),
   component: FreeStagingTool,
@@ -124,28 +162,7 @@ function FreeStagingTool() {
           ],
         },
       ]}
-      faqs={[
-        {
-          q: "Do I Have To Disclose That The Staging Is Virtual?",
-          a: "Assume yes. Most MLSs and many state licensing bodies require images with virtual furnishings to be identified as such, and requirements vary and change. Confirm the exact wording and placement with your MLS and your state body. Labeling costs you nothing and removes an entire category of complaint.",
-        },
-        {
-          q: "Can You Stage A Room That Still Has Furniture In It?",
-          a: "Yes. The existing furniture is removed first and the room is restaged, which is often better than photographing around a tenant's belongings. What cannot be removed is anything permanent or anything hiding a defect, because that crosses from presentation into misrepresentation.",
-        },
-        {
-          q: "Will The Furniture Be The Right Size For The Room?",
-          a: "Scale is derived from the geometry in the photo rather than pasted from a catalogue, so pieces are placed against the real dimensions of the space. Shoot from a corner at chest height and keep the camera level, since a tilted camera distorts the room and anything placed inside it.",
-        },
-        {
-          q: "How Many Photos Can I Stage For Free?",
-          a: "Your first image is free with no account. A free account adds a small daily allowance, and agents staging full galleries every week are better served by a paid plan. There is no card required to try it and nothing starts billing on its own.",
-        },
-        {
-          q: "Can I Use These Images For Print And Social As Well As The MLS?",
-          a: "Yes, subject to the same disclosure rules and to your brokerage advertising policy. Keep the disclosure with the image wherever it travels, because a staged photo reposted to social without its caption is the exact situation the rules were written for.",
-        },
-      ]}
+      faqs={FAQS}
       related={[
         "/ai-virtual-staging",
         "/virtual-staging-disclosure-rules",
