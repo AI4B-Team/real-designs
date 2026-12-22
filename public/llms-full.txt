@@ -3,9 +3,10 @@
 Canonical URL: https://realdesigns.ai
 Sitemap: https://realdesigns.ai/sitemap.xml
 Support: support@realdesigns.ai
+Founders: Dolmar Cross and Keisha Cross
 
 ## 1. What REAL DESIGNS Is
-REAL DESIGNS is a web-based property visualization workspace built for real estate agents, house flippers, real estate investors, renovators, interior designers, creators, and homeowners. Starting from a single phone or listing photograph, users can generate photoreal interior, exterior, and landscape redesigns, virtually stage vacant rooms, declutter occupied rooms, map furniture to real retailer product links ("Shop the Design"), build interactive before-and-after client presentations, and export listing or social video walkthroughs, all organized inside property-level workspaces.
+REAL DESIGNS is a web-based property visualization workspace built for real estate agents, house flippers, real estate investors, renovators, interior designers, creators, and homeowners. Starting from a single phone or listing photograph, users can generate photoreal interior, exterior, and landscape redesigns, virtually stage vacant rooms, declutter occupied rooms, map furniture to real retailer product links ("Shop The Design"), build visual scope of work and budget proposals with client approval, create interactive before-and-after client presentations, and export marketing videos or social motion clips, all organized inside property-level workspaces.
 
 ## 2. Core Product Workflows
 ### Property-Organized Workspaces
@@ -16,15 +17,24 @@ Unlike single-image generators that dump renders into a flat gallery, REAL DESIG
 - **Reality Lock**: Preserves structural architecture (walls, windows, doors, ceiling lines, rooflines) while changing finishes, furnishings, and lighting.
 - **Declutter & Vacant Staging**: Remove existing clutter before staging, or furnish empty listing rooms with MLS-ready disclosure labels.
 
-### Shop the Design & Public "Shop This Room" Pages
+### Shop The Design & Public "Shop This Room" Pages
 - Automatically detects furniture and decor items inside a redesigned image or lets users draw custom object pins.
 - Uses natural-aspect-ratio shrink-wrapped image framing so numbered pins stay locked to exact image pixels across desktop and mobile viewports (zero pin drift).
 - Matches objects to live retailer product listings with outbound links carrying `rel="noopener noreferrer sponsored"` and transparent affiliate disclosure (`/affiliate-disclosure`).
 - Users and creators can share any room via a public, indexable **Shop This Room** page (for example `https://realdesigns.ai/room/modern-organic-living`) featuring an interactive before/after slider, clickable pins, shoppable product cards, and creator referral attribution (`?ref=<handle>`).
 
-### Client Presentations & Video Walkthroughs
-- **Client Presentations**: Shareable link (`/p/:token`) with interactive before/after comparison and client feedback.
-- **Video Walkthroughs**: Turn still room designs into smooth widescreen or vertical Reel videos (`/v/:slug`) for listings, Instagram Reels, TikTok, and YouTube Shorts.
+### Visual Scope Of Work & Budget Proposal With Client Approval
+- Build room-by-room visual proposals with product and labor lines, quantities, unit prices, retailer links, room thumbnails, proposal notes, contingency, and a grand total.
+- Share a public proposal link (`/pkg/:token`) where the client can view redesigned rooms, approve the scope and budget, or request revisions.
+
+### Sketch To Render, 3D Angles & Exterior Tools
+- **Sketch To Render**: Convert design sketches into photoreal visual renders.
+- **3D Angles**: Generate alternative three-dimensional perspectives of a design.
+- **Exterior Tools**: Edit pools, lawns, skies, seasons, and twilight lighting alongside interior, exterior, and landscape redesign.
+
+### Client Presentations, Marketing Videos & Motion Clips
+- **1-Click Client Presentations**: Shareable link (`/p/:token`) with interactive before/after comparison and client feedback.
+- **Marketing Videos & Motion Clips**: Turn still room designs into smooth widescreen or vertical videos (`/v/:slug`) for listings, Instagram Reels, TikTok, and YouTube Shorts.
 
 ## 3. Transparent Pricing & Credit Schedule
 | Plan | Monthly | Annual (per mo) | Annual Total | Credits | Key Highlights |
@@ -49,15 +59,20 @@ Unlike single-image generators that dump renders into a flat gallery, REAL DESIG
 - Virtual staging outputs support visible disclosure captions ("Virtually Staged") so agents and sellers can follow local MLS and state real estate disclosure guidelines. See `https://realdesigns.ai/virtual-staging-disclosure-rules` and `https://realdesigns.ai/mls-photo-rules`.
 
 ## 5. Competitor Comparisons
-- **REAL DESIGNS vs. REimagineHome** (`https://realdesigns.ai/compare/reimaginehome`): Compares property-organized workspaces, clickable Shop the Design product links, 1-click client presentations, and transparent one-time credit packs.
-- **REAL DESIGNS vs. Virtual Staging AI** (`https://realdesigns.ai/compare/virtual-staging-ai`): Compares full-property redesign + staging + exterior/landscape + video walkthroughs + shoppable room links against staging-only workflows.
-- **REAL DESIGNS vs. Interior AI** (`https://realdesigns.ai/compare/interior-ai`): Compares Reality Lock architectural preservation, Design DNA consistency, client presentation links, and clickable product sourcing.
+- **REAL DESIGNS Vs. REimagineHome** (`https://realdesigns.ai/compare/reimaginehome`): Compares property-organized workspaces, clickable Shop The Design product links, 1-click client presentations, and transparent one-time credit packs.
+- **REAL DESIGNS Vs. Virtual Staging AI** (`https://realdesigns.ai/compare/virtual-staging-ai`): Compares full-property redesign, staging, exterior and landscape tools, marketing videos, and shoppable room links against staging-focused workflows.
+- **REAL DESIGNS Vs. Interior AI** (`https://realdesigns.ai/compare/interior-ai`): Compares Reality Lock architectural preservation, Design DNA consistency, client presentation links, and clickable product sourcing.
+- **REAL DESIGNS Vs. HomeDesigns AI** (`https://realdesigns.ai/compare/homedesigns-ai`): Compares StructureLock, published credit plans, Expert video walkthroughs and 3D floor plans with REAL DESIGNS property workspaces, shoppable rooms, proposals, and client approvals.
+- **REAL DESIGNS Vs. Collov AI** (`https://realdesigns.ai/compare/collov-ai`): Compares yearly billed staging plans, unlimited regeneration, AI chat editing, and one-click disclaimers with the broader REAL DESIGNS property and client workflow.
+- **REAL DESIGNS Vs. BoxBrownie** (`https://realdesigns.ai/compare/boxbrownie`): Compares human-edited pay-as-you-go staging, 48-hour turnaround, and revisions with self-serve REAL DESIGNS AI design, sourcing, proposals, and presentations.
+- **REAL DESIGNS Vs. Apply Design** (`https://realdesigns.ai/compare/apply-design`): Compares Apply Coin pricing, DIY drag-and-drop staging, automatic staging, and multi-angle consistency with REAL DESIGNS redesign, product sourcing, and client approval tools.
 
 ## 6. Free Tools & Guides
 - `https://realdesigns.ai/free/ai-interior-design`: Free AI Interior Design preview tool
 - `https://realdesigns.ai/free/virtual-staging`: Free AI Virtual Staging preview tool
 - `https://realdesigns.ai/free/rehab-cost-calculator`: Renovation & Rehab Cost Calculator
 - `https://realdesigns.ai/free/arv-calculator`: After Repair Value (ARV) Calculator
+- `https://realdesigns.ai/webinar`: Free Online Training with Dolmar Cross and Keisha Cross
 - `https://realdesigns.ai/explore`: Curated Interior, Exterior & Landscape Style Library
 
 ## 7. Trust, Policies & System Status

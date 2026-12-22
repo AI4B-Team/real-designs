@@ -33,6 +33,8 @@ describe("robots.txt", () => {
     "PerplexityBot",
     "ClaudeBot",
     "Google-Extended",
+    "Applebot",
+    "Applebot-Extended",
     "*",
   ])("allows %s", (agent) => {
     expect(robots).toContain(`User-agent: ${agent}\nAllow: /`);
@@ -71,16 +73,24 @@ describe("llms files", () => {
 });
 
 describe("comparison pages", () => {
-  it("has exactly the three competitors", () => {
+  it("has exactly the seven competitors", () => {
     expect(COMPARISON_PAGES.map((p) => p.slug)).toEqual([
       "reimaginehome",
       "virtual-staging-ai",
       "interior-ai",
+      "homedesigns-ai",
+      "collov-ai",
+      "boxbrownie",
+      "apply-design",
     ]);
     expect(COMPARISON_PATHS).toEqual([
       "/compare/reimaginehome",
       "/compare/virtual-staging-ai",
       "/compare/interior-ai",
+      "/compare/homedesigns-ai",
+      "/compare/collov-ai",
+      "/compare/boxbrownie",
+      "/compare/apply-design",
     ]);
   });
 

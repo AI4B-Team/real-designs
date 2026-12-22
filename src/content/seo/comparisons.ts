@@ -398,6 +398,490 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
       },
     ],
   },
+  {
+    slug: "homedesigns-ai",
+    competitor: "HomeDesigns AI",
+    competitorUrl: "https://homedesigns.ai",
+    metaTitle: "REAL DESIGNS Vs. HomeDesigns AI | Feature Comparison",
+    metaDescription:
+      "A factual comparison of REAL DESIGNS and HomeDesigns AI: redesign, virtual staging, structure preservation, video, 3D floor plans, proposals and pricing.",
+    eyebrow: "Compare",
+    h1: "REAL DESIGNS Vs. HomeDesigns AI",
+    lede: "Both redesign interiors and exteriors and virtually stage rooms. REAL DESIGNS extends the work into property workspaces, shoppable products, client proposals and presentations.",
+    intro: [
+      "Best For: HomeDesigns AI suits users who want AI redesign and virtual staging with StructureLock, plus video walkthroughs and 3D floor plans on its Expert plan. REAL DESIGNS is best for property professionals who want those visual assets connected to property workspaces, retailer product links, client approvals and shareable presentations.",
+      "HomeDesigns AI publishes Standard, Pro and Expert plans with different monthly credit allowances. REAL DESIGNS organizes rooms, designs, products, proposals and presentations around each property, with monthly plans and one-time purchase options.",
+    ],
+    beforePhoto: "before",
+    afterPhoto: "after",
+    beforeCaption: "Original living room photo, as uploaded.",
+    afterCaption: "The same room redesigned in REAL DESIGNS, walls and windows unchanged.",
+    rows: [
+      {
+        feature: "Free Start",
+        us: "5 designs a day on the Free plan",
+        them: "7-day trial",
+      },
+      {
+        feature: "Paid Plans",
+        us: "Monthly and annual plans, plus one-time credit top-ups and project packs",
+        them: "Standard $22/mo, Pro $29/mo and Expert $37/mo, with annual billing discounts",
+      },
+      {
+        feature: "Monthly Plan Credits",
+        us: "Credits vary by plan and can be supplemented with one-time bundles",
+        them: "100 on Standard, 1,000 on Pro and 2,000 on Expert",
+      },
+      {
+        feature: "Interior & Exterior Redesign",
+        us: "Yes, including landscape design",
+        them: "Yes",
+      },
+      {
+        feature: "Structure Preservation",
+        us: "Reality Lock preserves walls, windows, doors and rooflines",
+        them: "StructureLock",
+      },
+      {
+        feature: "Virtual Staging",
+        us: "Yes, with visible MLS disclosure labels",
+        them: "Yes",
+      },
+      {
+        feature: "Video Walkthroughs",
+        us: "Marketing videos and motion clips",
+        them: "Available on Expert",
+      },
+      {
+        feature: "3D Floor Plans",
+        us: "2D-to-3D floor plan conversion",
+        them: "Available on Expert",
+      },
+      {
+        feature: "Shoppable Products",
+        us: "Shop The Design pins link furniture to matching retailer products",
+        them: NOT_DESCRIBED,
+      },
+      {
+        feature: "Scope, Budget & Client Approval",
+        us: "Visual Scope Of Work And Budget Proposal with client approval",
+        them: NOT_DESCRIBED,
+      },
+      {
+        feature: "Commercial License",
+        us: "Included on paid plans and project packs",
+        them: "Included on paid plans",
+      },
+    ],
+    advantages: [
+      {
+        title: "From Design To Client Approval",
+        text: "A design can become a visual scope and budget proposal, a client presentation and an approved scope without leaving the property workflow.",
+      },
+      {
+        title: "Shop The Finished Room",
+        text: "Shop The Design connects furniture in the finished image to matching retailer products and a public shoppable room page.",
+      },
+      {
+        title: "One Property Workspace",
+        text: "Rooms, exterior designs, selected products, proposals, presentations and videos stay organized by property with a shared Design DNA direction.",
+      },
+    ],
+    theirStrengths: [
+      "You want a 7-day trial and a published entry paid plan with 100 monthly credits.",
+      "You want video walkthroughs and 3D floor plans included together on the Expert plan.",
+    ],
+    faqs: [
+      {
+        q: "Is REAL DESIGNS A HomeDesigns AI Alternative?",
+        a: "Yes. Both offer AI interior and exterior redesign and virtual staging. REAL DESIGNS adds property workspaces, shoppable product links, visual scope and budget proposals, client approvals and presentations.",
+      },
+      {
+        q: "Do Both Tools Preserve The Room Structure?",
+        a: "Yes. REAL DESIGNS calls its architectural preservation feature Reality Lock. HomeDesigns AI publishes a feature called StructureLock.",
+      },
+      {
+        q: "How Does HomeDesigns AI Pricing Work?",
+        a: "Its published monthly prices are Standard at $22 with 100 credits, Pro at $29 with 1,000 credits and Expert at $37 with 2,000 credits. It also lists a 7-day trial and annual billing discounts.",
+      },
+      {
+        q: "Do Both Tools Offer Video And 3D Floor Plans?",
+        a: "Yes. HomeDesigns AI lists video walkthroughs and 3D floor plans on Expert. REAL DESIGNS offers marketing videos, motion clips and 2D-to-3D floor plan conversion.",
+      },
+    ],
+    checked: "December 2026",
+    sources: [
+      { label: "HomeDesigns AI Realtor Page", href: "https://homedesigns.ai/realtor" },
+      { label: "HomeDesigns AI Features", href: "https://homedesigns.ai/ai-features" },
+    ],
+  },
+  {
+    slug: "collov-ai",
+    competitor: "Collov AI",
+    competitorUrl: "https://collov.ai",
+    metaTitle: "REAL DESIGNS Vs. Collov AI | Feature Comparison",
+    metaDescription:
+      "A factual comparison of REAL DESIGNS and Collov AI: virtual staging, listing edits, regeneration, commercial rights, property workflows and yearly pricing.",
+    eyebrow: "Compare",
+    h1: "REAL DESIGNS Vs. Collov AI",
+    lede: "Both support virtual staging and listing photo edits. Collov AI publishes yearly billed plans, while REAL DESIGNS connects staging to a broader property and client workflow.",
+    intro: [
+      "Best For: Collov AI suits agents who want virtual staging and listing photo tools with yearly billing, unlimited regeneration and a one-click disclaimer. REAL DESIGNS is best for users who also need property workspaces, Design DNA, shoppable rooms, visual scope and budget proposals, client approvals and presentations.",
+      "Collov AI lists Standard, Advanced, Premium and Enterprise plans billed yearly. Its Advanced plan adds exterior edits, AI chat editing and 3D staging. REAL DESIGNS combines interior, exterior and landscape work with product sourcing and client deliverables.",
+    ],
+    beforePhoto: "before",
+    afterPhoto: "after",
+    beforeCaption: "Original living room photo, as uploaded.",
+    afterCaption: "The same room redesigned in REAL DESIGNS, walls and windows unchanged.",
+    rows: [
+      {
+        feature: "How It Is Sold",
+        us: "Monthly and annual plans, plus one-time credit top-ups and project packs",
+        them: "Plans billed yearly",
+      },
+      {
+        feature: "Published Plan Prices",
+        us: "Free, Starter, Pro and Studio plans",
+        them: "Standard $19/mo, Advanced $49/mo, Premium $79/mo and Enterprise $127/mo",
+      },
+      {
+        feature: "Plan Credits",
+        us: "Credits vary by plan and can be supplemented with one-time bundles",
+        them: "60 on Standard, 150 on Advanced and 263 on Premium",
+      },
+      {
+        feature: "Virtual Staging",
+        us: "Yes, with visible MLS disclosure labels",
+        them: "Yes, with a one-click disclaimer",
+      },
+      {
+        feature: "Furniture Removal",
+        us: "Yes, with Declutter",
+        them: "Included on Standard",
+      },
+      {
+        feature: "Regeneration",
+        us: "Designs can be regenerated with credits",
+        them: "Unlimited regeneration on Standard",
+      },
+      {
+        feature: "Exterior Listing Edits",
+        us: "Pool, lawn, sky, season and twilight tools",
+        them: "Twilight, lawn, pool and season edits on Advanced",
+      },
+      {
+        feature: "AI Chat Editing",
+        us: "Guided design tools and reusable Design DNA",
+        them: "Available on Advanced",
+      },
+      {
+        feature: "3D Staging",
+        us: "3D angles and 2D-to-3D floor plan conversion",
+        them: "Available on Advanced",
+      },
+      {
+        feature: "Commercial License",
+        us: "Included on paid plans and project packs",
+        them: "Included on Standard",
+      },
+      {
+        feature: "Shoppable Products",
+        us: "Shop The Design pins link furniture to matching retailer products",
+        them: NOT_DESCRIBED,
+      },
+      {
+        feature: "Scope, Budget & Client Approval",
+        us: "Visual Scope Of Work And Budget Proposal with client approval",
+        them: NOT_DESCRIBED,
+      },
+    ],
+    advantages: [
+      {
+        title: "A Complete Property Workflow",
+        text: "REAL DESIGNS keeps interior, exterior and landscape designs together with products, proposals, presentations and videos for each property.",
+      },
+      {
+        title: "From Image To Product Links",
+        text: "Shop The Design turns furniture in a redesigned image into clickable retailer product links and a public shoppable room page.",
+      },
+      {
+        title: "Scope And Approval Built In",
+        text: "A visual scope and budget proposal can include product and labor lines, room thumbnails and client approval in one shared link.",
+      },
+    ],
+    theirStrengths: [
+      "You want unlimited regeneration, furniture removal, a commercial license and a one-click disclaimer on the entry yearly billed plan.",
+      "You prefer editing through AI chat, which Collov AI lists on its Advanced plan.",
+    ],
+    faqs: [
+      {
+        q: "Is REAL DESIGNS A Collov AI Alternative?",
+        a: "Yes. Both provide virtual staging and listing photo tools. REAL DESIGNS also includes property workspaces, Design DNA, shoppable product links, client proposals, approvals and presentations.",
+      },
+      {
+        q: "How Does Collov AI Pricing Work?",
+        a: "Its published plans are billed yearly: Standard at $19 per month with 60 credits, Advanced at $49 with 150 credits, Premium at $79 with 263 credits and Enterprise at $127 per month.",
+      },
+      {
+        q: "Do Both Tools Edit Exteriors?",
+        a: "Yes. Collov AI lists twilight, lawn, pool and season edits on Advanced. REAL DESIGNS offers pool, lawn, sky, season and twilight exterior tools.",
+      },
+      {
+        q: "Do Both Support Staging Disclosures?",
+        a: "Yes. Collov AI lists a one-click disclaimer on Standard. REAL DESIGNS supports visible virtual staging disclosure labels for MLS and state requirements.",
+      },
+    ],
+    checked: "December 2026",
+    sources: [
+      { label: "Collov AI Home", href: "https://collov.ai/" },
+      { label: "Collov AI Pricing", href: "https://collov.ai/pricing" },
+    ],
+  },
+  {
+    slug: "boxbrownie",
+    competitor: "BoxBrownie",
+    competitorUrl: "https://www.boxbrownie.com",
+    metaTitle: "REAL DESIGNS Vs. BoxBrownie | Feature Comparison",
+    metaDescription:
+      "A factual comparison of REAL DESIGNS and BoxBrownie: AI design versus human editing, virtual staging prices, revisions, turnaround and client workflows.",
+    eyebrow: "Compare",
+    h1: "REAL DESIGNS Vs. BoxBrownie",
+    lede: "BoxBrownie provides human-edited real estate photos and virtual staging on a pay-as-you-go basis. REAL DESIGNS provides an AI property workspace for design, sourcing and client delivery.",
+    intro: [
+      "Best For: BoxBrownie suits users who want human-edited virtual staging with pay-as-you-go pricing, a 48-hour turnaround and unlimited revisions within 2 months. REAL DESIGNS is best for users who want to create and iterate designs themselves, then add product links, proposals, client approvals, presentations and videos.",
+      "BoxBrownie publishes virtual staging at $30 per image and 360 staging at $60, with 9 furniture styles and a free trial image. It also lists image enhancement at $2 and day-to-dusk editing at $5. REAL DESIGNS uses plans and credits for its AI design workflow.",
+    ],
+    beforePhoto: "before",
+    afterPhoto: "after",
+    beforeCaption: "Original living room photo, as uploaded.",
+    afterCaption: "The same room redesigned in REAL DESIGNS, walls and windows unchanged.",
+    rows: [
+      {
+        feature: "Service Model",
+        us: "Self-serve AI design and editing tools",
+        them: "Human-edited real estate photo editing and virtual staging",
+      },
+      {
+        feature: "How It Is Sold",
+        us: "Monthly and annual plans, plus one-time credit top-ups and project packs",
+        them: "Pay-as-you-go with no subscription",
+      },
+      {
+        feature: "Virtual Staging Price",
+        us: "Uses plan credits or one-time purchase options",
+        them: "$30 per image, or $60 for 360 staging",
+      },
+      {
+        feature: "Turnaround",
+        us: "AI-generated inside the design workspace",
+        them: "48-hour turnaround",
+      },
+      {
+        feature: "Revisions",
+        us: "Regenerate and compare design versions with credits",
+        them: "Unlimited revisions within 2 months",
+      },
+      {
+        feature: "Furniture Styles",
+        us: "Multiple interior design styles and intensities",
+        them: "9 furniture styles",
+      },
+      {
+        feature: "Day To Dusk",
+        us: "Sky, season and twilight exterior tools",
+        them: "$5 per image",
+      },
+      {
+        feature: "Free Start",
+        us: "5 designs a day on the Free plan",
+        them: "Free trial image",
+      },
+      {
+        feature: "Shoppable Products",
+        us: "Shop The Design pins link furniture to matching retailer products",
+        them: NOT_DESCRIBED,
+      },
+      {
+        feature: "Scope, Budget & Client Approval",
+        us: "Visual Scope Of Work And Budget Proposal with client approval",
+        them: NOT_DESCRIBED,
+      },
+      {
+        feature: "Property Workspace",
+        us: "Rooms, designs, products, proposals, presentations and videos grouped by property",
+        them: NOT_DESCRIBED,
+      },
+    ],
+    advantages: [
+      {
+        title: "Create And Iterate Directly",
+        text: "You can explore interior, exterior and landscape directions in the same workspace instead of submitting each image for external editing.",
+      },
+      {
+        title: "Connect Design To Products",
+        text: "Shop The Design matches furniture in the image to retailer products and publishes a clickable room page for clients and buyers.",
+      },
+      {
+        title: "Deliver The Whole Proposal",
+        text: "The finished work can include a visual scope, product and labor budget lines, client approval, a presentation and marketing video clips.",
+      },
+    ],
+    theirStrengths: [
+      "You want a human editor rather than directing an AI tool yourself.",
+      "You prefer pay-as-you-go staging with a 48-hour turnaround and unlimited revisions within 2 months.",
+    ],
+    faqs: [
+      {
+        q: "Is REAL DESIGNS A BoxBrownie Alternative?",
+        a: "Yes for virtual staging and real estate image workflows. BoxBrownie uses human editors, while REAL DESIGNS provides self-serve AI tools plus property workspaces, product sourcing, proposals, approvals and presentations.",
+      },
+      {
+        q: "How Much Does BoxBrownie Virtual Staging Cost?",
+        a: "BoxBrownie publishes virtual staging at $30 per image and 360 staging at $60. It offers pay-as-you-go ordering with no subscription and a free trial image.",
+      },
+      {
+        q: "Does BoxBrownie Use Human Editors?",
+        a: "Yes. BoxBrownie describes its real estate photo editing and virtual staging as human-edited services. REAL DESIGNS uses AI design tools that users direct themselves.",
+      },
+      {
+        q: "What Is The BoxBrownie Turnaround And Revision Policy?",
+        a: "BoxBrownie publishes a 48-hour turnaround and unlimited revisions within 2 months for virtual staging.",
+      },
+    ],
+    checked: "December 2026",
+    sources: [
+      { label: "BoxBrownie Pricing", href: "https://www.boxbrownie.com/pricing" },
+      {
+        label: "BoxBrownie Virtual Staging",
+        href: "https://www.boxbrownie.com/services/virtual-staging",
+      },
+    ],
+  },
+  {
+    slug: "apply-design",
+    competitor: "Apply Design",
+    competitorUrl: "https://www.applydesign.io",
+    metaTitle: "REAL DESIGNS Vs. Apply Design | Feature Comparison",
+    metaDescription:
+      "A factual comparison of REAL DESIGNS and Apply Design: DIY and automatic staging, Apply Coins, revisions, multi-angle consistency and property workflows.",
+    eyebrow: "Compare",
+    h1: "REAL DESIGNS Vs. Apply Design",
+    lede: "Both support virtual staging. Apply Design combines AI and DIY drag-and-drop staging, while REAL DESIGNS connects AI design to property workspaces, sourcing and client delivery.",
+    intro: [
+      "Best For: Apply Design suits users who want DIY drag-and-drop control or one-click automatic staging with multi-angle consistency and unlimited revisions. REAL DESIGNS is best for users who want interior, exterior and landscape redesign connected to shoppable products, scope and budget proposals, client approvals and presentations.",
+      "Apply Design uses Apply Coins and includes free furniture removal, a catalog of more than 18,000 furniture items and a first photo free. Its published turnaround is about 10 minutes. REAL DESIGNS uses plans and credits across a broader property visualization workflow.",
+    ],
+    beforePhoto: "before",
+    afterPhoto: "after",
+    beforeCaption: "Original living room photo, as uploaded.",
+    afterCaption: "The same room redesigned in REAL DESIGNS, walls and windows unchanged.",
+    rows: [
+      {
+        feature: "Staging Methods",
+        us: "AI virtual staging with visible MLS disclosure labels",
+        them: "AI one-click staging and DIY drag-and-drop staging",
+      },
+      {
+        feature: "How It Is Sold",
+        us: "Monthly and annual plans, plus one-time credit top-ups and project packs",
+        them: "Apply Coins: $10 each for 1 to 9, $8 each for 10 to 19 and $7 each for 20 or more",
+      },
+      {
+        feature: "DIY 2D Staging",
+        us: "AI staging and guided design controls",
+        them: "1 coin, or $7 to $10 per image",
+      },
+      {
+        feature: "One-Click Auto Staging",
+        us: "Yes",
+        them: "1.5 coins, or $10.50 to $15 per image",
+      },
+      {
+        feature: "Turnaround",
+        us: "AI-generated inside the design workspace",
+        them: "About 10 minutes",
+      },
+      {
+        feature: "Furniture Removal",
+        us: "Yes, with Declutter",
+        them: "Free",
+      },
+      {
+        feature: "Revisions",
+        us: "Regenerate and compare design versions with credits",
+        them: "Unlimited revisions",
+      },
+      {
+        feature: "Furniture Catalog",
+        us: "AI-generated designs with matching retailer product links",
+        them: "More than 18,000 furniture items",
+      },
+      {
+        feature: "Multi-Angle Consistency",
+        us: "Design DNA keeps one material and color direction across a property",
+        them: "Yes",
+      },
+      {
+        feature: "Free Start",
+        us: "5 designs a day on the Free plan",
+        them: "First photo free",
+      },
+      {
+        feature: "Shoppable Products",
+        us: "Shop The Design pins link furniture to matching retailer products",
+        them: NOT_DESCRIBED,
+      },
+      {
+        feature: "Scope, Budget & Client Approval",
+        us: "Visual Scope Of Work And Budget Proposal with client approval",
+        them: NOT_DESCRIBED,
+      },
+    ],
+    advantages: [
+      {
+        title: "Beyond Room Staging",
+        text: "REAL DESIGNS also redesigns exteriors and landscapes, converts sketches and 3D angles, and creates marketing videos and motion clips.",
+      },
+      {
+        title: "Retailer Links From The Design",
+        text: "Shop The Design matches furniture in the finished image to retailer products instead of stopping at a visual furniture catalog.",
+      },
+      {
+        title: "A Client Approval Workflow",
+        text: "Product and labor lines can become a visual scope and budget proposal that a client reviews, approves or returns with revision requests.",
+      },
+    ],
+    theirStrengths: [
+      "You want direct DIY drag-and-drop control as an alternative to one-click AI staging.",
+      "You need multi-angle consistency and a catalog of more than 18,000 furniture items with unlimited revisions.",
+    ],
+    faqs: [
+      {
+        q: "Is REAL DESIGNS An Apply Design Alternative?",
+        a: "Yes for virtual staging and property visualization. REAL DESIGNS also covers exterior and landscape redesign, product sourcing, scope and budget proposals, client approvals, presentations and marketing videos.",
+      },
+      {
+        q: "How Do Apply Coins Work?",
+        a: "Apply Design publishes Apply Coins at $10 each for 1 to 9 coins, $8 each for 10 to 19 and $7 each for 20 or more. DIY 2D staging uses 1 coin and one-click auto staging uses 1.5 coins.",
+      },
+      {
+        q: "Does Apply Design Offer DIY And Automatic Staging?",
+        a: "Yes. It offers DIY drag-and-drop staging and one-click automatic staging. Its published prices are $7 to $10 per DIY image and $10.50 to $15 per automatic image, depending on the coin quantity purchased.",
+      },
+      {
+        q: "Does Apply Design Include Revisions And Furniture Removal?",
+        a: "Yes. Apply Design lists free furniture removal and unlimited revisions, along with multi-angle consistency and a first photo free.",
+      },
+    ],
+    checked: "December 2026",
+    sources: [
+      { label: "Apply Design Pricing", href: "https://www.applydesign.io/our-pricing" },
+      {
+        label: "Apply Design Virtual Staging",
+        href: "https://www.applydesign.io/virtual-staging",
+      },
+    ],
+  },
 ];
 
 export const COMPARISON_BY_SLUG: Record<string, ComparisonPage> = Object.fromEntries(

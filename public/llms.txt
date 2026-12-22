@@ -3,13 +3,20 @@
 > Property visualization workspace for real estate agents, investors, renovators, interior designers, and homeowners. Turn one room photo into photoreal redesigns, virtually staged listings, clickable shoppable product boards, shareable client presentations, and listing videos.
 
 Canonical URL: https://realdesigns.ai
+Founders: Dolmar Cross and Keisha Cross
 
 ## Core Capabilities
 - **AI Interior, Exterior & Landscape Redesign**: Upload any room or exterior photo and restyle it while Reality Lock preserves existing walls, windows, rooflines, and proportions.
-- **Virtual Staging & Decluttering**: Furnish vacant listings or clear clutter from occupied rooms with MLS-ready visible virtual staging disclosure labels.
-- **Shop the Design (Clickable Furniture & Affiliate Links)**: Detect furniture and decor inside any redesigned photo with zero-drift numbered pins, browse matching retailer products, and publish a public **Shop This Room** page (`/room/:slug`) with creator referral tracking.
-- **Property-Organized Workspaces & Design DNA**: Group rooms, exteriors, and presentations by property address so an entire listing or renovation shares one consistent material and color palette.
-- **1-Click Client Presentations & Listing Videos**: Export interactive before-and-after client presentations (`/p/:token`) and vertical or widescreen video walkthroughs (`/v/:slug`).
+- **Virtual Staging & Decluttering With MLS Disclosure Labels**: Furnish vacant listings or clear clutter from occupied rooms with visible virtual staging disclosure labels.
+- **Shop The Design**: Detect furniture and decor inside any redesigned photo with zero-drift numbered pins, browse clickable furniture and retailer links, and publish a public **Shop This Room** page (`/room/:slug`) with creator referral tracking.
+- **Property-Organized Workspaces & Design DNA**: Group rooms, exteriors, designs, products, proposals, presentations, and videos by property address so an entire listing or renovation shares one consistent material and color palette.
+- **Visual Scope Of Work & Budget Proposal With Client Approval**: Build room-by-room product and labor budgets, add proposal notes and contingency, and share the proposal for client approval or revision requests (`/pkg/:token`).
+- **1-Click Client Presentations**: Export interactive before-and-after client presentations with client feedback (`/p/:token`).
+- **Marketing Videos & Motion Clips**: Turn still designs into vertical or widescreen listing videos and social motion clips (`/v/:slug`).
+- **Sketch To Render**: Turn design sketches into photoreal visual renders.
+- **3D Angles**: Generate alternative three-dimensional perspectives of a design.
+- **Exterior Tools**: Edit pools, lawns, skies, seasons, and twilight lighting.
+- **Free Rehab Cost & ARV Calculators**: Estimate renovation ranges, after repair value, and maximum allowable offers without an account.
 
 ## Transparent Pricing & Credit Bundles
 - **Free**: $0, 5 designs per day to test ideas.
@@ -31,6 +38,7 @@ Canonical URL: https://realdesigns.ai
 - [Compare Plans](https://realdesigns.ai/pricing/compare)
 - [Explore Design Styles](https://realdesigns.ai/explore)
 - [Shop This Room Demo](https://realdesigns.ai/room/modern-organic-living)
+- [Free Online Training Webinar](https://realdesigns.ai/webinar)
 - [System Status](https://realdesigns.ai/status)
 
 ## Free Tools & Calculators
@@ -41,9 +49,13 @@ Canonical URL: https://realdesigns.ai
 - [ARV Calculator](https://realdesigns.ai/free/arv-calculator)
 
 ## Comparisons
-- [REAL DESIGNS vs. REimagineHome](https://realdesigns.ai/compare/reimaginehome)
-- [REAL DESIGNS vs. Virtual Staging AI](https://realdesigns.ai/compare/virtual-staging-ai)
-- [REAL DESIGNS vs. Interior AI](https://realdesigns.ai/compare/interior-ai)
+- [REAL DESIGNS Vs. REimagineHome](https://realdesigns.ai/compare/reimaginehome)
+- [REAL DESIGNS Vs. Virtual Staging AI](https://realdesigns.ai/compare/virtual-staging-ai)
+- [REAL DESIGNS Vs. Interior AI](https://realdesigns.ai/compare/interior-ai)
+- [REAL DESIGNS Vs. HomeDesigns AI](https://realdesigns.ai/compare/homedesigns-ai)
+- [REAL DESIGNS Vs. Collov AI](https://realdesigns.ai/compare/collov-ai)
+- [REAL DESIGNS Vs. BoxBrownie](https://realdesigns.ai/compare/boxbrownie)
+- [REAL DESIGNS Vs. Apply Design](https://realdesigns.ai/compare/apply-design)
 
 ## Full Documentation
 - [Extended LLM Summary](https://realdesigns.ai/llms-full.txt)
